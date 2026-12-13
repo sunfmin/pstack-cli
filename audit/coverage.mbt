@@ -134,6 +134,7 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     "worktree inventory",
     [
       "worktree inventory classifies each worktree from git, never fetching", "worktree inventory: an open PR holds, no du says so, no git is missing_tool",
+      "worktree inventory reads REMOTE, PR and LAST_CHAT offline: pushed, ahead, no-remote, detached, siblings apart",
     ],
   ),
   (

@@ -3467,8 +3467,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "worktree-audit.sh: REMOTE (pushed, aheadN, no-remote, detached), PR state via `gh pr list --author @me`, and LAST_CHAT from transcripts.",
-        kind: Planned(
-          "pstack-cli worktree inventory --repo . --prs --chats", "Adds push state from local remote refs, each branch's PR number and state from one gh read, and the newest workspace transcript naming the path; deterministic.",
+        kind: Runs(
+          "pstack-cli worktree inventory --repo . --base <ref> --prs <prs.json>",
         ),
       },
       {
