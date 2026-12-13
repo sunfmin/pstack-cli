@@ -45,12 +45,6 @@ pub fn Harness::parse(name : String) -> Harness? {
 }
 
 ///|
-/// Every harness's name, for a message that lists them.
-pub fn names() -> String {
-  Harness::all().map(h => "`\{h.name()}`").join(", ")
-}
-
-///|
 /// The pstack settings file setup-pstack writes for the harness, under
 /// `home`: Cursor's always-applied rule, Claude Code's rule, and
 /// `~/.agents/pstack-models.md` for every other harness.

@@ -11,8 +11,6 @@ pub fn in_plugin_cache(String) -> Bool
 
 pub fn legacy_settings(String) -> String
 
-pub fn names() -> String
-
 pub fn plugin_caches() -> Array[String]
 
 pub fn project_folders() -> Array[String]

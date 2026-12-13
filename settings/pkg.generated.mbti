@@ -27,8 +27,6 @@ pub fn parse(String) -> Settings
 
 pub fn plan(Settings?, Budget?, Array[String], Array[(String, String)], Bool) -> Result[Plan, Array[String]]
 
-pub fn refused(String, Array[String]) -> Array[String]
-
 pub fn render(Budget, Array[Row], Bool) -> String
 
 pub fn rung(String) -> Int32?

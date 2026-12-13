@@ -219,7 +219,7 @@ fn retarget(
 ///|
 /// Why `value`, set by `--set`, may not be written: each real slug not
 /// detected or above `xhigh`. Empty when it may.
-pub fn refused(value : String, detected : Array[String]) -> Array[String] {
+fn refused(value : String, detected : Array[String]) -> Array[String] {
   let out = []
   let list = entries(value)
   if list.length() == 0 {
