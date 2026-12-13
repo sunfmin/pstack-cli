@@ -20,6 +20,13 @@ async fn answer(request : @core.Request) -> @core.Answer {
     BenchCompare(runs~) => bench_compare(runs)
     WorktreeInventory(repo~, base~, prs~) => worktree_inventory(repo, base, prs)
     UpstreamDiff(checkout~, rev~) => upstream_diff(checkout, rev)
+    PrSnapshot(view~, pr~, trunk~) => pr_snapshot(view, pr, trunk)
+    PrWatch(w) => pr_watch(w)
+    PrLint(title~, body~) => pr_lint(title, body)
+    ForgeResolve(repo~) => forge_resolve(repo)
+    BranchState(repo~, base~) => branch_state(repo, base)
+    PatchCompare(repo~, a~, b~, a_base~, b_base~) =>
+      patch_compare(repo, a, b, a_base, b_base)
   }
 }
 
@@ -40,7 +47,7 @@ async fn doctor() -> @core.Answer {
     findings.push(
       (
         {
-          finding: "`git` is not on PATH: `worktree inventory` and `upstream diff` refuse `missing_tool`",
+          finding: "`git` is not on PATH: `worktree inventory`, `upstream diff`, `forge resolve`, `branch state`, `patch compare` and `pr watch --stack` without `--pr` refuse `missing_tool`",
           fix: "install git (on macOS `xcode-select --install`) or put it on PATH",
         } : @core.Finding),
     )
