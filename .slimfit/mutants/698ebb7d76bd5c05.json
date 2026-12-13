@@ -1,0 +1,28 @@
+{
+  "tree": "f516c9c182d3f49e1264875a46b4273729ad59c6+2320af8cfa21aa8c",
+  "picker": "codex:01a26e74-5d93-7f40-ae9e-c9f934571035:default",
+  "author": "claude-code:cb4835a8-488a-5ed4-9129-9837b6da0934:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "audit/coverage.mbt:825:37: replace && with || in report [m-433fce151a9e536a]",
+        "why": "The report test checks only the clean case, and the injected planned step never reaches report, so either prerequisite could independently mark the report complete.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "bench/ranksum.mbt:82:24: replace || with && in rank_sum [m-e0a15eafefb0d678]",
+        "why": "The all-equal fixture satisfies both conditions, and the final p-value cap can hide a missed continuity cutoff when only z is nonpositive.",
+        "outcome": "survived",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "bench/ranksum.mbt:153:8: replace (delta - 1.0).abs() < 1.0e-16 with false in erfc [m-64e59795a66d895f]",
+        "why": "The erfc fixtures check numerical accuracy only, so running to the iteration cap after convergence can pass while doing extra work.",
+        "outcome": "survived",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "added_lines": 224
+}
