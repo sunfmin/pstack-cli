@@ -113,6 +113,24 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "verify coverage",
+    [
+      "verify coverage records the block with --write, its undo takes it back, and a blocked check keeps its sync",
+    ],
+  ),
+  (
+    "verify sync-diff",
+    [
+      "verify sync-diff answers the covered code's commits and diff since the sync commit, falls back, and --follow finds moved code",
+    ],
+  ),
+  (
+    "verify scope",
+    [
+      "verify scope sorts a diff's paths inside and outside the verification's files; refusals",
+    ],
+  ),
+  (
     "coverage",
     [
       "coverage reports every skill's steps, and the audit has no fault", "a fault introduced into the inventory is found",

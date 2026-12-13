@@ -9,6 +9,7 @@ pub impl ToJson for Request with fn to_json(self) {
     Decision(ask) => with_command("decision", ask.verb, ToJson::to_json(ask))
     Statechart(ask) =>
       with_command("statechart", ask.verb, ToJson::to_json(ask))
+    Verify(ask) => with_command("verify", ask.verb, ToJson::to_json(ask))
     BenchCompare(runs~) =>
       { "command": "bench", "verb": "compare", "runs": ToJson::to_json(runs) }
     WorktreeInventory(repo~, base~, prs~) =>
@@ -47,6 +48,13 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       WorktreeInventory(repo~, base~, prs~)
     "upstream" if object.get("checkout") is Some(String(checkout)) &&
       object.get("rev") is Some(String(rev)) => UpstreamDiff(checkout~, rev~)
+    "verify" => {
+      let fields = without_command(object)
+      if object.get("verb") is Some(verb) {
+        fields["verb"] = verb
+      }
+      Verify(@json.from_json(Json::object(fields), path~))
+    }
     "statechart" => {
       let fields = without_command(object)
       if object.get("verb") is Some(verb) {

@@ -21,6 +21,7 @@ async fn answer(request : @core.Request) -> @core.Answer {
     WorktreeInventory(repo~, base~, prs~) => worktree_inventory(repo, base, prs)
     UpstreamDiff(checkout~, rev~) => upstream_diff(checkout, rev)
     Statechart(ask) => statechart(ask)
+    Verify(ask) => verify(ask)
   }
 }
 

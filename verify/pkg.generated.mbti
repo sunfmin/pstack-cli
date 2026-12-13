@@ -1,0 +1,90 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/verify"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn commits(String) -> Array[Commit]
+
+pub let fence : String
+
+pub fn found_outside(String, String, String, Array[String], Array[String]) -> Array[Found]
+
+pub fn moved(String, Array[String]) -> Array[Moved]
+
+pub fn read(String) -> Coverage?
+
+pub fn record(Coverage?, Change, String) -> Result[Coverage, String]
+
+pub fn remove(String) -> String
+
+pub fn scope(Array[String], Array[String]) -> (Array[String], Array[String])
+
+pub fn undo(String, String, Coverage?) -> String
+
+pub fn write(String, Coverage) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Ask {
+  verb : String
+  skill : String
+  change : Change
+  record : Bool
+  remove : Bool
+  to : String
+  follow : Bool
+  diff : String
+  write : Bool
+}
+pub fn Ask::usage(Self) -> Array[String]
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Change {
+  files : Array[String]
+  symbols : Array[String]
+  verification : Array[String]
+  commit : String
+  blocked : String
+  unblock : Bool
+  clear : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Commit {
+  sha : String
+  subject : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Coverage {
+  sync : String
+  files : Array[String]
+  symbols : Array[String]
+  verification : Array[String]
+  blocked : String
+}
+pub fn Coverage::block(Self) -> String
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Found {
+  symbol : String
+  path : String
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Moved {
+  status : String
+  from : String
+  to : String
+}
+
+// Type aliases
+
+// Traits

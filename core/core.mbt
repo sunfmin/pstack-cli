@@ -20,6 +20,8 @@ pub(all) enum Request {
   UpstreamDiff(checkout~ : String, rev~ : String)
   /// `pstack-cli statechart doctor|run|view-check|handoff|render`.
   Statechart(@statechart.Ask)
+  /// `pstack-cli verify coverage|sync-diff|scope`.
+  Verify(@verify.Ask)
 }
 
 ///|

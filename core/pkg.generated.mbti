@@ -8,6 +8,7 @@ import {
   "pstack-cli/help",
   "pstack-cli/recall",
   "pstack-cli/statechart",
+  "pstack-cli/verify",
 }
 
 // Values
@@ -81,6 +82,7 @@ pub(all) enum Request {
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   UpstreamDiff(checkout~ : String, rev~ : String)
   Statechart(@statechart.Ask)
+  Verify(@verify.Ask)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request

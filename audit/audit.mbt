@@ -1236,9 +1236,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Record the coverage (files and functions per check) and the sync commit in the generated skill.",
-        kind: Planned(
-          "pstack-cli verify coverage --skill <dir> --record --files <paths> --commit HEAD",
-          "Writes a machine-readable coverage block (paths, symbols, sync commit from `git rev-parse`) into the skill so later diffs are computable; a fixed format.",
+        kind: Runs(
+          "pstack-cli verify coverage --skill DIR --record --files PATH --symbols NAME --commit HEAD --write",
         ),
       },
       {
@@ -1906,9 +1905,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "If the skill records no sync commit, use the last commit that changed the verification files, and say so.",
-        kind: Planned(
-          "pstack-cli verify sync-diff --skill <dir>", "Falls back to `git log -1 -- <verification files>` and answers which commit it used and why; deterministic.",
-        ),
+        kind: Runs("pstack-cli verify sync-diff --skill DIR"),
       },
       {
         step: "Run each check once as it is, before changing anything, and record the result.",
@@ -1918,15 +1915,11 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Diff the covered files from the sync commit to HEAD and list each commit message.",
-        kind: Planned(
-          "pstack-cli verify sync-diff --skill <dir> [--to HEAD]", "Runs `git log`/`git diff` over the recorded paths from the sync commit and answers commits, messages and hunks; deterministic.",
-        ),
+        kind: Runs("pstack-cli verify sync-diff --skill DIR --to HEAD"),
       },
       {
         step: "Find covered code that moved: a covered function renamed, split or moved to another file.",
-        kind: Planned(
-          "pstack-cli verify sync-diff --skill <dir> --follow", "Uses git rename/copy detection and symbol search for recorded function names outside the recorded paths; the computation is fixed, deciding a split is still covered stays with the agent.",
-        ),
+        kind: Runs("pstack-cli verify sync-diff --skill DIR --follow"),
       },
       {
         step: "Look for new code that touches the state a check guards, such as a new function writing the same fields.",
@@ -1982,9 +1975,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Update the verify skill's coverage, commands, bounds, assumptions and set the sync commit to the checked commit (not for a blocked check).",
-        kind: Planned(
-          "pstack-cli verify coverage --skill <dir> --record --commit <checked-sha>",
-          "Rewrites the coverage block and sync commit; refuses to move it for a check marked blocked; a fixed edit of a fixed format.",
+        kind: Runs(
+          "pstack-cli verify coverage --skill DIR --record --files PATH --commit SHA --write",
         ),
       },
       {
@@ -2007,9 +1999,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Edit only the verification, never product code, and put the verification updates in a change of their own.",
-        kind: Planned(
-          "pstack-cli verify scope --skill <dir> --diff <base>..HEAD", "Checks that every changed path in the diff lies under the verification files the skill owns and flags product paths; a path comparison.",
-        ),
+        kind: Runs("pstack-cli verify scope --skill DIR --diff BASE..HEAD"),
       },
     ],
   },
@@ -2111,9 +2101,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Edit only the verification skill's own directory, never product code.",
-        kind: Planned(
-          "pstack-cli verify scope --skill <skill> --diff <base>..HEAD", "Flags any changed path outside the skill directory; a path comparison.",
-        ),
+        kind: Runs("pstack-cli verify scope --skill DIR --diff BASE..HEAD"),
       },
       {
         step: "Pick one outcome: clean, changed, or blocked, saying which.",

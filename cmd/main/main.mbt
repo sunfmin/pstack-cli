@@ -14,6 +14,7 @@ enum Command {
   Upstream
   Coverage
   Statechart
+  Verify
 }
 
 ///|
@@ -53,6 +54,7 @@ impl @help.Command for Command with fn help(self) {
     Upstream => upstream_help()
     Coverage => coverage_help()
     Statechart => statechart_help()
+    Verify => verify_help()
   }
 }
 
@@ -80,6 +82,7 @@ fn manual() -> @help.Help[Command] {
       Upstream,
       Coverage,
       Statechart,
+      Verify,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -161,6 +164,7 @@ async fn main {
       )
     Run(Upstream, args) => carry(upstream_request(args))
     Run(Statechart, args) => carry(statechart_request(args))
+    Run(Verify, args) => carry(verify_request(args))
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(
