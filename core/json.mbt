@@ -25,81 +25,75 @@ pub impl ToJson for Request with fn to_json(self) {
         "rev": ToJson::to_json(rev),
       }
     DiffStat(repo~, base~) =>
-      fields("diff", "stat", [("repo", repo), ("base", base)])
+      fields("diff", "stat", [("repo", j(repo)), ("base", j(base))])
     ScopeDiff(repo~, base~, symbols~, patch~, write~) =>
-      with_flags(
-        fields("scope", "diff", [
-          ("repo", repo),
-          ("base", base),
-          ("patch", patch),
-        ]),
-        [("symbols", symbols), ("write", write)],
-      )
+      fields("scope", "diff", [
+        ("repo", j(repo)),
+        ("base", j(base)),
+        ("patch", j(patch)),
+        ("symbols", j(symbols)),
+        ("write", j(write)),
+      ])
     CommentsScan(repo~, base~, since~) =>
       fields("comments", "scan", [
-        ("repo", repo),
-        ("base", base),
-        ("since", since),
+        ("repo", j(repo)),
+        ("base", j(base)),
+        ("since", j(since)),
       ])
     RefsCount(repo~, symbol~) =>
-      fields("refs", "count", [("repo", repo), ("symbol", symbol)])
+      fields("refs", "count", [("repo", j(repo)), ("symbol", j(symbol))])
     HistoryLog(repo~, since~, reverts~, path~, symbol~) =>
-      with_flags(
-        fields("history", "log", [
-          ("repo", repo),
-          ("since", since),
-          ("path", path),
-          ("symbol", symbol),
-        ]),
-        [("reverts", reverts)],
-      )
+      fields("history", "log", [
+        ("repo", j(repo)),
+        ("since", j(since)),
+        ("reverts", j(reverts)),
+        ("path", j(path)),
+        ("symbol", j(symbol)),
+      ])
     ProseLint(file~, rules~, root~) =>
-      with_lists(fields("prose", "lint", [("file", file), ("root", root)]), [
-        ("rules", rules),
+      fields("prose", "lint", [
+        ("file", j(file)),
+        ("rules", j(rules)),
+        ("root", j(root)),
       ])
     ProseInventory(root~, against~, paths~) =>
-      with_lists(
-        fields("prose", "inventory", [("root", root), ("against", against)]),
-        [("paths", paths)],
-      )
+      fields("prose", "inventory", [
+        ("root", j(root)),
+        ("against", j(against)),
+        ("paths", j(paths)),
+      ])
     TextRepeats(root~, files~) =>
-      with_lists(fields("text", "repeats", [("root", root)]), [("files", files)])
+      fields("text", "repeats", [("root", j(root)), ("files", j(files))])
     TsScan(root~, paths~, exhaustive~) =>
-      with_flags(
-        with_lists(fields("ts", "scan", [("root", root)]), [("paths", paths)]),
-        [("exhaustive", exhaustive)],
-      )
+      fields("ts", "scan", [
+        ("root", j(root)),
+        ("paths", j(paths)),
+        ("exhaustive", j(exhaustive)),
+      ])
     RulesCheck(file~, root~, exceptions~) =>
-      with_flags(fields("rules", "check", [("file", file), ("root", root)]), [
-        ("exceptions", exceptions),
+      fields("rules", "check", [
+        ("file", j(file)),
+        ("root", j(root)),
+        ("exceptions", j(exceptions)),
       ])
     DepsPin(root~, name~) =>
-      fields("deps", "pin", [("root", root), ("package", name)])
+      fields("deps", "pin", [("root", j(root)), ("package", j(name))])
     CommitsCheck(repo~, base~, run~, timeout~) =>
-      with_number(
-        fields("commits", "check", [
-          ("repo", repo),
-          ("base", base),
-          ("run", run),
-        ]),
-        timeout,
-      )
+      fields("commits", "check", [
+        ("repo", j(repo)),
+        ("base", j(base)),
+        ("run", j(run)),
+        ("timeout", j(timeout)),
+      ])
     IdempotenceCheck(run~, state~, timeout~) =>
-      with_number(
-        fields("idempotence", "check", [("run", run), ("state", state)]),
-        timeout,
-      )
+      fields("idempotence", "check", [
+        ("run", j(run)),
+        ("state", j(state)),
+        ("timeout", j(timeout)),
+      ])
     FindingsRerun(file~, timeout~) =>
-      with_number(fields("findings", "rerun", [("file", file)]), timeout)
+      fields("findings", "rerun", [("file", j(file)), ("timeout", j(timeout))])
   }
-}
-
-///|
-/// `json`, a request's, with its `timeout` added.
-fn with_number(json : Json, timeout : Int32) -> Json {
-  guard json is Object(object) else { return json }
-  object["timeout"] = Json::number(timeout.to_double())
-  Json::object(object)
 }
 
 ///|
@@ -109,16 +103,6 @@ fn timeout_of(object : Map[String, Json]) -> Int32 {
     Some(Number(n, ..)) => n.to_int()
     _ => 0
   }
-}
-
-///|
-/// `json`, a request's, with each list of texts added.
-fn with_lists(json : Json, lists : Array[(String, FixedArray[String])]) -> Json {
-  guard json is Object(object) else { return json }
-  for l in lists {
-    object[l.0] = Json::array(l.1.iter().map(Json::string).collect())
-  }
-  Json::object(object)
 }
 
 ///|
@@ -135,30 +119,26 @@ fn list(object : Map[String, Json], key : String) -> FixedArray[String] {
 }
 
 ///|
-/// A request's JSON: its command and verb, and each text field.
+/// `value` as JSON.
+fn[T : ToJson] j(value : T) -> Json {
+  ToJson::to_json(value)
+}
+
+///|
+/// A request's JSON: its command and verb, and each field.
 fn fields(
   command : String,
   verb : String,
-  texts : Array[(String, String)],
+  values : Array[(String, Json)],
 ) -> Json {
   let out : Map[String, Json] = {
     "command": Json::string(command),
     "verb": Json::string(verb),
   }
-  for t in texts {
-    out[t.0] = Json::string(t.1)
+  for v in values {
+    out[v.0] = v.1
   }
   Json::object(out)
-}
-
-///|
-/// `json`, a request's, with each flag added.
-fn with_flags(json : Json, flags : Array[(String, Bool)]) -> Json {
-  guard json is Object(object) else { return json }
-  for f in flags {
-    object[f.0] = Json::boolean(f.1)
-  }
-  Json::object(object)
 }
 
 ///|

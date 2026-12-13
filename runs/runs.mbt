@@ -94,7 +94,7 @@ pub fn same(fresh : String, reported : String) -> Bool {
 /// How a tree changed between two snapshots, each its files' paths and
 /// digests: the files whose digest changed, the files added, the files
 /// removed, each sorted.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct TreeDiff {
   changed : FixedArray[String]
   added : FixedArray[String]

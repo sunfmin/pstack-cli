@@ -9,6 +9,8 @@ import {
 // Values
 pub fn agent_facing(String) -> Bool
 
+pub fn code_spans(String) -> Array[String]
+
 pub let diagram_boxes : Int32
 
 pub fn finds(String, String) -> Bool

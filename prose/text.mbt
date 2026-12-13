@@ -281,3 +281,16 @@ pub fn min(a : Int32, b : Int32) -> Int32 {
     b
   }
 }
+
+///|
+/// The code spans of `text`, in order.
+pub fn code_spans(text : String) -> Array[String] {
+  let parts = text.split("`").map(s => s.to_owned()).collect()
+  let out = []
+  for i, p in parts {
+    if i % 2 == 1 && i < parts.length() - 1 && p != "" {
+      out.push(p)
+    }
+  }
+  out
+}

@@ -25,8 +25,9 @@ test "unslop's tells are found by rule id and line" {
     ] {
     assert_true(found.contains(want), msg=want.0)
   }
-  // nothing in the fence
+  // nothing in the fence, and no list marker read as a dash
   assert_false(found.iter().any(f => f.1 == 6))
+  assert_eq(@prose.lint("  - an item\n", ["unslop"], []), [])
 }
 
 ///|

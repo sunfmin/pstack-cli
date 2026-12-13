@@ -30,7 +30,7 @@ pub(all) struct Finding {
   reported : String
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct TreeDiff {
   changed : FixedArray[String]
   added : FixedArray[String]

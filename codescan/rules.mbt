@@ -65,7 +65,7 @@ pub fn rule_table(text : String) -> Array[RuleRow]? {
         line: j + 1,
         rule: row.get(rc).unwrap_or(""),
         enforcer,
-        names: FixedArray::from_array(code_spans(enforcer)),
+        names: FixedArray::from_array(@prose.code_spans(enforcer)),
       })
       j += 1
     }
@@ -76,19 +76,6 @@ pub fn rule_table(text : String) -> Array[RuleRow]? {
   } else {
     None
   }
-}
-
-///|
-/// The code spans of `text`, in order.
-pub fn code_spans(text : String) -> Array[String] {
-  let parts = text.split("`").map(s => s.to_owned()).collect()
-  let out = []
-  for i, p in parts {
-    if i % 2 == 1 && i < parts.length() - 1 && p != "" {
-      out.push(p)
-    }
-  }
-  out
 }
 
 ///|

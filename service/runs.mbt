@@ -89,16 +89,18 @@ async fn commits_check(
       "pass `--base` a ref the repository holds; this tool never fetches",
     )
   }
-  let shas = git_out(repo, ["rev-list", "--reverse", "\{base}..HEAD"])
-    .split("\n")
-    .map(s => s.to_owned())
-    .filter(s => s != "")
-    .collect()
+  let (_, log) = git(repo, [
+    "log",
+    "--reverse",
+    "--no-color",
+    "--format=\{@changes.log_format}",
+    "\{base}..HEAD",
+  ])
   let rows = []
   let mut first_red : String? = None
   let mut head_passed : Bool? = None
-  for sha in shas {
-    let subject = git_out(repo, ["log", "-1", "--format=%s", sha])
+  for c in @changes.commits(log) {
+    let sha = c.sha
     let scratch = @fs.tmpdir(prefix="pstack-commit-") catch {
       e => return write_failed("a scratch directory", e)
     }
@@ -122,7 +124,7 @@ async fn commits_check(
     rows.push(
       with_fields(ran.to_json(), [
         ("sha", js(sha)),
-        ("subject", js(subject)),
+        ("subject", js(c.subject)),
         ("passed", js(ran.passed())),
       ]),
     )
@@ -198,12 +200,6 @@ async fn copy_tree(src : String, dst : String, skipped : Array[String]) -> Unit 
 }
 
 ///|
-/// A tree diff as an answer writes it.
-fn diff_json(d : @runs.TreeDiff) -> Json {
-  { "changed": js(d.changed), "added": js(d.added), "removed": js(d.removed) }
-}
-
-///|
 /// `idempotence check`: copies `state`, runs the command on the copy twice,
 /// and compares the copy's files after each run; `state` itself is never
 /// written.
@@ -235,8 +231,8 @@ async fn idempotence_check(
     "state": js(state),
     "command": js(command),
     "runs": Json::array([first.to_json(), second.to_json()]),
-    "first_run": diff_json(@runs.tree_diff(before, after_first)),
-    "second_run": diff_json(second_run),
+    "first_run": js(@runs.tree_diff(before, after_first)),
+    "second_run": js(second_run),
     "unchanged": js(second_run.none()),
     "skipped": js(skipped),
   })

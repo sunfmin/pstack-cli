@@ -71,60 +71,114 @@ pub fn lint(
 }
 
 ///|
-/// A finding of `rule` on `row` for each word of `row`'s prose that is one
-/// of `stems` or an inflection of it.
-fn stems(
-  row : Row,
-  rule : String,
-  stems : Array[String],
-  message : String,
-  out : Array[Finding],
-) -> Unit {
-  for w in words(row.prose) {
-    for s in stems {
-      if inflects(w, s) {
-        out.push({ rule, line: row.number, found: w, message, })
-      }
+/// How a rule of a table finds its tell in a line's prose.
+priv enum Matcher {
+  /// Each word that is one of these or an inflection of it.
+  Stems(Array[String])
+  /// Each of these phrases, as whole words, case ignored.
+  Phrases(Array[String])
+  /// Each of these marks, anywhere, case ignored.
+  Marks(Array[String])
+}
+
+///|
+/// A rule a table holds: its stable id, how it matches, what it asks.
+priv struct Rule {
+  id : String
+  matcher : Matcher
+  message : String
+}
+
+///|
+/// A finding on `row` for each tell of each of `rules`, in order.
+fn apply(rules : Array[Rule], row : Row, out : Array[Finding]) -> Unit {
+  // trimmed, so a list item's marker is no spaced hyphen
+  let lower = row.prose.trim(chars=" \t").to_lower()
+  for rule in rules {
+    let found = match rule.matcher {
+      Stems(stems) =>
+        words(row.prose).filter(w => stems.iter().any(s => inflects(w, s)))
+      Phrases(phrases) => phrases.filter(p => finds(row.prose, p))
+      Marks(marks) =>
+        marks
+        .filter(m => lower.contains(m))
+        .map(m => m.trim(chars=" ").to_owned())
+    }
+    for f in found {
+      out.push({
+        rule: rule.id,
+        line: row.number,
+        found: f,
+        message: rule.message,
+      })
     }
   }
 }
 
 ///|
-/// A finding of `rule` on `row` for each of `phrases` its prose holds.
-fn phrases(
-  row : Row,
-  rule : String,
-  phrases : Array[String],
-  message : String,
-  out : Array[Finding],
-) -> Unit {
-  for p in phrases {
-    if finds(row.prose, p) {
-      out.push({ rule, line: row.number, found: p, message, })
-    }
-  }
-}
-
-///|
-/// A finding of `rule` on `row` for each of `marks` its prose holds.
-fn marks(
-  row : Row,
-  rule : String,
-  marks : Array[String],
-  message : String,
-  out : Array[Finding],
-) -> Unit {
-  for m in marks {
-    if row.prose.contains(m) {
-      out.push({ rule, line: row.number, found: m, message, })
-    }
-  }
-}
-
-///|
-/// The dashes unslop's rule 13 and its kin name: an em dash, an en dash,
-/// and a hyphen set off by spaces, which is a dash.
-let dashes : Array[String] = ["—", "–", " - ", " -- "]
+/// unslop's rules that a word, a phrase or a mark finds.
+let unslop_rules : Array[Rule] = [
+  {
+    id: "unslop-7",
+    matcher: Stems([
+      "additionally", "crucial", "delve", "enhance", "foster", "landscape", "pivotal",
+      "showcase", "testament", "underscore", "vibrant",
+    ]),
+    message: "AI vocabulary: say it plainly",
+  },
+  {
+    id: "unslop-8",
+    matcher: Phrases([
+      "serves as", "serve as", "served as", "stands as", "stand as", "boasts",
+    ]),
+    message: "say \"is\" or \"has\"",
+  },
+  {
+    id: "unslop-13",
+    matcher: Marks(["—", "–", " - ", " -- "]),
+    message: "no dashes: use a period or a comma",
+  },
+  {
+    id: "unslop-19",
+    matcher: Marks(["‘", "’", "“", "”"]),
+    message: "straight quotes",
+  },
+  {
+    id: "unslop-20",
+    matcher: Phrases([
+      "i hope this helps", "hope this helps", "hope that helps", "let me know if",
+      "happy to help", "glad to help", "feel free to", "as an ai",
+    ]),
+    message: "no chatbot phrases",
+  },
+  {
+    id: "unslop-23",
+    matcher: Phrases([
+      "in order to", "it is important to note that", "it's important to note that",
+      "it is worth noting that", "it's worth noting that", "it should be noted that",
+      "due to the fact that", "at this point in time", "needless to say",
+    ]),
+    message: "cut filler",
+  },
+  {
+    id: "unslop-26",
+    matcher: Stems([
+      "substrate", "wedge", "vector", "nexus", "primitive", "harness", "surface",
+      "scaffolding", "paradigm", "ratchet", "flywheel",
+    ]),
+    message: "abstract metaphor noun: use the concrete word",
+  },
+  {
+    id: "unslop-26",
+    matcher: Phrases(["north star"]),
+    message: "abstract metaphor noun: use the concrete word",
+  },
+  {
+    id: "unslop-31",
+    matcher: Stems(["utilize", "leverage"]),
+    message: "use the plain word: \"use\"",
+  },
+]
 
 ///|
 /// unslop's lexical rules, each by its stable number.
@@ -134,23 +188,7 @@ fn unslop(rows : Array[Row], out : Array[Finding]) -> Unit {
     if r.fenced {
       continue
     }
-    stems(
-      r,
-      "unslop-7",
-      [
-        "additionally", "crucial", "delve", "enhance", "foster", "landscape", "pivotal",
-        "showcase", "testament", "underscore", "vibrant",
-      ],
-      "AI vocabulary: say it plainly",
-      out,
-    )
-    phrases(
-      r,
-      "unslop-8",
-      ["serves as", "serve as", "served as", "stands as", "stand as", "boasts"],
-      "say \"is\" or \"has\"",
-      out,
-    )
+    apply(unslop_rules, r, out)
     let lower = r.prose.to_lower()
     if (finds(lower, "not just") || finds(lower, "not only")) &&
       finds(lower, "but") {
@@ -162,16 +200,6 @@ fn unslop(rows : Array[Row], out : Array[Finding]) -> Unit {
       })
     }
     let t = r.prose.trim(chars=" ").to_owned()
-    for d in dashes {
-      if t.contains(d) {
-        out.push({
-          rule: "unslop-13",
-          line: r.number,
-          found: d.trim(chars=" ").to_owned(),
-          message: "no dashes: use a period or a comma",
-        })
-      }
-    }
     if heading(r) is Some((_, h)) && title_case(h) {
       out.push({
         rule: "unslop-17",
@@ -190,17 +218,6 @@ fn unslop(rows : Array[Row], out : Array[Finding]) -> Unit {
         })
       }
     }
-    marks(r, "unslop-19", ["‘", "’", "“", "”"], "straight quotes", out)
-    phrases(
-      r,
-      "unslop-20",
-      [
-        "i hope this helps", "hope this helps", "hope that helps", "let me know if",
-        "happy to help", "glad to help", "feel free to", "as an ai",
-      ],
-      "no chatbot phrases",
-      out,
-    )
     let opening = match item_body(t) {
       Some(b) => b
       None => t
@@ -221,17 +238,6 @@ fn unslop(rows : Array[Row], out : Array[Finding]) -> Unit {
         })
       }
     }
-    phrases(
-      r,
-      "unslop-23",
-      [
-        "in order to", "it is important to note that", "it's important to note that",
-        "it is worth noting that", "it's worth noting that", "it should be noted that",
-        "due to the fact that", "at this point in time", "needless to say",
-      ],
-      "cut filler",
-      out,
-    )
     for w in words(r.prose) {
       if [
           "may", "might", "could", "perhaps", "possibly", "probably", "likely", "seems",
@@ -240,30 +246,6 @@ fn unslop(rows : Array[Row], out : Array[Finding]) -> Unit {
         hedges.push((r.number, w))
       }
     }
-    stems(
-      r,
-      "unslop-26",
-      [
-        "substrate", "wedge", "vector", "nexus", "primitive", "harness", "surface",
-        "scaffolding", "paradigm", "ratchet", "flywheel",
-      ],
-      "abstract metaphor noun: use the concrete word",
-      out,
-    )
-    phrases(
-      r,
-      "unslop-26",
-      ["north star"],
-      "abstract metaphor noun: use the concrete word",
-      out,
-    )
-    stems(
-      r,
-      "unslop-31",
-      ["utilize", "leverage"],
-      "use the plain word: \"use\"",
-      out,
-    )
   }
   if hedges.length() > 1 {
     out.push({
@@ -322,6 +304,28 @@ pub fn is_emoji(c : Char) -> Bool {
 }
 
 ///|
+/// teach's rules that a phrase or a mark finds.
+let teach_rules : Array[Rule] = [
+  { id: "teach-dash", matcher: Marks(["—"]), message: "no em dashes", },
+  {
+    id: "teach-framing",
+    matcher: Phrases([
+      "tl;dr", "tldr", "the key insight", "the one idea to hold onto", "the thing to walk away with",
+      "at its core", "the key takeaway",
+    ]),
+    message: "no framing labels: just say it",
+  },
+  {
+    id: "teach-pacing",
+    matcher: Phrases([
+      "the sentence to nail", "the part worth slowing down on", "this is the tricky part",
+      "here is where it gets interesting", "here's where it gets interesting", "say it back",
+    ]),
+    message: "no pacing theater: just say it",
+  },
+]
+
+///|
 /// teach's checks: no em dash, no framing label, no pacing theater, not
 /// all lowercase, at most `max_commas` commas a sentence.
 fn teach(rows : Array[Row], out : Array[Finding]) -> Unit {
@@ -331,28 +335,7 @@ fn teach(rows : Array[Row], out : Array[Finding]) -> Unit {
     if r.fenced {
       continue
     }
-    marks(r, "teach-dash", ["—"], "no em dashes", out)
-    phrases(
-      r,
-      "teach-framing",
-      [
-        "tl;dr", "tldr", "the key insight", "the one idea to hold onto", "the thing to walk away with",
-        "at its core", "the key takeaway",
-      ],
-      "no framing labels: just say it",
-      out,
-    )
-    phrases(
-      r,
-      "teach-pacing",
-      [
-        "the sentence to nail", "the part worth slowing down on", "this is the tricky part",
-        "here is where it gets interesting", "here's where it gets interesting",
-        "say it back",
-      ],
-      "no pacing theater: just say it",
-      out,
-    )
+    apply(teach_rules, r, out)
     if r.prose.trim(chars=" *_.").to_lower() == "pause" {
       out.push({
         rule: "teach-pacing",
@@ -402,6 +385,36 @@ let imperatives : Array[String] = [
 ]
 
 ///|
+/// technical-writing's rules that a phrase or a mark finds.
+let technical_rules : Array[Rule] = [
+  {
+    id: "tw-banned-word",
+    matcher: Phrases(["please", "simply", "easy", "easily", "quickly"]),
+    message: "cut it: no \"please\", and never \"simply\", \"easy\" or \"quickly\"",
+  },
+  {
+    id: "tw-semicolon",
+    matcher: Marks([";"]),
+    message: "use periods, not semicolons",
+  },
+  {
+    id: "tw-dash",
+    matcher: Marks(["—"]),
+    message: "use periods, not em dashes",
+  },
+  {
+    id: "tw-plural-s",
+    matcher: Marks(["(s)"]),
+    message: "no \"(s)\": pick one number",
+  },
+  {
+    id: "tw-latin",
+    matcher: Marks(["e.g.", "i.e.", "etc.", "viz.", "cf.", "et al."]),
+    message: "no Latin abbreviations",
+  },
+]
+
+///|
 /// technical-writing's checks: its banned words and marks, its headings,
 /// STE's sentence bounds, code indented with tabs, and real paths.
 fn technical(
@@ -435,26 +448,7 @@ fn technical(
       }
       continue
     }
-    phrases(
-      r,
-      "tw-banned-word",
-      ["please", "simply", "easy", "easily", "quickly"],
-      "cut it: no \"please\", and never \"simply\", \"easy\" or \"quickly\"",
-      out,
-    )
-    marks(r, "tw-semicolon", [";"], "use periods, not semicolons", out)
-    marks(r, "tw-dash", ["—"], "use periods, not em dashes", out)
-    marks(r, "tw-plural-s", ["(s)"], "no \"(s)\": pick one number", out)
-    for l in ["e.g.", "i.e.", "etc.", "viz.", "cf.", "et al."] {
-      if r.prose.to_lower().contains(l) {
-        out.push({
-          rule: "tw-latin",
-          line: r.number,
-          found: l,
-          message: "no Latin abbreviations",
-        })
-      }
-    }
+    apply(technical_rules, r, out)
     if slash(r.prose) {
       out.push({
         rule: "tw-slash",
@@ -547,13 +541,8 @@ fn slash(prose : String) -> Bool {
 /// or starting `./`, that is no URL, absolute path, glob or placeholder.
 pub fn path_candidates(line : String) -> Array[String] {
   let out = []
-  let parts = line.split("`").map(s => s.to_owned()).collect()
-  for i, p in parts {
-    if i % 2 == 0 || i == parts.length() - 1 {
-      continue
-    }
-    if p == "" ||
-      p.contains(" ") ||
+  for p in code_spans(line) {
+    if p.contains(" ") ||
       !p.contains("/") ||
       p.contains("://") ||
       p.has_prefix("/") ||

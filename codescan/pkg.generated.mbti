@@ -7,8 +7,6 @@ import {
 }
 
 // Values
-pub fn code_spans(String) -> Array[String]
-
 pub fn date_in(String) -> String
 
 pub fn declared_patches(String, String, String) -> Array[String]
