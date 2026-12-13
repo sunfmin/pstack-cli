@@ -14,9 +14,9 @@ fn coverage_help() -> @help.CommandHelp {
       #| "skills": [{"path": "skills/recall/SKILL.md", "name": "recall", "tree": "…", "stale": false,
       #|   "steps": [{"step": "Lock the scope …", "kind": "runs", "command": "pstack-cli recall search --workspace . --days 7", "tests": ["recall search reads only …"]},
       #|             {"step": "Classify, then route …", "kind": "judgment", "why": "…"},
-      #|             {"step": "…", "kind": "planned", "command": "pstack-cli pr watch …", "why": "…"}]}],
-      #| "counts": {"skills": 63, "steps": 932, "runs": 92, "judgment": 693, "planned": 147},
-      #| "planned_commands": [{"command": "pr watch", "skills": ["skills/poteto-mode/SKILL.md"]}],
+      #|             {"step": "…", "kind": "planned", "command": "pstack-cli benny config check …", "why": "…"}]}],
+      #| "counts": {"skills": 63, "steps": 932, "runs": 111, "judgment": 693, "planned": 128},
+      #| "planned_commands": [{"command": "benny config", "skills": ["skills/poteto-mode/SKILL.md"]}],
       #| "complete": false, "faults": []}
       #|```
       #|

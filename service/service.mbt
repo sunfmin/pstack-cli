@@ -25,6 +25,13 @@ async fn answer(request : @core.Request) -> @core.Answer {
     HarnessDetect(workspace~, home~) => harness_detect(workspace, home)
     FeaturemapCheck(path~, shape~) => featuremap_check(path, shape)
     EvidenceCheck(dir~, expect~, each~) => evidence_check(dir, expect, each)
+    PrSnapshot(view~, pr~, trunk~) => pr_snapshot(view, pr, trunk)
+    PrWatch(w) => pr_watch(w)
+    PrLint(title~, body~) => pr_lint(title, body)
+    ForgeResolve(repo~) => forge_resolve(repo)
+    BranchState(repo~, base~) => branch_state(repo, base)
+    PatchCompare(repo~, a~, b~, a_base~, b_base~) =>
+      patch_compare(repo, a, b, a_base, b_base)
   }
 }
 
@@ -45,7 +52,7 @@ async fn doctor() -> @core.Answer {
     findings.push(
       (
         {
-          finding: "`git` is not on PATH: `worktree inventory` and `upstream diff` refuse `missing_tool`; `skills find` answers `last_commit` null and `skill lint --kind formal` leaves the sync commit unchecked",
+          finding: "`git` is not on PATH: `worktree inventory`, `upstream diff`, `forge resolve`, `branch state`, `patch compare` and `pr watch --stack` without `--pr` refuse `missing_tool`; `skills find` answers `last_commit` null and `skill lint --kind formal` leaves the sync commit unchecked",
           fix: "install git (on macOS `xcode-select --install`) or put it on PATH",
         } : @core.Finding),
     )

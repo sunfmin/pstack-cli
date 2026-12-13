@@ -16,3 +16,7 @@
 - **Harness**: an agent tool pstack runs in (Cursor, Claude Code, Pi, Codex, OpenCode, Antigravity), with its own settings, skill and transcript paths, in `harness/`.
 - **Settings file**: the per-role model file setup-pstack writes for a harness, pstack-models.md (an .mdc rule in Cursor).
 - **Detected slug**: a model slug the harness's subagent tool accepts, listed by the agent; `settings apply` writes no other.
+- **PR file**: the JSON the user's own `gh pr view|list --json` wrote, the only place the `pr` commands read pull requests from.
+- **Verdict**: watch-pr's word on a pull request (`READY`, `WAITING`, `BLOCKER`, `MERGED`) or a stack (`WAITING`, `ADVANCE`, `BLOCKER`, `COMPLETE`); a posted verdict is a verifier's `PASS`, `PASS+NOTES` or `FAIL` comment.
+- **Stack**: pull requests each based on the one below's branch; a queued stack is the frozen bottom-to-top list shipping lands.
+- **Patch id**: `git patch-id --stable` of a patch: equal ids mean a restack left the change as the verdict saw it.

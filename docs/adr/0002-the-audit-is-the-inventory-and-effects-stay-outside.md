@@ -2,13 +2,15 @@
 
 `audit/audit.mbt` holds one audit per skill: the skill directory's tree id when audited, and each step (its playbooks' and references' too) as one of three kinds. A runs step names the command line that does it, held by the tests `command_tests` lists. A judgment step says exactly what in it needs judgment. A planned step is fixed but not yet a command: it names the command proposed and what it would compute. Help topics and `coverage` both read it.
 
-The gate fails on a skill missing, an audit or step twice, a stale tree, a command line the parser refuses, a help topic or test name that does not exist, a command no test holds, or a step without a reason. A test injects each fault. At the pin: 932 steps, 92 runs, 693 judgment, 147 planned. The planned commands are the tool's remaining work.
+The gate fails on a skill missing, an audit or step twice, a stale tree, a command line the parser refuses, a help topic or test name that does not exist, a command no test holds, or a step without a reason. A test injects each fault. At the pin: 932 steps, 111 runs, 693 judgment, 128 planned. The planned commands are the tool's remaining work.
 
 ## Effects
 
-- No run needs the skills, the clone, a model or the network. Tests run the binary with an empty HOME and PATH empty or only git and du.
+- No run needs the skills, the clone, a model or the network. Tests run the binary with an empty HOME and PATH empty or only git and du, plus an `origin` that marks being run, to show it never is.
 - Writes are local, only with `--write`, and answer their `undo`; else a preview.
 - The tool never fetches, pushes, posts, merges or removes. PR state comes from a file the user's own `gh` wrote.
+- `pr watch` re-reads that file while the user's loop refreshes it, and answers within its `--limit`.
+- `forge resolve` looks `origin` up on PATH and never runs it.
 - `recall search` reads only the workspace's transcripts: a Codex file only when its first record's `payload.cwd` is exactly the workspace. Others are counted, never named.
 
 ## Benny
