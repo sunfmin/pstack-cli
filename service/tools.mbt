@@ -28,7 +28,8 @@ async fn tool(
 
 ///|
 /// `git -C <repo> <args>`: its exit code and stdout. Every command this tool
-/// runs reads local refs and objects only: no fetch, no push, no write.
+/// runs reads local refs and objects only: no fetch, no push; the one write
+/// is `worktree alloc`'s `worktree add`, run only with `--write`.
 async fn git(
   repo : String,
   args : Array[String],

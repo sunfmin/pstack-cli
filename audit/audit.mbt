@@ -165,9 +165,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "verify-existing-fix: use an isolated worktree or clean checkout so user changes are not overwritten.",
-        kind: Planned(
-          "pstack-cli worktree alloc --name benny-verify --count 2", "Same allocation as arena and swarm: one worktree each for baseline and patched; deterministic.",
-        ),
+        kind: Runs("pstack-cli worktree alloc --name benny-verify --count 2"),
       },
       {
         step: "verify-existing-fix: record baseline revision (PR base, or the revision before a merged fix), patched revision and URL.",
@@ -685,9 +683,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Give each candidate its own output location: a git worktree where possible, else `/tmp/arena-<slug>/candidate-<n>/`.",
-        kind: Planned(
-          "pstack-cli worktree alloc --name arena-<slug> --count <n>", "Creates or answers N distinct output paths (worktrees when in a git repo, else the tmp layout); a fixed allocation.",
-        ),
+        kind: Runs("pstack-cli worktree alloc --name arena-<slug> --count <n>"),
       },
       {
         step: "Spawn all N subagents in one message in the background, each with the task, shared grounding, own output path, and a rationale request.",
@@ -3559,9 +3555,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "worktree-cleanup: record `df -h /` before the audit and after pruning, reporting space reclaimed.",
-        kind: Planned(
-          "pstack-cli disk snapshot --path / --save before.json", "Records used and free bytes for the volume and, given a saved snapshot, prints the space reclaimed; deterministic.",
-        ),
+        kind: Runs("pstack-cli disk snapshot --path / --save before.json"),
       },
       {
         step: "worktree-cleanup: run the worktree audit with `-b <pr-base-ref>` reading paths from `git worktree list`.",
@@ -5252,9 +5246,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Give each writing worker its own writable output.",
-        kind: Planned(
-          "pstack-cli worktree alloc --name swarm-<slug> --count <n>", "Same allocation as arena: N distinct worktrees or output paths.",
-        ),
+        kind: Runs("pstack-cli worktree alloc --name swarm-<slug> --count <n>"),
       },
       {
         step: "For workers that verify or measure commits, name the exact SHAs and, for measurement, the method (sample count, one sample, order).",

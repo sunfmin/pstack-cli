@@ -88,6 +88,8 @@ pub(all) enum Request {
   BenchBound(@bench.Bound)
   ModelsResolve(role~ : String, harness~ : String, parent~ : String)
   SwarmCheck(brief~ : String, result~ : String)
+  WorktreeAlloc(repo~ : String, name~ : String, count~ : Int32, write~ : Bool)
+  DiskSnapshot(path~ : String, save~ : String, against~ : String, write~ : Bool)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request

@@ -85,3 +85,19 @@ test "pr_of reads gh's answer and origin's; names_worktree never matches a longe
   )
   assert_eq(@worktrees.default_base("", _ => false), None)
 }
+
+///|
+test "volume reads df -Pk's last line, a filesystem with spaces kept whole" {
+  let df = "Filesystem 1024-blocks Used Available Capacity Mounted on\nmap auto home 100 40 60 40% /System/Volumes/Data\n"
+  assert_eq(
+    @worktrees.volume(df).map(v => (v.filesystem, v.used_bytes, v.mount)),
+    Some(("map auto home", 40960L, "/System/Volumes/Data")),
+  )
+  assert_eq(@worktrees.volume("nope"), None)
+  assert_true(@worktrees.valid_name("arena-x.1_b"))
+  assert_false(@worktrees.valid_name("-x"))
+  assert_false(@worktrees.valid_name("A"))
+  assert_eq(@worktrees.slots("s", 2, None, "/t").map(s => s.path), [
+    "/t/s/candidate-1", "/t/s/candidate-2",
+  ])
+}

@@ -27,6 +27,10 @@ async fn answer(request : @core.Request) -> @core.Answer {
     ModelsResolve(role~, harness~, parent~) =>
       models_resolve(role, harness, parent)
     SwarmCheck(brief~, result~) => swarm_check(brief, result)
+    WorktreeAlloc(repo~, name~, count~, write~) =>
+      worktree_alloc(repo, name, count, write)
+    DiskSnapshot(path~, save~, against~, write~) =>
+      disk_snapshot(path, save, against, write)
   }
 }
 

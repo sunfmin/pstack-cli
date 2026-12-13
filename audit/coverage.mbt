@@ -136,6 +136,19 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "worktree alloc",
+    [
+      "worktree alloc previews, makes one worktree per writer with --write, and its undo takes them back",
+      "worktree alloc outside a repository or without git makes directories, and refuses a bad name",
+    ],
+  ),
+  (
+    "disk snapshot",
+    [
+      "disk snapshot reads the volume, saves it with --write, and answers the space reclaimed",
+    ],
+  ),
+  (
     "upstream diff",
     [
       "upstream diff names additions, edits and removals against a supplied checkout",

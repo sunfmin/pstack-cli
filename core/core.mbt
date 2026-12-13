@@ -30,6 +30,10 @@ pub(all) enum Request {
   ModelsResolve(role~ : String, harness~ : String, parent~ : String)
   /// `pstack-cli swarm check`: one brief and result, or a directory of each.
   SwarmCheck(brief~ : String, result~ : String)
+  /// `pstack-cli worktree alloc`.
+  WorktreeAlloc(repo~ : String, name~ : String, count~ : Int32, write~ : Bool)
+  /// `pstack-cli disk snapshot`.
+  DiskSnapshot(path~ : String, save~ : String, against~ : String, write~ : Bool)
 }
 
 ///|

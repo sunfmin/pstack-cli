@@ -1,5 +1,10 @@
 // poteto-mode's worktree audit, pure: what git said of each worktree,
-// classified into the buckets its cleanup playbook reads.
+// classified into the buckets its cleanup playbook reads; the outputs an
+// arena or a swarm allocates; and a volume's use as `df` reads it.
+import {
+  "moonbitlang/core/string",
+}
+
 import {
   "moonbitlang/core/json",
 } for "test"

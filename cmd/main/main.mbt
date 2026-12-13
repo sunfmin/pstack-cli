@@ -17,6 +17,7 @@ enum Command {
   Eval
   Models
   Swarm
+  Disk
 }
 
 ///|
@@ -59,6 +60,7 @@ impl @help.Command for Command with fn help(self) {
     Eval => eval_help()
     Models => models_help()
     Swarm => swarm_help()
+    Disk => disk_help()
   }
 }
 
@@ -89,6 +91,7 @@ fn manual() -> @help.Help[Command] {
       Eval,
       Models,
       Swarm,
+      Disk,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -101,6 +104,7 @@ fn manual() -> @help.Help[Command] {
   .constant("default_last", @decisions.default_last)
   .constant("banned", "`" + @evals.banned.join("`, `") + "`")
   .constant("recent_chat_days", @worktrees.recent_chat_days)
+  .constant("max_count", @worktrees.max_count)
   |> skill_topics
 }
 
@@ -158,16 +162,8 @@ async fn main {
     Run(Recall, args) => carry(recall_request(args))
     Run(Decision, args) => carry(decision_request(args))
     Run(Bench, args) => carry(bench_request(args))
-    Run(Worktree, args) =>
-      carry(
-        Ok(
-          WorktreeInventory(
-            repo=or_cwd(value(args, "repo")),
-            base=value(args, "base"),
-            prs=value(args, "prs"),
-          ),
-        ),
-      )
+    Run(Worktree, args) => carry(worktree_request(args))
+    Run(Disk, args) => carry(Ok(disk_request(args)))
     Run(Upstream, args) => carry(upstream_request(args))
     Run(Transcript, args) => carry(transcript_request(args))
     Run(Eval, args) => carry(eval_request(args))

@@ -20,6 +20,24 @@ pub impl ToJson for Request with fn to_json(self) {
         "harness": ToJson::to_json(harness),
         "parent": ToJson::to_json(parent),
       }
+    WorktreeAlloc(repo~, name~, count~, write~) =>
+      {
+        "command": "worktree",
+        "verb": "alloc",
+        "repo": ToJson::to_json(repo),
+        "name": ToJson::to_json(name),
+        "count": ToJson::to_json(count),
+        "write": ToJson::to_json(write),
+      }
+    DiskSnapshot(path~, save~, against~, write~) =>
+      {
+        "command": "disk",
+        "verb": "snapshot",
+        "path": ToJson::to_json(path),
+        "save": ToJson::to_json(save),
+        "against": ToJson::to_json(against),
+        "write": ToJson::to_json(write),
+      }
     SwarmCheck(brief~, result~) =>
       {
         "command": "swarm",
@@ -69,6 +87,17 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
     "swarm" if object.get("brief") is Some(String(brief)) &&
       object.get("result") is Some(String(result)) =>
       SwarmCheck(brief~, result~)
+    "worktree" if object.get("verb") is Some(String("alloc")) &&
+      object.get("repo") is Some(String(repo)) &&
+      object.get("name") is Some(String(name)) &&
+      object.get("count") is Some(Number(count, ..)) &&
+      object.get("write") is Some(True | False as write) =>
+      WorktreeAlloc(repo~, name~, count=count.to_int(), write=write is True)
+    "disk" if object.get("path") is Some(String(p)) &&
+      object.get("save") is Some(String(save)) &&
+      object.get("against") is Some(String(against)) &&
+      object.get("write") is Some(True | False as write) =>
+      DiskSnapshot(path=p, save~, against~, write=write is True)
     "worktree" if object.get("repo") is Some(String(repo)) &&
       object.get("base") is Some(String(base)) &&
       object.get("prs") is Some(String(prs)) =>
