@@ -90,6 +90,9 @@ pub(all) enum Request {
   TsScan(root~ : String, paths~ : FixedArray[String], exhaustive~ : Bool)
   RulesCheck(file~ : String, root~ : String, exceptions~ : Bool)
   DepsPin(root~ : String, name~ : String)
+  CommitsCheck(repo~ : String, base~ : String, run~ : String, timeout~ : Int32)
+  IdempotenceCheck(run~ : String, state~ : String, timeout~ : Int32)
+  FindingsRerun(file~ : String, timeout~ : Int32)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request

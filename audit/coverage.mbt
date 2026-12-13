@@ -158,6 +158,27 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
       "the code scans refuse: usage, not_found, missing_tool",
     ],
   ),
+  (
+    "commits check",
+    [
+      "commits check runs the check at each commit in a scratch copy and names the first red",
+      "the commands that run a check refuse: usage, bad_input, not_found, missing_tool",
+    ],
+  ),
+  (
+    "idempotence check",
+    [
+      "idempotence check names each file the second run changed, and never writes the state",
+      "the commands that run a check refuse: usage, bad_input, not_found, missing_tool",
+    ],
+  ),
+  (
+    "findings rerun",
+    [
+      "findings rerun answers each finding's fresh output beside the reported one",
+      "the commands that run a check refuse: usage, bad_input, not_found, missing_tool",
+    ],
+  ),
 ]
 
 ///|

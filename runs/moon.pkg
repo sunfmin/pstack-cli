@@ -1,0 +1,8 @@
+// What a run of the caller's command showed, pure: a findings file read,
+// two trees' digests compared, an output cut to its bound. The service
+// runs the commands, in scratch copies or the finding's own worktree.
+import {
+  "moonbitlang/core/json",
+} for "test"
+
+proof_enabled = true

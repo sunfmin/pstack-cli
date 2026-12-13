@@ -23,6 +23,9 @@ enum Command {
   Ts
   Rules
   Deps
+  Commits
+  Idempotence
+  Findings
 }
 
 ///|
@@ -35,7 +38,7 @@ impl @help.Command for Command with fn help(self) {
         text=(
           #|Says whether this machine can run `pstack-cli`: reads everything, changes nothing.
           #|
-          #|It checks that `git` (which `worktree inventory` and `upstream diff` run) and `du` (sizes) are on `PATH`. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
+          #|It checks that `git` (which every command that reads a repository runs), `du` (sizes) and `sh` (which runs your command for `commits check`, `idempotence check` and `findings rerun`) are on `PATH`. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
         ),
       )
     Help =>
@@ -71,6 +74,9 @@ impl @help.Command for Command with fn help(self) {
     Ts => ts_help()
     Rules => rules_help()
     Deps => deps_help()
+    Commits => commits_help()
+    Idempotence => idempotence_help()
+    Findings => findings_help()
   }
 }
 
@@ -107,6 +113,9 @@ fn manual() -> @help.Help[Command] {
       Ts,
       Rules,
       Deps,
+      Commits,
+      Idempotence,
+      Findings,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -124,6 +133,8 @@ fn manual() -> @help.Help[Command] {
   .constant("diagram_boxes", @prose.diagram_boxes)
   .constant("label_words", @prose.label_words)
   .constant("min_repeat_chars", @prose.min_repeat_chars)
+  .constant("default_timeout", @runs.default_timeout)
+  .constant("max_output", @runs.max_output)
   |> skill_topics
 }
 
@@ -196,6 +207,8 @@ async fn main {
       carry(changes_request(c, args))
     Run(Prose | Text as c, args) => carry(prose_request(c, args))
     Run(Ts | Rules | Deps as c, args) => carry(code_request(c, args))
+    Run(Commits | Idempotence | Findings as c, args) =>
+      carry(runs_request(c, args))
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(

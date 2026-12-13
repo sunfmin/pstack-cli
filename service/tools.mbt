@@ -5,17 +5,26 @@ priv suberror Missing {
 }
 
 ///|
-/// The one place that runs another program: `program` with `args`, from
-/// `PATH`, its exit code and stdout. It never prompts (`GIT_TERMINAL_PROMPT`
-/// is 0) and raises `Missing` when the program is not there.
+/// The one place that runs another program of the tool's own: `program`
+/// with `args`, from `PATH`, `env` added, its exit code and stdout. It never
+/// prompts (`GIT_TERMINAL_PROMPT` is 0) and raises `Missing` when the
+/// program is not there.
 async fn tool(
   program : String,
   args : Array[String],
+  env~ : Map[String, String] = {},
 ) -> (Int32, String) raise Missing {
+  let extra_env : Map[String, String] = {
+    "GIT_TERMINAL_PROMPT": "0",
+    "GIT_OPTIONAL_LOCKS": "0",
+  }
+  for k, v in env {
+    extra_env[k] = v
+  }
   let ran = @process.run(
     program,
     args,
-    extra_env={ "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0" },
+    extra_env~,
     stdin=Empty,
     stdout=Collect,
     stderr=Collect,
@@ -32,8 +41,9 @@ async fn tool(
 async fn git(
   repo : String,
   args : Array[String],
+  env~ : Map[String, String] = {},
 ) -> (Int32, String) raise Missing {
-  tool("git", ["-C", repo] + args)
+  tool("git", ["-C", repo] + args, env~)
 }
 
 ///|

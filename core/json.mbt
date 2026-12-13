@@ -75,6 +75,39 @@ pub impl ToJson for Request with fn to_json(self) {
       ])
     DepsPin(root~, name~) =>
       fields("deps", "pin", [("root", root), ("package", name)])
+    CommitsCheck(repo~, base~, run~, timeout~) =>
+      with_number(
+        fields("commits", "check", [
+          ("repo", repo),
+          ("base", base),
+          ("run", run),
+        ]),
+        timeout,
+      )
+    IdempotenceCheck(run~, state~, timeout~) =>
+      with_number(
+        fields("idempotence", "check", [("run", run), ("state", state)]),
+        timeout,
+      )
+    FindingsRerun(file~, timeout~) =>
+      with_number(fields("findings", "rerun", [("file", file)]), timeout)
+  }
+}
+
+///|
+/// `json`, a request's, with its `timeout` added.
+fn with_number(json : Json, timeout : Int32) -> Json {
+  guard json is Object(object) else { return json }
+  object["timeout"] = Json::number(timeout.to_double())
+  Json::object(object)
+}
+
+///|
+/// The `timeout` of a request's JSON; 0 when it has none.
+fn timeout_of(object : Map[String, Json]) -> Int32 {
+  match object.get("timeout") {
+    Some(Number(n, ..)) => n.to_int()
+    _ => 0
   }
 }
 
@@ -220,6 +253,21 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
         exceptions=flag(object, "exceptions"),
       )
     "deps" => DepsPin(root=text(object, "root"), name=text(object, "package"))
+    "commits" =>
+      CommitsCheck(
+        repo=text(object, "repo"),
+        base=text(object, "base"),
+        run=text(object, "run"),
+        timeout=timeout_of(object),
+      )
+    "idempotence" =>
+      IdempotenceCheck(
+        run=text(object, "run"),
+        state=text(object, "state"),
+        timeout=timeout_of(object),
+      )
+    "findings" =>
+      FindingsRerun(file=text(object, "file"), timeout=timeout_of(object))
     _ => raise path.error("no command `\{command}`")
   }
 }

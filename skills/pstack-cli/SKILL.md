@@ -1,6 +1,6 @@
 ---
 name: pstack-cli
-description: Use when a task calls for a pstack skill (recall, show-me-your-work, benchmark-checklist, poteto-mode's playbooks, the principle-* skills and the rest), or for its fixed steps - recalling a workspace's own agent transcripts, logging decisions, comparing benchmark runs, auditing worktrees.
+description: Use when a task calls for a pstack skill (recall, show-me-your-work, benchmark-checklist, poteto-mode's playbooks, the principle-* skills and the rest), or for its fixed steps - recalling a workspace's own agent transcripts, logging decisions, comparing benchmark runs, auditing worktrees, measuring a branch's change, linting prose.
 ---
 
 # pstack-cli

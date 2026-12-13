@@ -1642,9 +1642,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Rerun each finding's exact command to verify it (arena Phase F).",
-        kind: Planned(
-          "pstack-cli findings rerun --file findings.json", "Runs each finding's recorded command in its worktree and answers the fresh output beside the output the adversary reported.",
-        ),
+        kind: Runs("pstack-cli findings rerun --file findings.json"),
       },
       {
         step: "Keep a finding when the output shows the failure and the failure breaks the intent; drop the rest.",
@@ -4088,9 +4086,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Test: what happens if this runs twice? Run it twice and compare the resulting state.",
-        kind: Planned(
-          "pstack-cli idempotence check --run '<cmd>' --state <dir>", "Runs the command twice on a copy of the state directory, hashes the tree after each run, and reports any file the second run changed; deterministic.",
-        ),
+        kind: Runs("pstack-cli idempotence check --run '<cmd>' --state <dir>"),
       },
       {
         step: "Ask what happens if the previous run crashed at every possible point; if it depends on what was left behind, add a reconciliation step.",
@@ -4270,9 +4266,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Require full static and runtime verification at plan completion: the repo's check passes on the final commit.",
-        kind: Planned(
-          "pstack-cli commits check --base <ref> --run '<check>'", "Checks out each commit in base..HEAD in a scratch worktree, runs the given check, and answers pass/fail per commit and at HEAD; deterministic.",
-        ),
+        kind: Runs("pstack-cli commits check --base <ref> --run '<check>'"),
       },
     ],
   },
@@ -4384,9 +4378,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "In a sweep or migration, bracket each unit: known-good state, one change, run the check, proceed; run it even when a tool does the edits.",
-        kind: Planned(
-          "pstack-cli commits check --base <ref> --run '<check>'", "Runs the given check at each commit in base..HEAD and answers which commit first went red; deterministic.",
-        ),
+        kind: Runs("pstack-cli commits check --base <ref> --run '<check>'"),
       },
       {
         step: "Do not advance until the current unit is green.",
@@ -4402,9 +4394,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check that the failing-test commit is red and the fix commit is green, and that each commit lands on its own.",
-        kind: Planned(
-          "pstack-cli commits check --base <ref> --run '<check>'", "Answers pass/fail of the check at every commit in the range, showing the red-then-green order and any commit that does not stand alone; deterministic.",
-        ),
+        kind: Runs("pstack-cli commits check --base <ref> --run '<check>'"),
       },
     ],
   },

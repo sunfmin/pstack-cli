@@ -1,0 +1,43 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/runs"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub let default_timeout : Int32
+
+pub fn findings(@json.Json) -> Result[Array[Finding], String]
+
+pub let max_output : Int32
+
+pub fn same(String, String) -> Bool
+
+pub fn tail(String) -> String
+
+pub fn tree_diff(Array[(String, String)], Array[(String, String)]) -> TreeDiff
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Finding {
+  title : String
+  worktree : String
+  command : String
+  reported : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TreeDiff {
+  changed : FixedArray[String]
+  added : FixedArray[String]
+  removed : FixedArray[String]
+}
+pub fn TreeDiff::none(Self) -> Bool
+
+// Type aliases
+
+// Traits

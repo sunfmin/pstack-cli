@@ -57,6 +57,15 @@ pub(all) enum Request {
   RulesCheck(file~ : String, root~ : String, exceptions~ : Bool)
   /// `pstack-cli deps pin`: the root and the package's name.
   DepsPin(root~ : String, name~ : String)
+  /// `pstack-cli commits check`: the repository, the base of the range, the
+  /// check to run at each commit, its timeout in seconds.
+  CommitsCheck(repo~ : String, base~ : String, run~ : String, timeout~ : Int32)
+  /// `pstack-cli idempotence check`: the command, the state directory it
+  /// runs on (a copy of), its timeout in seconds.
+  IdempotenceCheck(run~ : String, state~ : String, timeout~ : Int32)
+  /// `pstack-cli findings rerun`: the findings file, each run's timeout in
+  /// seconds.
+  FindingsRerun(file~ : String, timeout~ : Int32)
 }
 
 ///|

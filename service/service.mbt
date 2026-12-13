@@ -38,6 +38,11 @@ async fn answer(request : @core.Request) -> @core.Answer {
     TsScan(root~, paths~, exhaustive~) => ts_scan(root, paths, exhaustive)
     RulesCheck(file~, root~, exceptions~) => rules_check(file, root, exceptions)
     DepsPin(root~, name~) => deps_pin(root, name)
+    CommitsCheck(repo~, base~, run~, timeout~) =>
+      commits_check(repo, base, run, timeout)
+    IdempotenceCheck(run~, state~, timeout~) =>
+      idempotence_check(run, state, timeout)
+    FindingsRerun(file~, timeout~) => findings_rerun(file, timeout)
   }
 }
 
@@ -58,7 +63,7 @@ async fn doctor() -> @core.Answer {
     findings.push(
       (
         {
-          finding: "`git` is not on PATH: `worktree inventory` and `upstream diff` refuse `missing_tool`",
+          finding: "`git` is not on PATH: `worktree inventory`, `upstream diff`, `diff stat`, `scope diff`, `comments scan`, `refs count`, `history log`, `commits check` and `rules check --exceptions` refuse `missing_tool`, and `rules check` leaves names unchecked",
           fix: "install git (on macOS `xcode-select --install`) or put it on PATH",
         } : @core.Finding),
     )
@@ -69,6 +74,14 @@ async fn doctor() -> @core.Answer {
     findings.push({
       finding: "`du` is not on PATH: `worktree inventory` answers `size_kb` null",
       fix: "put the system's `du` on PATH",
+    })
+  }
+  let has_sh = (Some(tool("sh", ["-c", "true"])) catch { _ => None })
+    is Some((0, _))
+  if !has_sh {
+    findings.push({
+      finding: "`sh` is not on PATH: `commits check`, `idempotence check` and `findings rerun`, which run your command with it, refuse `missing_tool`",
+      fix: "put the system's `/bin/sh` on PATH",
     })
   }
   Doctor(findings=FixedArray::from_array(findings))

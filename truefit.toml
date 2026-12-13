@@ -55,3 +55,9 @@ name = "recall-never-names-another-workspace"
 says = "Others are counted, never named."
 source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:12"
 check = ["test recall search reads only the workspace's own transcripts, newest first"]
+
+[[promise]]
+name = "runs-touch-only-scratch-copies"
+says = "`commits check` and `idempotence check` run the caller's command in a scratch copy they remove after; the repository and the state directory are never written."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:13"
+check = ["test commits check runs the check at each commit in a scratch copy and names the first red", "test idempotence check names each file the second run changed, and never writes the state"]
