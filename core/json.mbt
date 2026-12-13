@@ -24,6 +24,33 @@ pub impl ToJson for Request with fn to_json(self) {
         "checkout": ToJson::to_json(checkout),
         "rev": ToJson::to_json(rev),
       }
+    PrSnapshot(view~, pr~, trunk~) =>
+      with_command("pr", "snapshot", {
+        "view": ToJson::to_json(view),
+        "pr": ToJson::to_json(pr),
+        "trunk": ToJson::to_json(trunk),
+      })
+    PrWatch(w) => with_command("pr", "watch", ToJson::to_json(w))
+    PrLint(title~, body~) =>
+      with_command("pr", "lint", {
+        "title": ToJson::to_json(title),
+        "body": ToJson::to_json(body),
+      })
+    ForgeResolve(repo~) =>
+      with_command("forge", "resolve", { "repo": ToJson::to_json(repo) })
+    BranchState(repo~, base~) =>
+      with_command("branch", "state", {
+        "repo": ToJson::to_json(repo),
+        "base": ToJson::to_json(base),
+      })
+    PatchCompare(repo~, a~, b~, a_base~, b_base~) =>
+      with_command("patch", "compare", {
+        "repo": ToJson::to_json(repo),
+        "a": ToJson::to_json(a),
+        "b": ToJson::to_json(b),
+        "a_base": ToJson::to_json(a_base),
+        "b_base": ToJson::to_json(b_base),
+      })
   }
 }
 
@@ -52,6 +79,33 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       }
       Decision(@json.from_json(Json::object(fields), path~))
     }
+    "pr" if object.get("verb") is Some(String("watch")) =>
+      PrWatch(@json.from_json(Json::object(without_command(object)), path~))
+    "pr" if object.get("verb") is Some(String("snapshot")) =>
+      PrSnapshot(
+        view=field(object, "view", path),
+        pr=@json.from_json(object.get("pr").unwrap_or(Json::null()), path~),
+        trunk=field(object, "trunk", path),
+      )
+    "pr" if object.get("verb") is Some(String("lint")) =>
+      PrLint(
+        title=field(object, "title", path),
+        body=field(object, "body", path),
+      )
+    "forge" => ForgeResolve(repo=field(object, "repo", path))
+    "branch" =>
+      BranchState(
+        repo=field(object, "repo", path),
+        base=field(object, "base", path),
+      )
+    "patch" =>
+      PatchCompare(
+        repo=field(object, "repo", path),
+        a=field(object, "a", path),
+        b=field(object, "b", path),
+        a_base=field(object, "a_base", path),
+        b_base=field(object, "b_base", path),
+      )
     _ => raise path.error("no command `\{command}`")
   }
 }
@@ -182,4 +236,17 @@ fn without_command(object : Map[String, Json]) -> Map[String, Json] {
     }
   }
   out
+}
+
+///|
+/// The string field `key` of a request's object.
+fn field(
+  object : Map[String, Json],
+  key : String,
+  path : @json.JsonPath,
+) -> String raise @json.JsonDecodeError {
+  match object.get(key) {
+    Some(String(s)) => s
+    _ => raise path.error("the request has no string `\{key}`")
+  }
 }

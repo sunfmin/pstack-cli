@@ -248,9 +248,18 @@ async test "the binary runs git only to read: no fetch, push, pull or write" {
     bin,
   )
   assert_eq(code, 0)
+  for
+    args in [
+      ["branch", "state", "--repo", repo],
+      ["patch", "compare", "--repo", repo, "--a", "HEAD", "--b", "HEAD"],
+      ["forge", "resolve", "--repo", repo],
+    ] {
+    let (code, _, _) = run_with_path(args, home, bin)
+    assert_eq(code, 0, msg=args.join(" "))
+  }
   let reads = [
     "rev-parse", "symbolic-ref", "worktree list", "log", "merge-base", "status",
-    "rev-list", "ls-tree",
+    "rev-list", "ls-tree", "diff", "patch-id", "remote get-url",
   ]
   let calls = @fs.read_text(log)
     .split("\n")

@@ -978,9 +978,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Pull the PR and its commits.",
-        kind: Planned(
-          "pstack-cli pr snapshot --pr <n>", "Reads the PR's state, head branch, body and commit list through `gh pr view --json` and answers them; a read, no external effect.",
-        ),
+        kind: Runs("pstack-cli pr snapshot --view pr.json --pr <n>"),
       },
       {
         step: "Find the one fact the change is safe because of (e.g. \"this call only drops already-dead cache entries\").",
@@ -1794,9 +1792,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check the current state of each PR, CI run, or agent this chat touched.",
-        kind: Planned(
-          "pstack-cli pr snapshot --pr <n>", "Reads each PR's state, merge status and check-run results through `gh pr view --json` and answers them; a read, no external effect.",
-        ),
+        kind: Runs("pstack-cli pr snapshot --view prs.json"),
       },
       {
         step: "Check each number you will show against the facts it comes from, and say so when you correct one.",
@@ -2798,9 +2794,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "worker.md: open every PR ready, title `type(scope): subject`, body at most 40 lines with Why/What changed/Scope/Tradeoffs/Blast Radius/Verification in order.",
-        kind: Planned(
-          "pstack-cli pr lint --title <title> --body body.md", "Checks the title pattern, the heading order with empty ones dropped, and the 40-line cap; a fixed format check.",
-        ),
+        kind: Runs("pstack-cli pr lint --title <title> --body body.md"),
       },
       {
         step: "worker.md: the kickoff's bar is the whole bar; with none, the change is no worse than its base and passes its own tests.",
@@ -2900,9 +2894,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "autopilot-full: resolve the forge once: `origin pr` when `command -v origin` succeeds and Origin resolves the repo, else `gh`; record fallback.",
-        kind: Planned(
-          "pstack-cli forge resolve --repo .", "Checks whether the `origin` CLI exists and resolves this repository, answering `origin` or `gh`; a fixed probe.",
-        ),
+        kind: Runs("pstack-cli forge resolve --repo ."),
       },
       {
         step: "autopilot-full: spawn one cloud owner per PR that builds, opens, proves, babysits and merges once cleared.",
@@ -2986,9 +2978,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "autopilot-stack: a restacked PR whose `git patch-id` is unchanged keeps its verdict.",
-        kind: Planned(
-          "pstack-cli patch compare --a <verdict-sha> --b <head-sha>", "Computes `git patch-id` of each commit's diff against its parent and answers whether they match; deterministic.",
-        ),
+        kind: Runs("pstack-cli patch compare --a <verdict-sha> --b <head-sha>"),
       },
       {
         step: "babysit: declare the mode (`drive`, `threads-only`, `check`) in the first line, before any poll.",
@@ -2998,9 +2988,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "babysit: get status from `scripts/watch-pr/watch-pr` on GitHub, `--status-only` in check mode.",
-        kind: Planned(
-          "pstack-cli pr watch --pr <n> --status-only", "Reads the PR's merge state, checks rollup, review decision and threads via gh and answers a READY/BLOCKER/STATUS verdict; read-only and deterministic.",
-        ),
+        kind: Runs("pstack-cli pr watch --view pr.json --status-only"),
       },
       {
         step: "babysit: on Origin use `origin pr view <pr> --checks` and `origin pr checks <pr> --watch`.",
@@ -3277,9 +3265,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "opening-a-pr: title `type(scope): subject` naming a real symbol; body under 40 lines with the six `##` headings in order.",
-        kind: Planned(
-          "pstack-cli pr lint --title <title> --body body.md", "Checks the title pattern, heading names and order, and line count; writing the content stays with the agent.",
-        ),
+        kind: Runs("pstack-cli pr lint --title <title> --body body.md"),
       },
       {
         step: "opening-a-pr: open PRs ready (no `--draft`) via the run's PR tool, `gh pr create` or `origin pr create`; stack follow-ups by base.",
@@ -3431,9 +3417,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "session-pickup: reconstruct operational state: branch, worktree, what landed (`git log`, `git diff` against the base).",
-        kind: Planned(
-          "pstack-cli branch state --base <ref>", "Reports the current branch, worktree path, commits ahead of the base, diffstat and uncommitted files; deterministic git reads.",
-        ),
+        kind: Runs("pstack-cli branch state --base <ref>"),
       },
       {
         step: "session-pickup: diff done vs pending, name the resume point, don't redo completed work.",
@@ -3455,9 +3439,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "shipping: resolve the forge (`origin pr` if Origin resolves the repo, else `gh`) and record the fallback.",
-        kind: Planned(
-          "pstack-cli forge resolve --repo .", "Same probe as autopilot-full: answers `origin` or `gh` for this repository.",
-        ),
+        kind: Runs("pstack-cli forge resolve --repo ."),
       },
       {
         step: "shipping: one independent verifier per PR runs the change as a user would and posts PASS, PASS+NOTES or FAIL.",
@@ -3467,16 +3449,13 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "shipping: land only the contiguous verified run from the bottom: walk up from the lowest unmerged PR, stop at the first without PASS.",
-        kind: Planned(
-          "pstack-cli pr watch --stack-prs <a,b,c> --queued-stack --status-only",
-          "Reads each PR's state and its verdict comment in stack order and answers the contiguous PASS run and its ceiling; deterministic given the verdict text.",
+        kind: Runs(
+          "pstack-cli pr watch --view prs.json --stack-prs <a,b,c> --status-only",
         ),
       },
       {
         step: "shipping: compare `git patch-id` at the verdict SHA with the current head before trusting an older verdict.",
-        kind: Planned(
-          "pstack-cli patch compare --a <verdict-sha> --b <head-sha>", "Same patch-id comparison as autopilot-stack; answers match or the files that differ.",
-        ),
+        kind: Runs("pstack-cli patch compare --a <verdict-sha> --b <head-sha>"),
       },
       {
         step: "shipping: when patches differ only in tests, docs or lint config, judge whether a lane's result stands and report each kind of noise.",
@@ -3492,8 +3471,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "shipping: read the PR back to confirm it reads merged with trunk as its base, not merely queued.",
-        kind: Planned(
-          "pstack-cli pr watch --pr <n> --status-only", "Reads `state`, `mergedAt` and `baseRefName` and answers merged-to-trunk, queued, or merged-into-parent; deterministic.",
+        kind: Runs(
+          "pstack-cli pr watch --view pr.json --trunk <trunk> --status-only",
         ),
       },
       {
@@ -3504,8 +3483,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "shipping: watch the run with `watch-pr --queued-stack --stack-prs` under /loop until COMPLETE at the ceiling.",
-        kind: Planned(
-          "pstack-cli pr watch --queued-stack --stack-prs <a,b,c>", "Polls the frozen bottom-to-top queue via gh reads and emits ADVANCE/WAITING/BLOCKER/COMPLETE verdicts; deterministic.",
+        kind: Runs(
+          "pstack-cli pr watch --view prs.json --stack-prs <a,b,c> --limit 3600 --interval 300",
         ),
       },
       {
@@ -3638,26 +3617,24 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "watch-pr: resolve owner, repo and PR from flags or the current branch, and discover the connected open stack (`--stack`).",
-        kind: Planned(
-          "pstack-cli pr watch --pr <n> --stack", "Resolves the repo and PR from gh and walks base/head branches to the connected open stack; deterministic reads.",
+        kind: Runs(
+          "pstack-cli pr watch --view prs.json --pr <n> --stack --status-only",
         ),
       },
       {
         step: "watch-pr: poll every `--interval` seconds until READY, BLOCKER (conflict, failing CI, changes requested, draft) or TIMEOUT, with a query-error budget.",
-        kind: Planned(
-          "pstack-cli pr watch --pr <n> --interval 60 --timeout 0", "Polls merge state, check rollup and review decision and maps them to a fixed verdict and exit code; deterministic.",
+        kind: Runs(
+          "pstack-cli pr watch --view pr.json --limit 600 --interval 60",
         ),
       },
       {
         step: "watch-pr: `--status-only` prints one status table and exits 0; `--pretty` renders text instead of NDJSON.",
-        kind: Planned(
-          "pstack-cli pr watch --pr <n> --status-only", "One snapshot of the same verdict, rendered as JSON or text; deterministic.",
-        ),
+        kind: Runs("pstack-cli pr watch --view pr.json --status-only"),
       },
       {
         step: "watch-pr: `--queued-stack --stack-prs` watches a frozen bottom-to-top queue until COMPLETE, sweeping the whole stack every 300 s.",
-        kind: Planned(
-          "pstack-cli pr watch --queued-stack --stack-prs <a,b,c>", "Tracks each queued PR to merged in order and reports ADVANCE and COMPLETE; deterministic gh reads.",
+        kind: Runs(
+          "pstack-cli pr watch --view prs.json --stack-prs <a,b,c> --limit 3600 --interval 300",
         ),
       },
       {
@@ -4646,9 +4623,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Verify surfaced PRs, branches and tickets against live state with `git` and `gh`.",
-        kind: Planned(
-          "pstack-cli pr watch --pr <n> --status-only", "Reads each surfaced PR's state, merged-at and head branch via gh, and `pstack-cli branch state` covers branches; deterministic.",
-        ),
+        kind: Runs("pstack-cli pr watch --view prs.json --pr <n> --status-only"),
       },
       {
         step: "When the answer hinges on what an agent did, read its full transcript (tools run, files read, errors hit).",
@@ -5774,9 +5749,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Read the PR discussions for those commits.",
-        kind: Planned(
-          "pstack-cli pr snapshot --pr <n>", "Reads each PR's body and review comments through `gh pr view --json`; a read, no external effect.",
-        ),
+        kind: Runs("pstack-cli pr snapshot --view pr.json --pr <n>"),
       },
       {
         step: "Consult other sources if the trail is thin.",

@@ -1,0 +1,126 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/prs"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn body_faults(String) -> Array[String]
+
+pub let gh_fields : String
+
+pub let headings : FixedArray[String]
+
+pub fn landing(Pr, String) -> String
+
+pub fn lint(String, String) -> @json.Json
+
+pub let max_body_lines : Int32
+
+pub fn posted_verdict(Pr) -> Comment?
+
+pub fn queue(Array[Pr], String) -> (String, Int32, @json.Json)
+
+pub fn read(@json.Json) -> Pr?
+
+pub fn read_all(@json.Json) -> Result[Array[Pr], String]
+
+pub fn rollup(Array[@json.Json]) -> (Checks, Array[String], Array[String])
+
+pub fn snapshot(Pr, String) -> @json.Json
+
+pub fn stack_of(Array[Pr], Pr) -> (Array[Int32], Array[String])
+
+pub fn status(Pr, String) -> @json.Json
+
+pub fn title_faults(String) -> Array[String]
+
+pub fn verdict(Pr) -> (Verdict, Array[String])
+
+pub fn within_cap(Int32) -> Bool
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Checks {
+  NoChecks
+  Pending
+  Failing
+  Passing
+}
+pub fn Checks::word(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Comment {
+  author : String
+  at : String
+  body : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Pr {
+  number : Int32
+  title : String
+  state : State
+  base : String
+  head : String
+  head_oid : String
+  merged_at : String
+  conflict : Bool
+  checks : Checks
+  failing : Array[String]
+  pending : Array[String]
+  review : Review
+  queued : Bool
+  body : String
+  commits : Array[(String, String)]
+  comments : Array[Comment]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Review {
+  NoReview
+  Requested
+  ChangesRequested
+  Approved
+}
+pub fn Review::word(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum State {
+  Open
+  Draft
+  Merged
+  Closed
+}
+pub fn State::word(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Verdict {
+  Ready
+  Waiting
+  Blocker
+  MergedPr
+}
+pub fn Verdict::settled(Self) -> Bool
+pub fn Verdict::word(Self) -> String
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Watch {
+  view : String
+  pr : Int32
+  trunk : String
+  stack : Bool
+  stack_prs : FixedArray[Int32]
+  status_only : Bool
+  limit_s : Int32
+  interval_s : Int32
+  repo : String
+}
+
+// Type aliases
+
+// Traits

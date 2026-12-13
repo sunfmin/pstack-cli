@@ -79,6 +79,43 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "pr snapshot",
+    [
+      "pr snapshot answers each PR's state, checks, review and comments from gh's file",
+    ],
+  ),
+  (
+    "pr watch",
+    [
+      "pr watch answers a verdict once, the change it sees, or TIMEOUT at its limit",
+      "pr watch on a stack: discovered from the current branch with git, ADVANCE, COMPLETE, missing_tool without git",
+      "every state upstream's playbooks name reads to its verdict",
+    ],
+  ),
+  (
+    "pr lint",
+    [
+      "pr lint checks the title pattern, the headings in order and the line cap",
+      "pr lint: the title pattern, the headings in order, empty ones, the cap",
+    ],
+  ),
+  (
+    "forge resolve",
+    [
+      "forge resolve answers origin with it on PATH and gh without, never running it",
+    ],
+  ),
+  (
+    "branch state",
+    [
+      "branch state reports the branch, commits ahead, diffstat and what is uncommitted",
+    ],
+  ),
+  (
+    "patch compare",
+    ["patch compare: a restack keeps the patch id, an edit names its file"],
+  ),
+  (
     "coverage",
     [
       "coverage reports every skill's steps, and the audit has no fault", "a fault introduced into the inventory is found",

@@ -13,3 +13,7 @@
 - **Stale**: an audit whose recorded tree is no longer the skill's.
 - **Drift**: how a supplied upstream checkout differs from the pin, as `upstream diff` answers it.
 - **Workspace**: the directory whose own agent transcripts `recall search` reads, matched exactly.
+- **PR file**: the JSON the user's own `gh pr view|list --json` wrote, the only place the `pr` commands read pull requests from.
+- **Verdict**: watch-pr's word on a pull request (`READY`, `WAITING`, `BLOCKER`, `MERGED`) or a stack (`WAITING`, `ADVANCE`, `BLOCKER`, `COMPLETE`); a posted verdict is a verifier's `PASS`, `PASS+NOTES` or `FAIL` comment.
+- **Stack**: pull requests each based on the one below's branch; a queued stack is the frozen bottom-to-top list shipping lands.
+- **Patch id**: `git patch-id --stable` of a patch: equal ids mean a restack left the change as the verdict saw it.

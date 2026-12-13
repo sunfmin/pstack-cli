@@ -1,0 +1,7 @@
+// Git patches and branch reads, pure: a diff split per file and normalized
+// as `git patch-id` normalizes it, and `--numstat` read into rows.
+proof_enabled = true
+
+import {
+  "moonbitlang/core/string",
+}
