@@ -1,0 +1,10 @@
+{
+  "tree": "585d6422882ce71f30ffdbee4fcd4a9b7022a45c+d1fba762150c532c",
+  "lines": 1862,
+  "serves": "pstack-cli#5",
+  "considered": "decision's undo and shell_quote (now reused for benny's undo lines), decision's write_whole and write_failed (reused), worktree's git runner git_out (reused), bench and recall's Json readers; no YAML or JSONC reader existed to reuse, and nothing deletable: the 21 planned steps had no code",
+  "reviewer": "codex:01a26e1e-b447-7640-8761-c05c961f8f96:default",
+  "author": "claude-code:907b3022-96dc-597c-b7ef-ec6b38a51e87:opus",
+  "cut": "In service/benny.mbt, call write_whole directly, share the new-file copy loop between config init and pack sync, parse the configuration text already read by config check, and reuse commit resolution in committed and fix revisions. In benny/pack.mbt and service/benny.mbt, carry one loaded pack through comparison, destination-only detection and copying. In benny/settings.mbt, walk plugins, pstack and enabled in one loop using the existing member lookup and splice, preserving each insertion and error. In benny/config.mbt, split each line into words once and check those words against all token prefixes. In cmd/main/benny.mbt, benny/ask.mbt and benny/pack.mbt, derive action validation and required options from one command table and share the kind lists with the marker and prompt implementations.",
+  "answer": "Made every cut: write_whole called directly; one create_all writes the new files of config init and pack sync; config check parses the text it read; one commit_of resolves commits for committed and fix revisions; pack sync loads the pack once and passes it to compare, destination-only detection and copying; enable_pstack walks plugins, pstack, enabled in one loop with each insertion and error kept; token_lines splits each line once against all shapes; one @benny.commands table gives benny's actions and required options, and @benny.kinds and @benny.prompt_kinds are shared with marker and prompt. Also dropped benny's copy of shell_quote for decisions'. The rest is the ten commands the issue asks for."
+}
