@@ -13,6 +13,8 @@ pub fn enough_runs(Int32) -> Bool
 
 pub let min_runs : Int32
 
+pub fn spread(Array[Double]) -> Spread
+
 // Errors
 
 // Types and methods
@@ -49,6 +51,14 @@ pub(all) struct Side {
   name : String
   runs : Int32
   errors : Int32
+  median : Double
+  min : Double
+  max : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Spread {
+  n : Int32
   median : Double
   min : Double
   max : Double

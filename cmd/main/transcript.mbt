@@ -80,7 +80,7 @@ fn eval_help() -> @help.CommandHelp {
     "eval",
     group=by_the_agent,
     text=(
-      #|Runs the fixed parts of a blinded eval (poteto-mode's eval playbook, and `no-prose`'s ablation): which files each run really opened and what leaked across runs.
+      #|Runs the fixed parts of a blinded eval (poteto-mode's eval playbook, and `no-prose`'s ablation): which files each run really opened and what leaked across runs, what a grader sees blinded, the words a candidate must not see, and the scorecard under the rule set before any run.
       #|
       #|`eval opens` reads every `.jsonl` transcript under `--transcripts` (four directories deep) that is the workspace's own, by `recall`'s exact-workspace rule (others are counted under `skipped`, never read or named), and the inventory of the files under test, `{"files": [{"path": "AGENTS.md", "bytes": 120}, …]}` or a list of paths relative to the repository. A file counts as opened only when a tool call's path or command names it, never when it merely sat in the system prompt. A leak is a command that reads git history or another branch (`git log`, `show`, `reflog`, `blame`, `branch`, `checkout`, `switch`, `worktree`, `stash`, `cat-file`, `rev-list`, `for-each-ref`, `ls-tree`) or a call that reads another run's directory (the `cwd` its transcript names). It writes nothing:
       #|
@@ -91,11 +91,22 @@ fn eval_help() -> @help.CommandHelp {
       #| "never_opened_by_any": ["docs/arch.md"], "skipped": {"other_workspace": 0}}
       #|```
       #|
-      #|It refuses `not_found` for a missing directory or inventory and `bad_input` for an inventory not of that shape. Whether a leak changed the result, and where extra text helped or hurt, stay with the agent.
+      #|`eval blind` copies each entry under `--runs` (a directory or a file per run, named by the run) to `--out/run-<n>/`, the labels shuffled by `--seed` (now when not given; the answer names it, so the same seed gives the same shuffle). In each text file and each path it drops every note line (a `*-by:` trailer, a patch's `From <sha>`, `From:`, `Date:`, `Author:`, `Commit:` or `Subject:` header, a "generated with" line), writes `<sha>` for each word of 7 to 40 hex digits with a letter and a digit, and writes the label for the run's name and each word of `--strip` (comma-separated: branch names, agent names). A binary file is copied as it is. The key, `{"seed", "labels": {"run-1": "<run>"}}`, goes to `<out>.key.json`, beside the copy and never in it. It previews unless `--write`, and never writes over a path that is there (`conflict`); it answers each label's counts (`files`, `shas`, `names`, `notes`, `binary_copied`) and its `undo`, the `rm -r` of both.
+      #|
+      #|`eval blind-check` scans what a candidate will see for the playbook's banned words ({const:banned}): each directory and file name under `--dir` (`.git` aside), each line of each text file, and each line of `--prompt`. A word counts where a word starts, case ignored: `tests` and `myTest` hit, `latest` does not. It answers `{"dir", "prompt", "files", "banned", "clean", "hits": [{"found_in": "path|content|prompt", "path", "line", "word", "text"}]}`; a hit is no refusal.
+      #|
+      #|`eval scorecard` reads the recorded scores, `{"runs": [{"condition": "A", "score": 7.5, "probes_passed": 4, "probes": 5}, …], "bytes": {"A": {"before": 18000, "after": 9000}}}`, and the pre-registered rule, `{"candidate": "A", "baseline": "B", "min_margin": 2, "no_probe_regression": true}` or `{"rules": [...]}`. It answers each condition's `runs`, `median`, `min`, `max`, `spread` (max − min), `probe_pass_rate` and bytes before and after under `scorecard`; each rule under `verdicts` (`margin` is the candidate's median less the baseline's; `keep` only when it is at least `min_margin` and, with `no_probe_regression`, the candidate's pass rate is no lower); and under `prune` each candidate that fails. Deleting what fails is the agent's edit.
+      #|
+      #|Each verb refuses `usage` for an option it needs and was not given, `not_found` for a file or directory that is not there, and `bad_input` for one not of its shape. Whether a leak changed the result, how to grade, and where extra text helped or hurt stay with the agent.
     ),
     args=[
       @help.Arg::positional("verb", help="What to do.", values=[
         ("opens", "Which inventory files each run opened, and its leaks."),
+        (
+          "blind", "Copy the runs blinded, the key apart (a preview unless `--write`).",
+        ),
+        ("blind-check", "Find the banned words a candidate would see."),
+        ("scorecard", "Sum up the scores and apply the pre-registered rule."),
       ]),
       @help.Arg::option(
         "transcripts",
@@ -109,6 +120,39 @@ fn eval_help() -> @help.CommandHelp {
         "workspace",
         help="For `opens`: the workspace the transcripts must belong to, an absolute path; the current directory when not given.",
       ),
+      @help.Arg::option("runs", help="For `blind`: the directory of the runs."),
+      @help.Arg::option(
+        "out",
+        help="For `blind`: where the blinded copy goes, a path not there yet.",
+      ),
+      @help.Arg::option(
+        "strip",
+        help="For `blind`: words to replace by the label besides each run's name, comma-separated.",
+      ),
+      @help.Arg::option(
+        "seed",
+        help="For `blind`: the shuffle's seed; now when not given.",
+      ),
+      @help.Arg::option(
+        "dir",
+        help="For `blind-check`: the directory the candidate works in.",
+      ),
+      @help.Arg::option(
+        "prompt",
+        help="For `blind-check`: the file holding the candidate's prompt.",
+      ),
+      @help.Arg::option(
+        "scores",
+        help="For `scorecard`: the recorded scores, as above; `-` for stdin.",
+      ),
+      @help.Arg::option(
+        "rule",
+        help="For `scorecard`: the pre-registered rule, as above.",
+      ),
+      @help.Arg::flag(
+        "write",
+        help="For `blind`: write; without it, it only answers what it would write.",
+      ),
     ],
   )
 }
@@ -120,6 +164,9 @@ fn eval_request(
 ) -> Result[@core.Request, @core.Answer] {
   let verb = value(args, "verb")
   let needs = match verb {
+    "blind" => ["runs", "out"]
+    "blind-check" => ["dir"]
+    "scorecard" => ["scores", "rule"]
     _ => ["transcripts", "inventory"]
   }
   if missing_options(args, "eval \{verb}", needs) is Some(refused) {
@@ -137,9 +184,11 @@ fn eval_request(
       transcripts: absolute(value(args, "transcripts")),
       inventory: value(args, "inventory"),
       workspace,
-      runs: value(args, "runs"),
-      out: value(args, "out"),
-      dir: value(args, "dir"),
+      runs: absolute(value(args, "runs")),
+      out: absolute(value(args, "out")),
+      strip: value(args, "strip"),
+      seed: value(args, "seed"),
+      dir: absolute(value(args, "dir")),
       prompt: value(args, "prompt"),
       scores: value(args, "scores"),
       rule: value(args, "rule"),

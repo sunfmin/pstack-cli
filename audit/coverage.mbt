@@ -85,6 +85,20 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "eval blind",
+    [
+      "eval blind previews, then copies each run blinded under a shuffled label, the key apart",
+    ],
+  ),
+  (
+    "eval blind-check",
+    ["eval blind-check finds banned words in paths, contents and the prompt"],
+  ),
+  (
+    "eval scorecard",
+    ["eval scorecard sums up each condition and prunes what fails the rule"],
+  ),
+  (
     "bench compare",
     [
       "bench compare answers a verdict from a runs file, and insufficient with its gaps",

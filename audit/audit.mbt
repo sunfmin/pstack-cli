@@ -2466,9 +2466,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Strip branch names, commit SHAs, and agent notes from diffs and artifacts before grading.",
-        kind: Planned(
-          "pstack-cli eval blind --runs <dir> --out <blinded-dir>", "Rewrites each run's diff and artifacts with branch names, SHAs and agent notes removed under shuffled ids, keeping the key separately.",
-        ),
+        kind: Runs("pstack-cli eval blind --runs <dir> --out <blinded-dir>"),
       },
       {
         step: "Grade blinded diffs with automated probe tests plus a separate judge model from another vendor, counterbalancing order.",
@@ -2478,9 +2476,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Report the scorecard across A, B, C: medians, replicate spreads, probe pass rates, and byte sizes before and after.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli eval scorecard --scores <scores.json> --rule <rule.json>",
-          "Computes per-condition median, spread and probe pass rate from the recorded scores and attaches the inventory byte sizes.",
         ),
       },
       {
@@ -2491,9 +2488,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Delete every doc, rule, or skill that fails the pre-registered prune rule, without rationalizing.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli eval scorecard --scores <scores.json> --rule <rule.json>",
-          "Applies the pre-registered numeric rule to the medians and probe results and names each text set that fails it; the deletion is the agent's edit.",
         ),
       },
       {
@@ -3066,9 +3062,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "eval: blinding: no eval, test, judge, rubric, benchmark, arena etc. in any dir, file or prompt the candidate sees.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli eval blind-check --dir <candidate-dir> --prompt prompt.md",
-          "Scans directory names, file names and contents and the prompt for the listed banned words and reports each hit; a fixed lexical check.",
         ),
       },
       {

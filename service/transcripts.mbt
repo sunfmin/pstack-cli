@@ -58,6 +58,9 @@ async fn transcript_actions(ask : @transcripts.Ask) -> @core.Answer {
 /// `eval`: its verbs.
 async fn eval(ask : @evals.Ask) -> @core.Answer {
   match ask.verb {
+    "blind" => eval_blind(ask)
+    "blind-check" => eval_blind_check(ask)
+    "scorecard" => eval_scorecard(ask)
     _ => eval_opens(ask)
   }
 }

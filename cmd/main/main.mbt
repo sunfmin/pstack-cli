@@ -92,6 +92,7 @@ fn manual() -> @help.Help[Command] {
   .constant("default_limit", @recall.default_limit)
   .constant("min_runs", @bench.min_runs)
   .constant("default_last", @decisions.default_last)
+  .constant("banned", "`" + @evals.banned.join("`, `") + "`")
   .constant("recent_chat_days", @worktrees.recent_chat_days)
   |> skill_topics
 }

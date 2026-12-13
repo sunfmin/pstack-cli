@@ -4,6 +4,7 @@ import {
   "pstack-cli/clock",
   "pstack-cli/core",
   "pstack-cli/decisions",
+  "pstack-cli/evals",
   "pstack-cli/audit",
   "pstack-cli/help",
   "pstack-cli/output",

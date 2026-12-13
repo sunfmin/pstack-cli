@@ -8,13 +8,35 @@ import {
 }
 
 // Values
+pub fn apply(Array[Line], Array[Rule]) -> Array[Verdict]
+
+pub let banned : Array[String]
+
+pub fn banned_in(String) -> Array[String]
+
+pub fn blind(String, Array[String], String) -> Blinded
+
+pub fn blind_check(Array[(String, String?)], String?) -> Array[Hit]
+
 pub fn git_history(String) -> String?
+
+pub fn graded(@json.Json) -> Result[(Array[Graded], Map[String, (Int64, Int64)]), String]
 
 pub fn inventory(@json.Json) -> Result[Array[String], String]
 
+pub fn labels(Array[String], String) -> Array[(String, String)]
+
 pub fn leaks(FixedArray[@transcripts.Action], Array[String]) -> Array[Leak]
 
+pub fn note_line(String) -> Bool
+
 pub fn opened(FixedArray[@transcripts.Action], Array[String]) -> Array[String]
+
+pub fn rules(@json.Json) -> Result[Array[Rule], String]
+
+pub fn scorecard(Array[Graded], Map[String, (Int64, Int64)]) -> Array[Line]
+
+pub fn sha_like(String) -> Bool
 
 // Errors
 
@@ -27,6 +49,8 @@ pub(all) struct Ask {
   workspace : String
   runs : String
   out : String
+  strip : String
+  seed : String
   dir : String
   prompt : String
   scores : String
@@ -35,10 +59,66 @@ pub(all) struct Ask {
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Blinded {
+  text : String
+  shas : Int32
+  names : Int32
+  notes : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Graded {
+  condition : String
+  score : Double
+  probes_passed : Int32
+  probes : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Hit {
+  found_in : String
+  path : String
+  line : Int32
+  word : String
+  text : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Leak {
   record : Int32
   name : String
   what : String
+  why : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Line {
+  condition : String
+  runs : Int32
+  median : Double
+  min : Double
+  max : Double
+  spread : Double
+  probe_pass_rate : Double?
+  bytes_before : Int64?
+  bytes_after : Int64?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rule {
+  candidate : String
+  baseline : String
+  min_margin : Double
+  no_probe_regression : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Verdict {
+  candidate : String
+  baseline : String
+  margin : Double
+  probe_regression : Bool
+  keep : Bool
   why : String
 }
 

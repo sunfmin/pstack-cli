@@ -155,9 +155,13 @@ pub(all) struct Ask {
   transcripts : String
   inventory : String
   workspace : String
-  /// `blind`: the runs' directory and where the blinded copy goes.
+  /// `blind`: the runs' directory, where the blinded copy goes, the words
+  /// to strip besides each run's name (comma-separated), and the shuffle's
+  /// seed.
   runs : String
   out : String
+  strip : String
+  seed : String
   /// `blind-check`: the candidate's directory and its prompt.
   dir : String
   prompt : String

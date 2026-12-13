@@ -4,6 +4,8 @@
 // and the scorecard under a pre-registered rule. The service reads the files.
 import {
   "pstack-cli/transcripts",
+  "pstack-cli/bench",
+  "pstack-cli/digest",
 }
 
 import {
