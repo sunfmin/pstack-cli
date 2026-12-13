@@ -22,6 +22,14 @@ pub(all) enum Request {
   Transcript(@transcripts.Ask)
   /// `pstack-cli eval opens|blind|blind-check|scorecard`.
   Eval(@evals.Ask)
+  /// `pstack-cli bench host`.
+  BenchHost
+  /// `pstack-cli bench bound`.
+  BenchBound(@bench.Bound)
+  /// `pstack-cli models resolve`: the role, the harness, the parent's slug.
+  ModelsResolve(role~ : String, harness~ : String, parent~ : String)
+  /// `pstack-cli swarm check`: one brief and result, or a directory of each.
+  SwarmCheck(brief~ : String, result~ : String)
 }
 
 ///|

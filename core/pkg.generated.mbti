@@ -4,6 +4,7 @@ package "pstack-cli/core"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "pstack-cli/bench",
   "pstack-cli/decisions",
   "pstack-cli/evals",
   "pstack-cli/help",
@@ -83,6 +84,10 @@ pub(all) enum Request {
   UpstreamDiff(checkout~ : String, rev~ : String)
   Transcript(@transcripts.Ask)
   Eval(@evals.Ask)
+  BenchHost
+  BenchBound(@bench.Bound)
+  ModelsResolve(role~ : String, harness~ : String, parent~ : String)
+  SwarmCheck(brief~ : String, result~ : String)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request

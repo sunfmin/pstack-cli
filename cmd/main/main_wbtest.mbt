@@ -114,6 +114,10 @@ async test "every command refuses an option it does not take, exit 2" {
       ["eval", "blind-check"],
       ["eval", "scorecard"],
       ["bench", "compare"],
+      ["bench", "host"],
+      ["bench", "bound"],
+      ["models", "resolve"],
+      ["swarm", "check"],
       ["worktree", "inventory"],
       ["upstream", "diff"],
     ] {

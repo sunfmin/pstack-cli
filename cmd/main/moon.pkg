@@ -5,6 +5,7 @@ import {
   "pstack-cli/core",
   "pstack-cli/decisions",
   "pstack-cli/evals",
+  "pstack-cli/models",
   "pstack-cli/audit",
   "pstack-cli/help",
   "pstack-cli/output",

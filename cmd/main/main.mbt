@@ -15,6 +15,8 @@ enum Command {
   Coverage
   Transcript
   Eval
+  Models
+  Swarm
 }
 
 ///|
@@ -55,6 +57,8 @@ impl @help.Command for Command with fn help(self) {
     Coverage => coverage_help()
     Transcript => transcript_help()
     Eval => eval_help()
+    Models => models_help()
+    Swarm => swarm_help()
   }
 }
 
@@ -83,6 +87,8 @@ fn manual() -> @help.Help[Command] {
       Coverage,
       Transcript,
       Eval,
+      Models,
+      Swarm,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -91,6 +97,7 @@ fn manual() -> @help.Help[Command] {
   .constant("max_days", @recall.max_days)
   .constant("default_limit", @recall.default_limit)
   .constant("min_runs", @bench.min_runs)
+  .constant("busy_load_per_core", @bench.busy_load_per_core)
   .constant("default_last", @decisions.default_last)
   .constant("banned", "`" + @evals.banned.join("`, `") + "`")
   .constant("recent_chat_days", @worktrees.recent_chat_days)
@@ -164,6 +171,8 @@ async fn main {
     Run(Upstream, args) => carry(upstream_request(args))
     Run(Transcript, args) => carry(transcript_request(args))
     Run(Eval, args) => carry(eval_request(args))
+    Run(Models, args) => carry(models_request(args))
+    Run(Swarm, args) => carry(swarm_request(args))
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(

@@ -22,6 +22,11 @@ async fn answer(request : @core.Request) -> @core.Answer {
     UpstreamDiff(checkout~, rev~) => upstream_diff(checkout, rev)
     Transcript(ask) => transcript_actions(ask)
     Eval(ask) => eval(ask)
+    BenchHost => bench_host()
+    BenchBound(b) => @core.Answer::report(@bench.bound(b))
+    ModelsResolve(role~, harness~, parent~) =>
+      models_resolve(role, harness, parent)
+    SwarmCheck(brief~, result~) => swarm_check(brief, result)
   }
 }
 

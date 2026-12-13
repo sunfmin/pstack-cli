@@ -7,9 +7,21 @@ import {
 }
 
 // Values
+pub fn bound(Bound) -> @json.Json
+
+pub fn busiest(String, Int32) -> Array[Process]
+
+pub fn busy(Double, Int32) -> Bool
+
+pub let busy_load_per_core : Double
+
+pub fn ceiling(Double) -> Double?
+
 pub fn compare(Runs) -> Compared
 
 pub fn enough_runs(Int32) -> Bool
+
+pub fn load_average(String) -> (Double, Double, Double)?
 
 pub let min_runs : Int32
 
@@ -18,6 +30,14 @@ pub fn spread(Array[Double]) -> Spread
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Bound {
+  share : Double?
+  speedup : Double?
+  rate : Double?
+  limit : Double?
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) struct Compared {
   verdict : String
@@ -28,6 +48,12 @@ pub(all) struct Compared {
   gaps : FixedArray[String]
 }
 pub fn Compared::to_json(Self, Runs) -> @json.Json
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Process {
+  cpu : Double
+  command : String
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Runs {

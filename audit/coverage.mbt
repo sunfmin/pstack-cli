@@ -106,6 +106,30 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "bench host",
+    [
+      "bench host reads the load and cores and names the busiest processes; without ps it says so",
+    ],
+  ),
+  (
+    "bench bound",
+    [
+      "bench bound answers Amdahl's ceiling and a rate's share of its limit, and refuses bad values",
+    ],
+  ),
+  (
+    "models resolve",
+    [
+      "models resolve reads the role's line or its default, and picks a cross-judge from another vendor",
+    ],
+  ),
+  (
+    "swarm check",
+    [
+      "swarm check counts a result only with its brief's SHAs, method and one status; a missing result is a gap",
+    ],
+  ),
+  (
     "worktree inventory",
     [
       "worktree inventory classifies each worktree from git, never fetching", "worktree inventory: an open PR holds, no du says so, no git is missing_tool",

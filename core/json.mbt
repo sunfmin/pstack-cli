@@ -10,6 +10,23 @@ pub impl ToJson for Request with fn to_json(self) {
     Transcript(ask) =>
       with_command("transcript", ask.verb, ToJson::to_json(ask))
     Eval(ask) => with_command("eval", ask.verb, ToJson::to_json(ask))
+    BenchHost => { "command": "bench", "verb": "host" }
+    BenchBound(b) => with_command("bench", "bound", ToJson::to_json(b))
+    ModelsResolve(role~, harness~, parent~) =>
+      {
+        "command": "models",
+        "verb": "resolve",
+        "role": ToJson::to_json(role),
+        "harness": ToJson::to_json(harness),
+        "parent": ToJson::to_json(parent),
+      }
+    SwarmCheck(brief~, result~) =>
+      {
+        "command": "swarm",
+        "verb": "check",
+        "brief": ToJson::to_json(brief),
+        "result": ToJson::to_json(result),
+      }
     BenchCompare(runs~) =>
       { "command": "bench", "verb": "compare", "runs": ToJson::to_json(runs) }
     WorktreeInventory(repo~, base~, prs~) =>
@@ -41,7 +58,17 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       RecallSearch(
         @json.from_json(Json::object(without_command(object)), path~),
       )
+    "bench" if object.get("verb") is Some(String("host")) => BenchHost
+    "bench" if object.get("verb") is Some(String("bound")) =>
+      BenchBound(ask_of(object, path))
     "bench" if object.get("runs") is Some(String(runs)) => BenchCompare(runs~)
+    "models" if object.get("role") is Some(String(role)) &&
+      object.get("harness") is Some(String(harness)) &&
+      object.get("parent") is Some(String(parent)) =>
+      ModelsResolve(role~, harness~, parent~)
+    "swarm" if object.get("brief") is Some(String(brief)) &&
+      object.get("result") is Some(String(result)) =>
+      SwarmCheck(brief~, result~)
     "worktree" if object.get("repo") is Some(String(repo)) &&
       object.get("base") is Some(String(base)) &&
       object.get("prs") is Some(String(prs)) =>

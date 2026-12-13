@@ -663,9 +663,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Pick the runners from the `arena runners` line of the pstack settings file per harness, with defaults, auto/inherit-parent and family fallback.",
-        kind: Planned(
-          "pstack-cli models resolve --role arena-runners --harness <h> [--parent <slug>]",
-          "Reads the harness's settings path, parses the line, applies the defaults and the longest-prefix family rule after dropping `cursor-`; deterministic.",
+        kind: Runs(
+          "pstack-cli models resolve --role arena-runners --harness <h> --parent <slug>",
         ),
       },
       {
@@ -705,9 +704,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Pick the cross-judge from the `arena cross-judge pool`: first entry from a vendor other than the parent's (Fable counts as Claude).",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli models resolve --role arena-cross-judge --harness <h> --parent <slug>",
-          "Parses the pool and applies the vendor-exclusion rule; answers that the vendor check did not run when the parent is unknown; deterministic.",
         ),
       },
       {
@@ -878,9 +876,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check the load average with `uptime` and the core count with `nproc` before running.",
-        kind: Planned(
-          "pstack-cli bench host", "Reads load average, core count and the top CPU processes and answers whether the host is busy against a fixed threshold; deterministic.",
-        ),
+        kind: Runs("pstack-cli bench host"),
       },
       {
         step: "If the machine is busy and cannot be quieted, interleave the sides and say so in the report.",
@@ -902,8 +898,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Q3 Did it break limits? Do the arithmetic against bandwidth, cores and the share of the run the changed piece took.",
-        kind: Planned(
-          "pstack-cli bench bound --share <fraction> | --rate <x> --limit <y>", "Computes the Amdahl ceiling 1/(1-share) and the ratio of a measured rate to a stated hardware limit; arithmetic on inputs the agent supplies.",
+        kind: Runs(
+          "pstack-cli bench bound --share <fraction> --speedup <x> --rate <r> --limit <y>",
         ),
       },
       {
@@ -5240,8 +5236,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Pick the worker model from the `swarm workers` line of the pstack settings file, defaulting to `claude-opus-5-5-high-fast`, auto/inherit-parent omitting `model`.",
-        kind: Planned(
-          "pstack-cli models resolve --role swarm-workers --harness <h>", "Same settings-file parse as arena's runners, with the swarm default; deterministic.",
+        kind: Runs(
+          "pstack-cli models resolve --role swarm-workers --harness <h>",
         ),
       },
       {
@@ -5286,15 +5282,13 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Drop a result that does not record the SHAs and method its brief names, respawn once, and record a gap after a second miss.",
-        kind: Planned(
-          "pstack-cli swarm check --brief <brief.md> --result <result.md>", "Checks that the result names each SHA and the method fields from its brief and carries one of PASS/ISSUES/BLOCKED; string matching. Respawning stays with the agent.",
+        kind: Runs(
+          "pstack-cli swarm check --brief <brief.md> --result <result.md>",
         ),
       },
       {
         step: "For coverage, require a result for every required slice; a gap does not count as a pass.",
-        kind: Planned(
-          "pstack-cli swarm check --brief-dir <briefs> --result-dir <results>", "Pairs briefs with results and answers covered slices and gaps; deterministic.",
-        ),
+        kind: Runs("pstack-cli swarm check --brief <briefs> --result <results>"),
       },
       {
         step: "For a race, apply the selection rule declared up front.",
