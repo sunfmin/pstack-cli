@@ -1,0 +1,10 @@
+{
+  "tree": "af88cb98c435043b993c46e41c533e1405f69529+d1fba762150c532c",
+  "lines": 2331,
+  "serves": "pstack-cli#4",
+  "considered": "Reusing recall's Harness (extended by harness, not copied), decisions.shell_quote for undo lines, service's write_whole and git runner; deleting harness names() and the get/put loops in settings",
+  "reviewer": "codex:01a26e1f-347b-77f2-a372-bca32512972f:default",
+  "author": "claude-code:1f90292f-f0c1-5112-b016-8f10e14211c0:opus",
+  "cut": "In settings/apply.mbt use a Map for migrated role values, delete the custom get/put loops, and build each plan row once after choosing its value and unresolved slugs. In settings/apply.mbt and service/settings.mbt share the role lookup and fallback logic, preserving each command’s duplicate-key precedence. In harness/harness.mbt build user_folders from user_skills in the current search order and append .agents/skills. In service/skills.mbt and skillcheck/skill.mbt pass the parsed frontmatter and links into validation so lint scans each once, and delete the unused Front.body. In service/skills.mbt and skillcheck/formal.mbt pass the already extracted sync commit to the formal check. In service/skills.mbt, service/checks.mbt, skillcheck/skill.mbt, and skillcheck/formal.mbt reuse one basename implementation for skill paths, feature maps, helper names, and evidence globs.",
+  "answer": "Made every cut: values is a Map and get/put are gone, each row built once; settings.lookup and Settings::value serve show, get and apply (the last line of a role wins in all three now); user_folders derives from Harness::user_skills plus .agents/skills; check takes the parsed Front and links, Front.body deleted; formal takes the sync commit lint already found; skillcheck.base_name is the one basename. 76 tests pass."
+}

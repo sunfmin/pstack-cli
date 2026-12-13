@@ -1,0 +1,8 @@
+// setup-pstack's settings file, pure: what a pstack-models file says, the
+// migrations its step 2 makes, the budget its step 3 applies, the check of
+// its step 4 and the file its step 5 writes. The service reads and writes.
+import {
+  "moonbitlang/core/string",
+}
+
+proof_enabled = true

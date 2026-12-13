@@ -24,6 +24,49 @@ pub impl ToJson for Request with fn to_json(self) {
         "checkout": ToJson::to_json(checkout),
         "rev": ToJson::to_json(rev),
       }
+    Settings(ask) => with_command("settings", ask.verb, ToJson::to_json(ask))
+    Skill(ask) =>
+      with_command(
+        if ask.verb == "find" {
+          "skills"
+        } else {
+          "skill"
+        },
+        ask.verb,
+        ToJson::to_json(ask),
+      )
+    HarnessDetect(workspace~, home~) =>
+      {
+        "command": "harness",
+        "verb": "detect",
+        "workspace": ToJson::to_json(workspace),
+        "home": ToJson::to_json(home),
+      }
+    FeaturemapCheck(path~, shape~) =>
+      {
+        "command": "featuremap",
+        "verb": "check",
+        "path": ToJson::to_json(path),
+        "shape": ToJson::to_json(shape),
+      }
+    EvidenceCheck(dir~, expect~, each~) =>
+      {
+        "command": "evidence",
+        "verb": "check",
+        "dir": ToJson::to_json(dir),
+        "expect": ToJson::to_json(expect),
+        "each": ToJson::to_json(each),
+      }
+    Benny(ask) => with_command("benny", ask.verb, ToJson::to_json(ask))
+    FixRevisions(repo~, commit~, base~, head~) =>
+      {
+        "command": "fix",
+        "verb": "revisions",
+        "repo": ToJson::to_json(repo),
+        "commit": ToJson::to_json(commit),
+        "base": ToJson::to_json(base),
+        "head": ToJson::to_json(head),
+      }
     PrSnapshot(view~, pr~, trunk~) =>
       with_command("pr", "snapshot", {
         "view": ToJson::to_json(view),
@@ -90,13 +133,25 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       WorktreeInventory(repo~, base~, prs~)
     "upstream" if object.get("checkout") is Some(String(checkout)) &&
       object.get("rev") is Some(String(rev)) => UpstreamDiff(checkout~, rev~)
-    "decision" => {
-      let fields = without_command(object)
-      if object.get("verb") is Some(verb) {
-        fields["verb"] = verb
-      }
-      Decision(@json.from_json(Json::object(fields), path~))
-    }
+    "decision" => Decision(@json.from_json(with_verb(object), path~))
+    "settings" => Settings(@json.from_json(with_verb(object), path~))
+    "skills" | "skill" => Skill(@json.from_json(with_verb(object), path~))
+    "harness" if object.get("workspace") is Some(String(workspace)) &&
+      object.get("home") is Some(String(home)) =>
+      HarnessDetect(workspace~, home~)
+    "featuremap" if object.get("path") is Some(String(path)) &&
+      object.get("shape") is Some(String(shape)) =>
+      FeaturemapCheck(path~, shape~)
+    "evidence" if object.get("dir") is Some(String(dir)) &&
+      object.get("each") is Some(String(each)) &&
+      object.get("expect") is Some(expect) =>
+      EvidenceCheck(dir~, expect=@json.from_json(expect, path~), each~)
+    "fix" if object.get("repo") is Some(String(repo)) &&
+      object.get("commit") is Some(String(commit)) &&
+      object.get("base") is Some(String(base)) &&
+      object.get("head") is Some(String(head)) =>
+      FixRevisions(repo~, commit~, base~, head~)
+    "benny" => Benny(@json.from_json(with_verb(object), path~))
     "pr" if object.get("verb") is Some(String("watch")) =>
       PrWatch(@json.from_json(Json::object(without_command(object)), path~))
     "pr" if object.get("verb") is Some(String("snapshot")) =>
@@ -272,6 +327,17 @@ fn without_command(object : Map[String, Json]) -> Map[String, Json] {
     }
   }
   out
+}
+
+///|
+/// `object`'s fields without `command`, its `verb` kept: a request whose
+/// struct holds its verb.
+fn with_verb(object : Map[String, Json]) -> Json {
+  let fields = without_command(object)
+  if object.get("verb") is Some(verb) {
+    fields["verb"] = verb
+  }
+  Json::object(fields)
 }
 
 ///|

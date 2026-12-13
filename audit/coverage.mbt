@@ -79,6 +79,135 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "settings show",
+    [
+      "settings show reads each harness's file, Claude Code's legacy one, and the defaults when there is none",
+    ],
+  ),
+  (
+    "settings get",
+    [
+      "settings show reads each harness's file, Claude Code's legacy one, and the defaults when there is none",
+    ],
+  ),
+  (
+    "settings apply",
+    [
+      "settings apply previews, writes once with --write, and its undo puts the file back",
+      "settings apply refuses a malformed file, an undetected --set and a missing slugs file, writing nothing",
+    ],
+  ),
+  (
+    "skills find",
+    [
+      "skills find searches every project and user skill folder, with git's date or without git",
+    ],
+  ),
+  (
+    "skill check",
+    ["skill check and lint find what a generated skill leaves wrong"],
+  ),
+  (
+    "skill lint",
+    ["skill check and lint find what a generated skill leaves wrong"],
+  ),
+  (
+    "skill locate",
+    [
+      "skill locate picks the folder the repo keeps skills in, and finds verify and formal skills",
+    ],
+  ),
+  (
+    "skill fork",
+    [
+      "skill fork never edits a cached skill in place, copies it with --write and never overwrites",
+    ],
+  ),
+  (
+    "harness detect",
+    ["harness detect names each harness whose paths exist for the workspace"],
+  ),
+  (
+    "featuremap check",
+    [
+      "featuremap check finds a dead entry and a broken feature file; a missing map is not_found",
+    ],
+  ),
+  (
+    "evidence check",
+    [
+      "evidence check finds missing and empty evidence and arena's dropouts; a gone location is not_found",
+    ],
+  ),
+  (
+    "benny config",
+    [
+      "benny config init copies the examples once, and config check names each fault until filled",
+      "benny config refuses a missing file (not_found), bad YAML and a dir inside the pack (bad_input)",
+      "config_findings names each example value and passes a filled configuration",
+      "routing_findings flags placeholders, a ping default not off and a fallback",
+    ],
+  ),
+  (
+    "benny coords",
+    [
+      "benny coords, marker and verdict keep the marker contract", "coords freeze thread_ts, else ts, and refuse another channel or no ts",
+    ],
+  ),
+  (
+    "benny verdict",
+    [
+      "benny coords, marker and verdict keep the marker contract", "verdict trusts one marker from the triage identity under the thread only",
+    ],
+  ),
+  (
+    "benny marker",
+    [
+      "benny coords, marker and verdict keep the marker contract", "marker renders the configured string and refuses a tracker on other",
+    ],
+  ),
+  (
+    "benny pack",
+    [
+      "benny pack sync copies only new files with --write, keeping local edits and destination-only files",
+      "the pack carries every Benny file, and compare names each one's state",
+    ],
+  ),
+  (
+    "benny settings",
+    [
+      "benny settings enable merges into JSONC, keeping comments, and its undo writes it back",
+      "enable_pstack keeps comments and other settings, and changes only the one key",
+    ],
+  ),
+  (
+    "benny prompt",
+    [
+      "benny prompt render fills the config path and channel, and refuses a path outside the repo",
+      "prompt fills the config path and source channel, and refuses a path outside",
+    ],
+  ),
+  (
+    "benny committed",
+    [
+      "benny committed checks each file the automation reads on the branch; no git is missing_tool",
+    ],
+  ),
+  (
+    "benny artifacts",
+    [
+      "benny artifacts prune names expired captures, removes them only with --write, and refuses the repo",
+      "benny artifacts check flags a directory inside the repo and a tracked recording",
+      "expired keeps what is inside the retention window, oldest first",
+    ],
+  ),
+  (
+    "fix revisions",
+    [
+      "fix revisions answers a merged fix's parent and a pull request's merge base; no git is missing_tool",
+    ],
+  ),
+  (
     "pr snapshot",
     [
       "pr snapshot answers each PR's state, checks, review and comments from gh's file",

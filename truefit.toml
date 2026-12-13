@@ -36,7 +36,7 @@ check = ["test every document the catalog carries is the upstream blob, byte for
 name = "writes-only-with-write-and-answer-undo"
 says = "Writes are local, only with `--write`, and answer their `undo`; else a preview."
 source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:10"
-check = ["test decision log previews, writes once with --write, and its undo takes it back"]
+check = ["test decision log previews, writes once with --write, and its undo takes it back", "test settings apply previews, writes once with --write, and its undo puts the file back", "test skill fork never edits a cached skill in place, copies it with --write and never overwrites"]
 
 [[promise]]
 name = "git-only-reads"
@@ -55,6 +55,12 @@ name = "recall-never-names-another-workspace"
 says = "Others are counted, never named."
 source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:16"
 check = ["test recall search reads only the workspace's own transcripts, newest first"]
+
+[[promise]]
+name = "prune-previews-and-refuses-the-repository"
+says = "`benny artifacts prune --write` removes captures past their retention, and a removal has no undo: its preview names every entry, and it refuses a directory that is the root, the home directory or the repository, or holds or lies inside it."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:20"
+check = ["test benny artifacts prune names expired captures, removes them only with --write, and refuses the repo"]
 
 [[promise]]
 name = "pr-watch-answers-within-its-limit"

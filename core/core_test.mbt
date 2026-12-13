@@ -69,6 +69,45 @@ test "an optional field is its value or null, never MoonBit's array" {
 }
 
 ///|
+test "the agent settings and skill requests read back" {
+  let settings = @core.Request::Settings({
+    verb: "apply",
+    harness: "cursor",
+    home: "/h",
+    key: "",
+    budget: "small",
+    detected: "s.txt",
+    set: [("bug-fix", "auto")],
+    write: true,
+  })
+  assert_eq(round_trip(settings), settings)
+  let skills = @core.Request::Skill({
+    verb: "find",
+    dir: "",
+    name: "*-mode",
+    kind: "",
+    workspace: "/w",
+    home: "/h",
+    harness: "claude-code",
+    repo: "/w",
+    to: "",
+    write: false,
+  })
+  assert_true(
+    ToJson::to_json(skills).stringify().has_prefix("{\"command\":\"skills\""),
+  )
+  assert_eq(round_trip(skills), skills)
+  for
+    r in [
+      @core.Request::HarnessDetect(workspace="/w", home="/h"),
+      FeaturemapCheck(path="/f", shape="verify"),
+      EvidenceCheck(dir="/e", expect=["*.png"], each=""),
+    ] {
+    assert_eq(round_trip(r), r)
+  }
+}
+
+///|
 test "make-bot-ui's requests read back as written" {
   for
     request in [
