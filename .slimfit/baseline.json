@@ -36,6 +36,14 @@
       "commits_90d": 25,
       "commits_total": 25,
       "reason": "deep already: command_tests ties each command to the tests that hold it, behind command_of, tests_of, faults, planned and report; churn is one row per command landed"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/json.mbt",
+      "prod_lines": 579,
+      "commits_90d": 22,
+      "commits_total": 22,
+      "reason": "deep already: the Request wire codec behind ToJson and FromJson only; each new command adds its arm, one place per command, and the flat command/verb JSON is the binary's contract, which derived codecs would not keep"
     }
   ],
   "kept_spans": [
