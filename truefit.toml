@@ -57,6 +57,40 @@ source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:1
 check = ["test recall search reads only the workspace's own transcripts, newest first"]
 
 [[promise]]
+name = "engine-never-downloaded"
+says = "The engine is optional and never downloaded."
+source = "docs/adr/0003-statechart-runs-the-carried-engine-on-the-callers-pinned-programs.md:7"
+check = [
+  "test statechart run refuses: usage, not_found, bad_input, and missing_tool with the engine absent",
+  "test statechart doctor names each missing program with its fix, and finds the engine present",
+]
+
+[[promise]]
+name = "tlc-pin-read-from-the-carried-engine"
+says = "its URL and sha256 are read from the carried engine, never written twice"
+source = "docs/adr/0003-statechart-runs-the-carried-engine-on-the-callers-pinned-programs.md:10"
+check = ["test the pins are the carried engine's own, and the engine carries every source file"]
+why = "twice means a second copy of the pin in the source, not a repeat at run time: a test reading the carried engine keeps it"
+
+[[promise]]
+name = "engine-never-reaches-mise"
+says = "pstack-cli always sets TLA2TOOLS, JAVA and LEAN_SYSROOT for the engine, so the engine never reaches its own mise install."
+source = "docs/adr/0003-statechart-runs-the-carried-engine-on-the-callers-pinned-programs.md:14"
+check = [
+  "test statechart run gives upstream's recorded verdict, chart and report for each TLA+ fixture",
+  "test statechart run gives upstream's recorded verdict and charts for each Lean fixture, and --isolate keeps a package clean",
+]
+
+[[promise]]
+name = "engine-parity-with-upstream-corpus"
+says = "With the engine present, the tests run every fixture of upstream's corpus through the real binary: all 33 TLA+ specs give upstream's recorded verdict, chart and report byte for byte, and all 10 Lean files the recorded exit and charts."
+source = "docs/adr/0003-statechart-runs-the-carried-engine-on-the-callers-pinned-programs.md:18"
+check = [
+  "test statechart run gives upstream's recorded verdict, chart and report for each TLA+ fixture",
+  "test statechart run gives upstream's recorded verdict and charts for each Lean fixture, and --isolate keeps a package clean",
+]
+
+[[promise]]
 name = "optional-programs-named-never-downloaded"
 says = "An optional program a command runs (git, sqlite3, ffmpeg) is named by `doctor` and never downloaded."
 source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:9"

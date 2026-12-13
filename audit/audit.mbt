@@ -1181,9 +1181,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Record the coverage (files and functions per check) and the sync commit in the generated skill.",
-        kind: Planned(
-          "pstack-cli verify coverage --skill <dir> --record --files <paths> --commit HEAD",
-          "Writes a machine-readable coverage block (paths, symbols, sync commit from `git rev-parse`) into the skill so later diffs are computable; a fixed format.",
+        kind: Runs(
+          "pstack-cli verify coverage --skill DIR --record --files PATH --symbols NAME --commit HEAD --write",
         ),
       },
       {
@@ -1204,9 +1203,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Read the TLA+ check's results through statechart: shortest violation paths in plain words, or a chart when it passes.",
-        kind: Planned(
-          "pstack-cli statechart run <Model>.tla --out <scratch>", "Same pinned-engine run as the statechart skill; deterministic.",
-        ),
+        kind: Runs("pstack-cli statechart run Model.tla --out DIR --write"),
       },
       {
         step: "Prove it: follow the generated skill on a scratch change that breaks the property in the real code; it must catch the break.",
@@ -1834,9 +1831,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "If the skill records no sync commit, use the last commit that changed the verification files, and say so.",
-        kind: Planned(
-          "pstack-cli verify sync-diff --skill <dir>", "Falls back to `git log -1 -- <verification files>` and answers which commit it used and why; deterministic.",
-        ),
+        kind: Runs("pstack-cli verify sync-diff --skill DIR"),
       },
       {
         step: "Run each check once as it is, before changing anything, and record the result.",
@@ -1846,15 +1841,11 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Diff the covered files from the sync commit to HEAD and list each commit message.",
-        kind: Planned(
-          "pstack-cli verify sync-diff --skill <dir> [--to HEAD]", "Runs `git log`/`git diff` over the recorded paths from the sync commit and answers commits, messages and hunks; deterministic.",
-        ),
+        kind: Runs("pstack-cli verify sync-diff --skill DIR --to HEAD"),
       },
       {
         step: "Find covered code that moved: a covered function renamed, split or moved to another file.",
-        kind: Planned(
-          "pstack-cli verify sync-diff --skill <dir> --follow", "Uses git rename/copy detection and symbol search for recorded function names outside the recorded paths; the computation is fixed, deciding a split is still covered stays with the agent.",
-        ),
+        kind: Runs("pstack-cli verify sync-diff --skill DIR --follow"),
       },
       {
         step: "Look for new code that touches the state a check guards, such as a new function writing the same fields.",
@@ -1910,9 +1901,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Update the verify skill's coverage, commands, bounds, assumptions and set the sync commit to the checked commit (not for a blocked check).",
-        kind: Planned(
-          "pstack-cli verify coverage --skill <dir> --record --commit <checked-sha>",
-          "Rewrites the coverage block and sync commit; refuses to move it for a check marked blocked; a fixed edit of a fixed format.",
+        kind: Runs(
+          "pstack-cli verify coverage --skill DIR --record --files PATH --commit SHA --write",
         ),
       },
       {
@@ -1935,9 +1925,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Edit only the verification, never product code, and put the verification updates in a change of their own.",
-        kind: Planned(
-          "pstack-cli verify scope --skill <dir> --diff <base>..HEAD", "Checks that every changed path in the diff lies under the verification files the skill owns and flags product paths; a path comparison.",
-        ),
+        kind: Runs("pstack-cli verify scope --skill DIR --diff BASE..HEAD"),
       },
     ],
   },
@@ -2033,9 +2021,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Edit only the verification skill's own directory, never product code.",
-        kind: Planned(
-          "pstack-cli verify scope --skill <skill> --diff <base>..HEAD", "Flags any changed path outside the skill directory; a path comparison.",
-        ),
+        kind: Runs("pstack-cli verify scope --skill DIR --diff BASE..HEAD"),
       },
       {
         step: "Pick one outcome: clean, changed, or blocked, saying which.",
@@ -4859,21 +4845,17 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Check the runtime and toolchain: Node 22.18+/23.6+, Bun 1.1.5+ or Deno 2.0+; for TLA+ mise with TLC 1.7.4 and java@temurin-25; for Lean every binary reporting v4.34.1.",
-        kind: Planned(
-          "pstack-cli statechart doctor [--lean]", "Resolves the pinned engine, runtime, TLA2TOOLS/JAVA or mise installs, and LEAN_SYSROOT/PATH/mise lean and lake, and answers each version against the pin; deterministic.",
-        ),
+        kind: Runs("pstack-cli statechart doctor"),
       },
       {
         step: "First TLA+ run: install TLC and Java with mise (needs network access).",
-        kind: Planned(
-          "pstack-cli statechart doctor --install", "Runs `mise install java@temurin-25` and the checksum-pinned tla2tools 1.7.4 once and answers the resolved jar and java paths; a fixed pinned install.",
+        kind: Judgment(
+          "Installing TLC and Java downloads, which pstack-cli never does: whether to fetch them now, with network access, is the operator's call, and `statechart doctor` names the pinned install command.",
         ),
       },
       {
         step: "Work in a scratch folder outside the repo and give `--out DIR` that is new or empty.",
-        kind: Planned(
-          "pstack-cli statechart run SPEC.tla --out <new-dir>", "The run refuses a non-empty `--out`, and a default scratch directory outside the checkout can be derived from the spec name; a path check, no judgment.",
-        ),
+        kind: Runs("pstack-cli statechart run SPEC.tla --out DIR --write"),
       },
       {
         step: "Write each rule the operator agrees to as an `INVARIANT`, adding any variable it needs and never weakening a rule to make it hold.",
@@ -4913,16 +4895,13 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Run TLC on the spec and config, rerunning per broken rule (100,000-state cap), and write chart.mmd, graph.dot, report.md, tlc.out and tlc-RULE.out.",
-        kind: Planned(
-          "pstack-cli statechart run SPEC.tla [--config FILE] [--view FILE] --out DIR",
-          "Drives the pinned optional engine (scripts/statechart) and answers its exit code 0/1/2/130/143 and the files it wrote; the engine's computation is fixed.",
+        kind: Runs(
+          "pstack-cli statechart run SPEC.tla --config FILE --view FILE --out DIR --write",
         ),
       },
       {
         step: "Reject TLA+-only and Lean-only flags on the wrong input (`--tactics` on .tla, `--config` on .lean exit 2).",
-        kind: Planned(
-          "pstack-cli statechart run <input> [flags]", "Argument validation by file extension before the engine starts; deterministic.",
-        ),
+        kind: Runs("pstack-cli statechart run SPEC.tla --tactics --out DIR"),
       },
       {
         step: "Keep the chart to 20 arrows or fewer: coarsen `state()` labels, then return `null` from `step()` for unneeded steps.",
@@ -4932,21 +4911,15 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check a hiding view: every chart state reachable from a start, each steppable state keeps an outgoing arrow, an arrow's steps hidden all or none, bug-path states and marks kept.",
-        kind: Planned(
-          "pstack-cli statechart view-check --out DIR", "Computes arrow count, reachability, outgoing arrows, partially hidden arrows and dropped bug-path/marked states from graph.dot and the chart; graph checks with no judgment.",
-        ),
+        kind: Runs("pstack-cli statechart view-check --out DIR"),
       },
       {
         step: "List the steps hidden by the view for the hand-off.",
-        kind: Planned(
-          "pstack-cli statechart view-check --out DIR", "The hidden steps are the TLC transitions whose `step()` returned null, a set difference between graph.dot and the chart; deterministic.",
-        ),
+        kind: Runs("pstack-cli statechart view-check --out DIR"),
       },
       {
         step: "Read marks in report.md: `breaks` vs `mayBreak` per state, the Legend's merged rules, and which state breaks which rule.",
-        kind: Planned(
-          "pstack-cli statechart handoff --out DIR", "Extracts the state-to-rule mapping, 'Rules not checked', state count and numbered bug paths from report.md into one list; parsing a fixed format.",
-        ),
+        kind: Runs("pstack-cli statechart handoff --out DIR"),
       },
       {
         step: "Keep constants small or add a `CONSTRAINT` when TLC explores past broken states or the model is unbounded.",
@@ -4962,15 +4935,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Lean: run against FILE.lean and THEOREM (full name or unique dotted suffix) writing lemmas.mmd, proof.mmd, report.md and facts.json.",
-        kind: Planned(
-          "pstack-cli statechart run FILE.lean THEOREM [--view FILE] [--tactics] --out DIR",
-          "Drives the pinned engine's Lean mode and answers the exit verdict (0 clean, 1 audit finding, 2 invalid) and the files written; deterministic.",
+        kind: Runs(
+          "pstack-cli statechart run FILE.lean THEOREM --view FILE --tactics --out DIR --write",
         ),
       },
       {
         step: "For a Lake package, copy it into a temporary folder first so `lake setup-file` writes `.lake/` and lake-manifest.json outside the checkout.",
-        kind: Planned(
-          "pstack-cli statechart run FILE.lean THEOREM --isolate --out DIR", "Copies the package root to a scratch directory and runs there; a fixed file copy.",
+        kind: Runs(
+          "pstack-cli statechart run FILE.lean THEOREM --isolate --out DIR --write",
         ),
       },
       {
@@ -4981,26 +4953,22 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Enforce the soundness rules: a view never hides the target, sorry/failing/axiom/native nodes, or dependents of gaps, and never changes trust classes.",
-        kind: Planned(
-          "pstack-cli statechart run FILE.lean THEOREM --view FILE --out DIR", "The engine's checkAxioms/checkTree passes compare the view against Lean facts and exit 2 on a violation; deterministic.",
+        kind: Runs(
+          "pstack-cli statechart run FILE.lean THEOREM --view FILE --out DIR --write",
         ),
       },
       {
         step: "On SIGINT/SIGTERM, kill the worker process group, remove partial output and exit 130 or 143 (scripts/kill.ts, janitor.ts).",
-        kind: Planned(
-          "pstack-cli statechart run <input> --out DIR", "Signal handling and process-group cleanup of the engine run; fixed behavior.",
-        ),
+        kind: Runs("pstack-cli statechart run SPEC.tla --out DIR --write"),
       },
       {
         step: "Show chart.mmd (TLA+), or lemmas.mmd first and proof.mmd as drill-down (Lean), as `mermaid` code blocks; note the 500-state budget.",
-        kind: Planned(
-          "pstack-cli statechart handoff --out DIR", "Selects the chart files by mode and wraps them in mermaid fences, noting when the state count exceeded 500 and only bug paths were drawn; a fixed formatting step.",
-        ),
+        kind: Runs("pstack-cli statechart handoff --out DIR"),
       },
       {
         step: "Render each shown .mmd to an SVG beside it with pele@1.9.0, the large render limits, and the render.md `<style>` block first in the root `<svg>`.",
-        kind: Planned(
-          "pstack-cli statechart render --out DIR [--file chart.mmd]", "Runs pinned Pele with `{limit:1_000_000, outputLimit:8_000_000, maxEdges:10_000}` and injects the fixed light/dark CSS; on PeleError answers the Mermaid text and the error.",
+        kind: Runs(
+          "pstack-cli statechart render --out DIR --file chart.mmd --write",
         ),
       },
       {
@@ -5011,9 +4979,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Give the command that regenerates the files into a new `--out` folder.",
-        kind: Planned(
-          "pstack-cli statechart handoff --out DIR", "Rebuilds the exact invocation (input, theorem, config, view, tactics) recorded for the run with a fresh output path; deterministic.",
-        ),
+        kind: Runs("pstack-cli statechart handoff --out DIR"),
       },
       {
         step: "TLA+ hand-off: one line per bug with the rule, the operator's sentence for it and the numbered path; say what the model leaves out and the hidden steps.",
@@ -5023,9 +4989,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Lean hand-off: lead with lemmas.mmd, list each unproven path, the exit verdict and supporting lemmas hidden by `--view`.",
-        kind: Planned(
-          "pstack-cli statechart handoff --out DIR", "Unproven paths, verdict and hidden-lemma count are fields of report.md; extraction only.",
-        ),
+        kind: Runs("pstack-cli statechart handoff --out DIR"),
       },
       {
         step: "When the model describes code, replay each bug path against the real code as a test or live repro, one step per action; treat the model as wrong if it does not occur.",

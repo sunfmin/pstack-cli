@@ -179,11 +179,20 @@ async fn snapshot_into(
 }
 
 ///|
-/// Copies `src` into `dst` whole, an executable file kept executable; each
-/// link it does not copy is added to `skipped`.
-async fn copy_tree(src : String, dst : String, skipped : Array[String]) -> Unit {
+/// Copies `src` into `dst` whole but the entries named in `except` (at any
+/// depth), an executable file kept executable; each link it does not copy is
+/// added to `skipped`.
+async fn copy_tree(
+  src : String,
+  dst : String,
+  skipped : Array[String],
+  except~ : Array[String] = [],
+) -> Unit {
   @fs.mkdir(dst, recursive=true, allow_existing=true)
   for name in @fs.readdir(src, include_hidden=true, sort=true) {
+    if except.contains(name) {
+      continue
+    }
     let from = "\{src}/\{name}"
     let to = "\{dst}/\{name}"
     match @fs.kind(from, follow_symlink=false) {
@@ -193,7 +202,7 @@ async fn copy_tree(src : String, dst : String, skipped : Array[String]) -> Unit 
           @fs.chmod(to, 0o755)
         }
       }
-      Directory => copy_tree(from, to, skipped)
+      Directory => copy_tree(from, to, skipped, except~)
       _ => skipped.push(from)
     }
   }

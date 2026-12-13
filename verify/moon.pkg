@@ -1,0 +1,10 @@
+// The formal-verification skills' fixed steps, pure: a verify skill's
+// coverage record (its format, how a change rewrites it, how to undo
+// that), which changed paths a verification owns, and what git said of
+// covered code since its sync commit. Nothing here runs git.
+import {
+  "pstack-cli/decisions",
+  "moonbitlang/core/string",
+}
+
+proof_enabled = true

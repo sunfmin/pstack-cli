@@ -17,6 +17,8 @@ import {
   "pstack-cli/botui",
   "pstack-cli/patches",
   "pstack-cli/catalog",
+  "pstack-cli/statechart",
+  "pstack-cli/verify",
   "pstack-cli/harness",
   "pstack-cli/settings",
   "pstack-cli/skillcheck",

@@ -24,8 +24,8 @@ pub fn UpstreamFile::blob(self : UpstreamFile) -> String {
 }
 
 ///|
-/// The text, for a document this build carries; `None` for code it only
-/// tracks (TypeScript, Lean, test corpora).
+/// The text, for a document this build carries and for the statechart
+/// engine and its fixture specs; `None` for code it only tracks.
 pub fn UpstreamFile::text(self : UpstreamFile) -> String? {
   self.text
 }

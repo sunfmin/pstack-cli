@@ -1,0 +1,215 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/statechart"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub let arrow_budget : Int32
+
+pub fn chart_arrows(String) -> Int32
+
+pub fn chart_marks(String) -> (Array[Marked], Array[(String, String)])
+
+pub fn charts(Mode, Array[String]) -> Array[String]
+
+pub let engine_dir : String
+
+pub fn engine_files() -> Array[(String, String)]
+
+pub let java_floor : Int32
+
+pub fn java_major(String) -> Int32?
+
+pub fn lean_fits(String) -> Bool
+
+pub let lean_release : String
+
+pub fn lean_report(String) -> LeanReport
+
+pub fn mermaid_block(String) -> String
+
+pub fn mode_of(String) -> Mode?
+
+pub let model_script : String
+
+pub let pele_version : String
+
+pub fn render_css() -> String
+
+pub let render_script : String
+
+pub fn svg_of(String) -> String
+
+pub fn tla_report(String) -> TlaReport
+
+pub fn tlc_fits(String) -> Bool
+
+pub let tlc_release : String
+
+pub let tlc_revision : String
+
+pub fn tlc_tool() -> String
+
+pub fn tlc_verdict(Int32) -> Verdict
+
+pub fn verdict(Mode, Int32) -> Verdict
+
+pub fn version_of(String) -> (Int32, Int32, Int32)?
+
+pub fn view_check(Model, Int32) -> ViewCheck
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Ask {
+  verb : String
+  input : String
+  theorem : String
+  config : String
+  view : String
+  tactics : Bool
+  isolate : Bool
+  out : String
+  file : String
+  tlc_jar : String
+  java : String
+  lean_sysroot : String
+  pele : String
+  write : Bool
+}
+pub fn Ask::command(Self, String, String) -> String
+pub fn Ask::config_file(Self) -> String
+pub fn Ask::engine_args(Self, String, String) -> Array[String]
+pub fn Ask::usage(Self) -> Array[String]
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Bug {
+  rule : String
+  path : FixedArray[PathState]
+  ends_in : String
+  counterexample : String
+  forever : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct HiddenStep {
+  action : String
+  from : String
+  to : String
+  steps : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct LeanReport {
+  target : String
+  verdict : String
+  unproven : Array[String]
+  hidden_lemmas : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Marked {
+  state : String
+  marks : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Mode {
+  Tla
+  Lean
+}
+pub impl @json.ToJson for Mode
+
+#derive(Eq, @debug.Debug, @json.FromJson)
+pub(all) struct Model {
+  regions : Array[String]
+  states : Array[ModelState]
+  steps : Array[ModelStep]
+  paths : Array[ModelPath]
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson)
+pub(all) struct ModelPath {
+  rule : String
+  states : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson)
+pub(all) struct ModelState {
+  start : Bool
+  shape : FixedArray[(String, FixedArray[String])]
+  breaks : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ModelStep {
+  from : Int32
+  to : Int32
+  action : String
+  label : String?
+}
+pub impl @json.FromJson for ModelStep
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct PathState {
+  n : Int32
+  step : String
+  state : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Runtime {
+  Node
+  Bun
+  Deno
+}
+pub fn Runtime::all() -> Array[Self]
+pub fn Runtime::args(Self, String) -> Array[String]
+pub fn Runtime::fits(Self, String) -> Bool
+pub fn Runtime::program(Self) -> String
+pub fn Runtime::wants(Self) -> String
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct TlaReport {
+  title : String
+  states : Int32
+  over_budget : Bool
+  notes : Array[String]
+  bugs : Array[Bug]
+  holds : Array[String]
+  not_checked : Array[String]
+  not_checked_why : String
+  hidden_steps : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Verdict {
+  Holds
+  Breaks
+  Clean
+  Findings
+  Invalid
+  Stopped
+}
+pub impl @json.ToJson for Verdict
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ViewCheck {
+  arrows : Int32
+  findings : Array[ViewFinding]
+  hidden : Array[HiddenStep]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ViewFinding {
+  check : String
+  finding : String
+}
+
+// Type aliases
+
+// Traits

@@ -20,6 +20,8 @@ async fn answer(request : @core.Request) -> @core.Answer {
     BenchCompare(runs~) => bench_compare(runs)
     WorktreeInventory(repo~, base~, prs~) => worktree_inventory(repo, base, prs)
     UpstreamDiff(checkout~, rev~) => upstream_diff(checkout, rev)
+    Statechart(ask) => statechart(ask)
+    Verify(ask) => verify(ask)
     Settings(ask) => settings(ask)
     Skill(ask) => skill(ask)
     HarnessDetect(workspace~, home~) => harness_detect(workspace, home)
@@ -195,4 +197,16 @@ async fn doctor() -> @core.Answer {
     })
   }
   Doctor(findings=FixedArray::from_array(findings))
+}
+
+///|
+/// `statechart`'s verbs.
+async fn statechart(ask : @statechart.Ask) -> @core.Answer {
+  match ask.verb {
+    "doctor" => statechart_doctor(ask)
+    "handoff" => statechart_handoff(ask)
+    "view-check" => statechart_view_check(ask)
+    "render" => statechart_render(ask)
+    _ => statechart_run(ask)
+  }
 }

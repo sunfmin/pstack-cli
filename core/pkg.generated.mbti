@@ -12,8 +12,10 @@ import {
   "pstack-cli/media",
   "pstack-cli/prs",
   "pstack-cli/recall",
+  "pstack-cli/statechart",
   "pstack-cli/traces",
   "pstack-cli/transcripts",
+  "pstack-cli/verify",
 }
 
 // Values
@@ -86,6 +88,8 @@ pub(all) enum Request {
   BenchCompare(runs~ : String)
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   UpstreamDiff(checkout~ : String, rev~ : String)
+  Statechart(@statechart.Ask)
+  Verify(@verify.Ask)
   Settings(Settings)
   Skill(SkillAsk)
   HarnessDetect(workspace~ : String, home~ : String)

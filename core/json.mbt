@@ -7,6 +7,9 @@ pub impl ToJson for Request with fn to_json(self) {
     RecallSearch(query) =>
       with_command("recall", "search", ToJson::to_json(query))
     Decision(ask) => with_command("decision", ask.verb, ToJson::to_json(ask))
+    Statechart(ask) =>
+      with_command("statechart", ask.verb, ToJson::to_json(ask))
+    Verify(ask) => with_command("verify", ask.verb, ToJson::to_json(ask))
     Transcript(ask) =>
       with_command("transcript", ask.verb, ToJson::to_json(ask))
     Eval(ask) => with_command("eval", ask.verb, ToJson::to_json(ask))
@@ -333,6 +336,8 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       WorktreeInventory(repo~, base~, prs~)
     "upstream" if object.get("checkout") is Some(String(checkout)) &&
       object.get("rev") is Some(String(rev)) => UpstreamDiff(checkout~, rev~)
+    "verify" => Verify(@json.from_json(with_verb(object), path~))
+    "statechart" => Statechart(@json.from_json(with_verb(object), path~))
     "trace" => Trace(@json.from_json(with_verb(object), path~))
     "video" => Video(@json.from_json(with_verb(object), path~))
     "image" if object.get("a") is Some(String(a)) &&

@@ -5,16 +5,34 @@ priv suberror Missing {
 }
 
 ///|
+/// What `ran` printed on stdout, as text (empty when it is not UTF-8).
+fn out_text(ran : @process.ProcessResult) -> String {
+  ran.stdout_text() catch {
+    _ => ""
+  }
+}
+
+///|
+/// What `ran` printed on stderr, as text (empty when it is not UTF-8).
+fn err_text(ran : @process.ProcessResult) -> String {
+  ran.stderr_text() catch {
+    _ => ""
+  }
+}
+
+///|
 /// The one place that runs another program of the tool's own: `program`
-/// with `args`, from `PATH`, `env` added, its exit code and stdout as bytes.
-/// It never prompts (`GIT_TERMINAL_PROMPT` is 0) and raises `Missing` when
-/// the program is not there. Bytes for a program that writes an image or a
+/// with `args`, from `PATH` unless it is a path, in `cwd` (the caller's when
+/// empty), with `env` added to the caller's. It never prompts
+/// (`GIT_TERMINAL_PROMPT` is 0) and raises `Missing` when the program is not
+/// there. Its output stays bytes for a program that writes an image or a
 /// video's frames.
-async fn tool_bytes(
+async fn program(
   program : String,
   args : Array[String],
   env~ : Map[String, String] = {},
-) -> (Int32, Bytes) raise Missing {
+  cwd~ : String = "",
+) -> @process.ProcessResult raise Missing {
   let extra_env : Map[String, String] = {
     "GIT_TERMINAL_PROMPT": "0",
     "GIT_OPTIONAL_LOCKS": "0",
@@ -22,10 +40,11 @@ async fn tool_bytes(
   for k, v in env {
     extra_env[k] = v
   }
-  let ran = @process.run(
+  @process.run(
     program,
     args,
     extra_env~,
+    cwd?=if cwd == "" { None } else { Some(cwd) },
     stdin=Empty,
     stdout=Collect,
     stderr=Collect,
@@ -33,18 +52,28 @@ async fn tool_bytes(
   ) catch {
     _ => raise Missing(program)
   }
+}
+
+///|
+/// `program`'s exit code and stdout as bytes.
+async fn tool_bytes(
+  name : String,
+  args : Array[String],
+  env~ : Map[String, String] = {},
+) -> (Int32, Bytes) raise Missing {
+  let ran = program(name, args, env~)
   (ran.exit_code, ran.stdout_binary())
 }
 
 ///|
-/// `tool_bytes`, its stdout as text (empty when it is not UTF-8).
+/// `program`'s exit code and stdout as text (empty when it is not UTF-8).
 async fn tool(
-  program : String,
+  name : String,
   args : Array[String],
   env~ : Map[String, String] = {},
 ) -> (Int32, String) raise Missing {
-  let (code, out) = tool_bytes(program, args, env~)
-  (code, @utf8.decode(out) catch { _ => "" })
+  let ran = program(name, args, env~)
+  (ran.exit_code, out_text(ran))
 }
 
 ///|

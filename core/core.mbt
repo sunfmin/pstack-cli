@@ -18,6 +18,10 @@ pub(all) enum Request {
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   /// `pstack-cli upstream diff`.
   UpstreamDiff(checkout~ : String, rev~ : String)
+  /// `pstack-cli statechart doctor|run|view-check|handoff|render`.
+  Statechart(@statechart.Ask)
+  /// `pstack-cli verify coverage|sync-diff|scope`.
+  Verify(@verify.Ask)
   /// `pstack-cli settings show|get|apply`.
   Settings(Settings)
   /// `pstack-cli skills find` and `skill check|lint|locate|fork`.

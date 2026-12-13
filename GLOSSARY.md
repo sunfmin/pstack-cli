@@ -13,6 +13,10 @@
 - **Stale**: an audit whose recorded tree is no longer the skill's.
 - **Drift**: how a supplied upstream checkout differs from the pin, as `upstream diff` answers it.
 - **Workspace**: the directory whose own agent transcripts `recall search` reads, matched exactly.
+- **Engine**: upstream's statechart TypeScript, carried at the pin, that `statechart` runs on the caller's JavaScript runtime with TLC or Lean (ADR 0003).
+- **Run record**: pstack-cli-run.json, the arguments `statechart run` wrote beside the engine's output, which `handoff` and `view-check` read.
+- **Coverage record**: the `pstack-cli-coverage` block of a verify skill's SKILL.md: its sync commit, covered files and symbols, verification files, and why it is blocked.
+- **Sync commit**: the commit a verify skill's check last matched; `verify sync-diff` diffs the covered code from it.
 - **Harness**: an agent tool pstack runs in (Cursor, Claude Code, Pi, Codex, OpenCode, Antigravity), with its own settings, skill and transcript paths, in `harness/`.
 - **Settings file**: the per-role model file setup-pstack writes for a harness, pstack-models.md (an .mdc rule in Cursor).
 - **Detected slug**: a model slug the harness's subagent tool accepts, listed by the agent; `settings apply` writes no other.

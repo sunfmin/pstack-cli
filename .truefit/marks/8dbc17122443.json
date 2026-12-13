@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "With the engine present, the tests run every fixture of upstream's corpus through the real binary: all 33 TLA+ specs give upstream's recorded verdict, chart and report byte for byte, and all 10 Lean files the recorded exit and charts.",
+  "source": "docs/adr/0003-statechart-runs-the-carried-engine-on-the-callers-pinned-programs.md:18"
+}

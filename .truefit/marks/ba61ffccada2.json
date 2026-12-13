@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "for TLA+, Java 11+ (JAVA) and TLC v1.7.4's tla2tools.jar (TLA2TOOLS), whose banner names revision 5a47802; its URL and sha256 are read from the carried engine, never written twice;",
+  "source": "docs/adr/0003-statechart-runs-the-carried-engine-on-the-callers-pinned-programs.md:10"
+}

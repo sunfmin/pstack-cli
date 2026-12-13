@@ -17,6 +17,8 @@ import {
   "pstack-cli/runs",
   "pstack-cli/recall",
   "pstack-cli/service",
+  "pstack-cli/statechart",
+  "pstack-cli/verify",
   "pstack-cli/worktrees",
   "pstack-cli/prs",
   "pstack-cli/botui",

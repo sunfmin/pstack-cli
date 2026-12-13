@@ -185,6 +185,58 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "statechart doctor",
+    [
+      "statechart doctor names each missing program with its fix, and finds the engine present",
+    ],
+  ),
+  (
+    "statechart run",
+    [
+      "statechart run refuses: usage, not_found, bad_input, and missing_tool with the engine absent",
+      "statechart run previews without --write, then runs a spec and its undo takes it back",
+      "statechart run gives upstream's recorded verdict, chart and report for each TLA+ fixture",
+      "statechart run gives upstream's recorded verdict and charts for each Lean fixture, and --isolate keeps a package clean",
+      "statechart run stopped by SIGTERM exits 143, its engine gone and nothing written",
+    ],
+  ),
+  (
+    "statechart handoff",
+    [
+      "statechart handoff answers a run's charts, bugs, marks and the command that runs it again",
+    ],
+  ),
+  (
+    "statechart view-check",
+    [
+      "statechart view-check finds what a hiding view breaks and lists the steps it hides",
+    ],
+  ),
+  (
+    "statechart render",
+    [
+      "statechart render writes each chart's SVG with upstream's style, answers what Pele refuses, and its undo takes it back",
+    ],
+  ),
+  (
+    "verify coverage",
+    [
+      "verify coverage records the block with --write, its undo takes it back, and a blocked check keeps its sync",
+    ],
+  ),
+  (
+    "verify sync-diff",
+    [
+      "verify sync-diff answers the covered code's commits and diff since the sync commit, falls back, and --follow finds moved code",
+    ],
+  ),
+  (
+    "verify scope",
+    [
+      "verify scope sorts a diff's paths inside and outside the verification's files; refusals",
+    ],
+  ),
+  (
     "settings show",
     [
       "settings show reads each harness's file, Claude Code's legacy one, and the defaults when there is none",

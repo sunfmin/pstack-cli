@@ -19,6 +19,8 @@ enum Command {
   Botui
   Tailnet
   Coverage
+  Statechart
+  Verify
   Settings
   Skills
   Skill
@@ -92,6 +94,8 @@ impl @help.Command for Command with fn help(self) {
     Botui => botui_help()
     Tailnet => tailnet_help()
     Coverage => coverage_help()
+    Statechart => statechart_help()
+    Verify => verify_help()
     Settings => settings_help()
     Skills => skills_help()
     Skill => skill_help()
@@ -153,6 +157,8 @@ fn manual() -> @help.Help[Command] {
       Botui,
       Tailnet,
       Coverage,
+      Statechart,
+      Verify,
       Settings,
       Skills,
       Skill,
@@ -194,6 +200,9 @@ fn manual() -> @help.Help[Command] {
   .constant("default_last", @decisions.default_last)
   .constant("banned", "`" + @evals.banned.join("`, `") + "`")
   .constant("recent_chat_days", @worktrees.recent_chat_days)
+  .constant("tlc_release", @statechart.tlc_release)
+  .constant("lean_release", @statechart.lean_release)
+  .constant("arrow_budget", @statechart.arrow_budget)
   .constant("gh_fields", @prs.gh_fields)
   .constant("max_body_lines", @prs.max_body_lines)
   .constant("config_file", @botui.config_file)
@@ -305,6 +314,8 @@ async fn main {
           ),
         ),
       )
+    Run(Statechart, args) => carry(statechart_request(args))
+    Run(Verify, args) => carry(verify_request(args))
     Run(Patch, args) => carry(patch_request(args))
     Run(Botui, args) => carry(botui_request(args))
     Run(Tailnet, args) => carry(tailnet_request(args))
