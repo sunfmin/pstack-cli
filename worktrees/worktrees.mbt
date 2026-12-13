@@ -101,13 +101,17 @@ pub fn listed(porcelain : String) -> Array[String] {
 
 ///|
 /// The pull request of `branch` in `gh pr list --json number,state,headRefName`'s
-/// answer, as `#<n>/<state>`, its state lowercased; `-` when none.
+/// answer, or in `origin pr list --json number,status,headRef`'s, as
+/// `#<n>/<state>`, its state lowercased; `-` when none.
 pub fn pr_of(prs : Json, branch : String) -> String {
   guard branch != "" && prs is Array(items) else { return "-" }
   for item in items {
     guard item is Object(pr) else { continue }
-    let head = match (pr.get("headRefName"), pr.get("head")) {
-      (Some(String(h)), _) | (_, Some(String(h))) => h
+    let head = match
+      (pr.get("headRefName"), pr.get("head"), pr.get("headRef")) {
+      (Some(String(h)), _, _)
+      | (_, Some(String(h)), _)
+      | (_, _, Some(String(h))) => h
       _ => continue
     }
     if head != branch {

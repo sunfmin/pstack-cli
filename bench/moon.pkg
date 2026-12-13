@@ -1,9 +1,14 @@
 // benchmark-checklist, pure: whether A/B runs are enough evidence and what
-// they say, whether the host is quiet enough to measure on, and the
-// arithmetic that says whether a result breaks a limit. It never names a
-// limiter.
+// they say, a rank-sum test for a close call, whether the host is quiet
+// enough to measure on, and the arithmetic that says whether a result
+// breaks a limit. It never names a limiter.
 import {
+  "moonbitlang/core/math",
   "moonbitlang/core/string",
 }
+
+import {
+  "moonbitlang/core/double",
+} for "test"
 
 proof_enabled = true

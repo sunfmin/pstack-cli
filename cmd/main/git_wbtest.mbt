@@ -304,3 +304,126 @@ async test "the binary runs git only to read: no fetch, push, pull or write" {
     assert_true(reads.iter().any(r => rest.has_prefix(r)), msg=call)
   }
 }
+
+///|
+async test "worktree inventory reads REMOTE, PR and LAST_CHAT offline: pushed, ahead, no-remote, detached, siblings apart" {
+  let dir = @fs.tmpdir(prefix="pstack-wt-state-")
+  let _ = sh(
+    dir,
+    (
+      #|git init -q -b main repo && cd repo &&
+      #|echo a > a && git add a && git commit -qm a &&
+      #|git update-ref refs/remotes/origin/main HEAD &&
+      #|git worktree add -q ../pushed -b pushed &&
+      #|git update-ref refs/remotes/origin/pushed HEAD &&
+      #|git worktree add -q ../ahead -b ahead &&
+      #|git update-ref refs/remotes/origin/ahead HEAD &&
+      #|(cd ../ahead && echo c > c && git add c && git commit -qm c) &&
+      #|git worktree add -q ../glint -b glint &&
+      #|git worktree add -q ../glint-r37 -b glint-r37 &&
+      #|git worktree add -q --detach ../loose
+    ),
+  )
+  let repo = "\{dir}/repo"
+  let home = @fs.tmpdir(prefix="pstack-wt-state-home-")
+  let bin = bin_with(["git", "du"])
+  let rows_of = fn(out : String) raise {
+    guard answer_of(out).get("worktrees") is Some(Array(rows)) else {
+      fail(out)
+    }
+    let by : Map[String, Map[String, Json]] = Map([])
+    for r in rows {
+      guard r is Object(r) && r.get("worktree") is Some(String(path)) else {
+        fail(out)
+      }
+      by[path.split("/").last().unwrap().to_owned()] = r
+    }
+    by
+  }
+  // absent inputs: no transcripts, no --prs
+  let (code, out, err) = run_with_path(
+    ["worktree", "inventory", "--repo", repo],
+    home,
+    bin,
+  )
+  assert_eq((code, err), (0, ""))
+  assert_true(out.contains("no --prs given"), msg=out)
+  let rows = rows_of(out)
+  assert_eq(rows.length(), 5)
+  assert_eq(rows["pushed"].get("remote"), Some(Json::string("pushed")))
+  assert_eq(rows["ahead"].get("remote"), Some(Json::string("ahead1")))
+  assert_eq(rows["glint"].get("remote"), Some(Json::string("no-remote")))
+  assert_eq(rows["loose"].get("remote"), Some(Json::string("detached")))
+  assert_eq(rows["loose"].get("branch"), Some(Json::null()))
+  for name, r in rows {
+    assert_eq(r.get("pr"), Some(Json::string("-")), msg=name)
+    assert_eq(r.get("last_chat"), Some(Json::null()), msg=name)
+  }
+  // the paths as git names them, the main worktree's first
+  let main_wt = sh(repo, "git worktree list --porcelain")
+    .split("\n")
+    .next()
+    .unwrap()
+    .to_owned()
+    .split(" ")
+    .last()
+    .unwrap()
+    .to_owned()
+  guard rows["glint-r37"].get("worktree") is Some(String(r37)) &&
+    rows["pushed"].get("worktree") is Some(String(pushed)) &&
+    rows["loose"].get("worktree") is Some(String(loose)) &&
+    rows["ahead"].get("worktree") is Some(String(ahead)) else {
+    fail(out)
+  }
+  // Claude Code's directory of the main worktree names only glint-r37, so
+  // glint stays without a chat; Pi's directory of `pushed` itself names it,
+  // long ago; Cursor's of the main worktree names the detached one; another
+  // workspace's directory names `ahead`, and is never read
+  let claude = "\{home}/.claude/projects/\{@recall.claude_slug(main_wt)}"
+  let pi = "\{home}/.pi/agent/sessions/--\{@recall.dash_slug(pushed)}--"
+  let cursor = "\{home}/.cursor/projects/\{@recall.dash_slug(main_wt)}/agent-transcripts/s1"
+  let other = "\{home}/.claude/projects/-elsewhere"
+  for d in [claude, pi, cursor, other] {
+    @fs.mkdir(d, recursive=true)
+  }
+  @fs.write_text(
+    "\{claude}/s.jsonl",
+    "{\"cwd\":\"\{r37}\",\"cmd\":\"cat \{r37}/a\"}\n",
+  )
+  @fs.write_text("\{pi}/s.jsonl", "{\"cmd\":\"ls \{pushed}/\"}\n")
+  let _ = sh(dir, "touch -t 202001020304 '\{pi}/s.jsonl'")
+  @fs.write_text("\{cursor}/s1.jsonl", "{\"path\":\"\{loose}\"}\n")
+  @fs.write_text("\{other}/s.jsonl", "{\"cmd\":\"ls \{ahead}/\"}\n")
+  // PRs as gh writes them and as origin's own list does
+  let prs = "\{home}/prs.json"
+  @fs.write_text(
+    prs, "[{\"number\":4,\"state\":\"MERGED\",\"headRefName\":\"pushed\"},{\"number\":5,\"status\":\"open\",\"headRef\":\"ahead\"}]",
+  )
+  let (code, out, err) = run_with_path(
+    ["worktree", "inventory", "--repo", repo, "--prs", prs],
+    home,
+    bin,
+  )
+  assert_eq((code, err), (0, ""))
+  assert_false(out.contains("no --prs given"), msg=out)
+  let rows = rows_of(out)
+  assert_eq(rows["pushed"].get("pr"), Some(Json::string("#4/merged")))
+  assert_eq(rows["ahead"].get("pr"), Some(Json::string("#5/open")))
+  assert_eq(rows["ahead"].get("bucket"), Some(Json::string("hold-open-pr")))
+  assert_eq(rows["ahead"].get("last_chat"), Some(Json::null()))
+  assert_eq(rows["glint"].get("last_chat"), Some(Json::null()))
+  assert_eq(rows["glint"].get("bucket"), Some(Json::string("safe")))
+  assert_true(rows["glint-r37"].get("last_chat") is Some(Number(_, ..)))
+  assert_eq(
+    rows["glint-r37"].get("bucket"),
+    Some(Json::string("verify-recent-chat")),
+  )
+  assert_true(rows["loose"].get("last_chat") is Some(Number(_, ..)))
+  assert_eq(rows["loose"].get("pr"), Some(Json::string("-")))
+  // the old Pi chat is read and too old to hold: merged PR, safe
+  guard rows["pushed"].get("last_chat") is Some(Number(old, ..)) else {
+    fail(out)
+  }
+  assert_true(old < 1.6e12, msg=out)
+  assert_eq(rows["pushed"].get("bucket"), Some(Json::string("safe")))
+}

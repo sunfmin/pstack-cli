@@ -103,6 +103,7 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     [
       "bench compare answers a verdict from a runs file, and insufficient with its gaps",
       "bench compare refuses a missing file (not_found, 6) and a bad one (bad_input, 3)",
+      "bench compare --test rank-sum adds the Mann-Whitney U test, the rest unchanged; another test is bad_input",
     ],
   ),
   (
@@ -133,6 +134,7 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     "worktree inventory",
     [
       "worktree inventory classifies each worktree from git, never fetching", "worktree inventory: an open PR holds, no du says so, no git is missing_tool",
+      "worktree inventory reads REMOTE, PR and LAST_CHAT offline: pushed, ahead, no-remote, detached, siblings apart",
     ],
   ),
   (
@@ -695,6 +697,22 @@ pub fn faults(
 }
 
 ///|
+/// Each step `audits` still holds planned, as `<path>: <step>`. The suite is
+/// complete only when there is none and no fault: a planned step is no
+/// fault, so `faults` alone passes it.
+pub fn planned(audits : FixedArray[Audit]) -> Array[String] {
+  let out = []
+  for a in audits {
+    for st in a.steps {
+      if st.kind is Planned(_, _) {
+        out.push("\{a.path}: \{st.step}")
+      }
+    }
+  }
+  out
+}
+
+///|
 /// The audit of `path`.
 pub fn audit_of(path : String) -> Audit? {
   for a in audits {
@@ -729,7 +747,7 @@ pub fn planned_commands() -> Array[(String, Array[String])] {
 pub fn report(skills : Array[@catalog.Skill], faults : Array[String]) -> Json {
   let mut runs = 0
   let mut judgment = 0
-  let mut planned = 0
+  let mut planned_n = 0
   let rows : Array[Json] = []
   for s in skills {
     let steps : Array[Json] = []
@@ -761,7 +779,7 @@ pub fn report(skills : Array[@catalog.Skill], faults : Array[String]) -> Json {
                 }
               }
               Planned(line, why) => {
-                planned += 1
+                planned_n += 1
                 {
                   "step": Json::string(st.step),
                   "kind": "planned",
@@ -790,10 +808,10 @@ pub fn report(skills : Array[@catalog.Skill], faults : Array[String]) -> Json {
     "skills": Json::array(rows),
     "counts": {
       "skills": n(skills.length()),
-      "steps": n(runs + judgment + planned),
+      "steps": n(runs + judgment + planned_n),
       "runs": n(runs),
       "judgment": n(judgment),
-      "planned": n(planned),
+      "planned": n(planned_n),
     },
     "planned_commands": Json::array(
       planned_commands().map(p => {
@@ -803,7 +821,9 @@ pub fn report(skills : Array[@catalog.Skill], faults : Array[String]) -> Json {
         })
       }),
     ),
-    "complete": Json::boolean(planned == 0 && faults.length() == 0),
+    "complete": Json::boolean(
+      planned(audits).length() == 0 && faults.length() == 0,
+    ),
     "faults": Json::array(faults.map(Json::string)),
   }
 }

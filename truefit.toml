@@ -131,3 +131,9 @@ name = "runs-touch-only-scratch-copies"
 says = "`commits check` and `idempotence check` run the caller's command in a scratch copy they remove after; the repository and the state directory are never written."
 source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:13"
 check = ["test commits check runs the check at each commit in a scratch copy and names the first red", "test idempotence check names each file the second run changed, and never writes the state"]
+
+[[promise]]
+name = "the-gate-fails-on-a-planned-step"
+says = "the gate fails on one left in the suite."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:5"
+check = ["test coverage reports every skill's steps, and the audit has no fault", "test a step left planned is caught though the counts add up and the audit has no fault"]

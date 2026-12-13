@@ -20,6 +20,8 @@ pub fn faults(FixedArray[Audit], Array[@catalog.Skill], Array[String]?, (Array[S
 
 pub let min_reason : Int32
 
+pub fn planned(FixedArray[Audit]) -> Array[String]
+
 pub fn planned_commands() -> Array[(String, Array[String])]
 
 pub fn report(Array[@catalog.Skill], Array[String]) -> @json.Json

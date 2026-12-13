@@ -881,8 +881,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "When the call is close, use a rank-sum test or the harness's own statistics.",
-        kind: Planned(
-          "pstack-cli bench compare --a a.json --b b.json --test rank-sum", "A Mann-Whitney U test over the two sample sets; pure statistics.",
+        kind: Runs(
+          "pstack-cli bench compare --runs <runs.json> --test rank-sum",
         ),
       },
       {
@@ -3467,8 +3467,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "worktree-audit.sh: REMOTE (pushed, aheadN, no-remote, detached), PR state via `gh pr list --author @me`, and LAST_CHAT from transcripts.",
-        kind: Planned(
-          "pstack-cli worktree inventory --repo . --prs --chats", "Adds push state from local remote refs, each branch's PR number and state from one gh read, and the newest workspace transcript naming the path; deterministic.",
+        kind: Runs(
+          "pstack-cli worktree inventory --repo . --base <ref> --prs <prs.json>",
         ),
       },
       {
