@@ -24,7 +24,78 @@ pub impl ToJson for Request with fn to_json(self) {
         "checkout": ToJson::to_json(checkout),
         "rev": ToJson::to_json(rev),
       }
+    DiffStat(repo~, base~) =>
+      fields("diff", "stat", [("repo", repo), ("base", base)])
+    ScopeDiff(repo~, base~, symbols~, patch~, write~) =>
+      with_flags(
+        fields("scope", "diff", [
+          ("repo", repo),
+          ("base", base),
+          ("patch", patch),
+        ]),
+        [("symbols", symbols), ("write", write)],
+      )
+    CommentsScan(repo~, base~, since~) =>
+      fields("comments", "scan", [
+        ("repo", repo),
+        ("base", base),
+        ("since", since),
+      ])
+    RefsCount(repo~, symbol~) =>
+      fields("refs", "count", [("repo", repo), ("symbol", symbol)])
+    HistoryLog(repo~, since~, reverts~, path~, symbol~) =>
+      with_flags(
+        fields("history", "log", [
+          ("repo", repo),
+          ("since", since),
+          ("path", path),
+          ("symbol", symbol),
+        ]),
+        [("reverts", reverts)],
+      )
   }
+}
+
+///|
+/// A request's JSON: its command and verb, and each text field.
+fn fields(
+  command : String,
+  verb : String,
+  texts : Array[(String, String)],
+) -> Json {
+  let out : Map[String, Json] = {
+    "command": Json::string(command),
+    "verb": Json::string(verb),
+  }
+  for t in texts {
+    out[t.0] = Json::string(t.1)
+  }
+  Json::object(out)
+}
+
+///|
+/// `json`, a request's, with each flag added.
+fn with_flags(json : Json, flags : Array[(String, Bool)]) -> Json {
+  guard json is Object(object) else { return json }
+  for f in flags {
+    object[f.0] = Json::boolean(f.1)
+  }
+  Json::object(object)
+}
+
+///|
+/// The text field `key` of a request's JSON; empty when it has none.
+fn text(object : Map[String, Json], key : String) -> String {
+  match object.get(key) {
+    Some(String(s)) => s
+    _ => ""
+  }
+}
+
+///|
+/// The flag `key` of a request's JSON; false when it has none.
+fn flag(object : Map[String, Json], key : String) -> Bool {
+  object.get(key) is Some(True)
 }
 
 ///|
@@ -52,6 +123,31 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       }
       Decision(@json.from_json(Json::object(fields), path~))
     }
+    "diff" => DiffStat(repo=text(object, "repo"), base=text(object, "base"))
+    "scope" =>
+      ScopeDiff(
+        repo=text(object, "repo"),
+        base=text(object, "base"),
+        symbols=flag(object, "symbols"),
+        patch=text(object, "patch"),
+        write=flag(object, "write"),
+      )
+    "comments" =>
+      CommentsScan(
+        repo=text(object, "repo"),
+        base=text(object, "base"),
+        since=text(object, "since"),
+      )
+    "refs" =>
+      RefsCount(repo=text(object, "repo"), symbol=text(object, "symbol"))
+    "history" =>
+      HistoryLog(
+        repo=text(object, "repo"),
+        since=text(object, "since"),
+        reverts=flag(object, "reverts"),
+        path=text(object, "path"),
+        symbol=text(object, "symbol"),
+      )
     _ => raise path.error("no command `\{command}`")
   }
 }

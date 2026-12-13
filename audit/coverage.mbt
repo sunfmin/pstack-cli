@@ -84,6 +84,40 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
       "coverage reports every skill's steps, and the audit has no fault", "a fault introduced into the inventory is found",
     ],
   ),
+  (
+    "diff stat",
+    [
+      "diff stat counts a branch's lines, files and branches, per commit, through the working tree",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "scope diff",
+    [
+      "scope diff lists files, hunks and symbols, and writes the uncommitted patch only with --write",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "comments scan",
+    [
+      "comments scan tags the comments a change adds and counts those removed since a ref",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "refs count",
+    [
+      "refs count lists a symbol's whole-word occurrences by kind", "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "history log",
+    [
+      "history log pairs reverts and fixups, and follows a path's symbol oldest first",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
 ]
 
 ///|

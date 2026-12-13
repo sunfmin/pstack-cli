@@ -18,6 +18,29 @@ pub(all) enum Request {
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   /// `pstack-cli upstream diff`.
   UpstreamDiff(checkout~ : String, rev~ : String)
+  /// `pstack-cli diff stat`.
+  DiffStat(repo~ : String, base~ : String)
+  /// `pstack-cli scope diff`: the change from the merge base, or with
+  /// `patch` the uncommitted changes written as one patch file.
+  ScopeDiff(
+    repo~ : String,
+    base~ : String,
+    symbols~ : Bool,
+    patch~ : String,
+    write~ : Bool,
+  )
+  /// `pstack-cli comments scan`.
+  CommentsScan(repo~ : String, base~ : String, since~ : String)
+  /// `pstack-cli refs count`.
+  RefsCount(repo~ : String, symbol~ : String)
+  /// `pstack-cli history log`.
+  HistoryLog(
+    repo~ : String,
+    since~ : String,
+    reverts~ : Bool,
+    path~ : String,
+    symbol~ : String,
+  )
 }
 
 ///|

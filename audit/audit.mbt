@@ -966,9 +966,7 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Read the change: the diff and the symbols it adds, changes and deletes.",
-        kind: Planned(
-          "pstack-cli scope diff --base main --symbols", "Computes the merge base, the changed files including the working tree, and the enclosing symbol of each added, changed or deleted hunk.",
-        ),
+        kind: Runs("pstack-cli scope diff --base main --symbols"),
       },
       {
         step: "Work out what the change now does differently, including the part the diff doesn't spell out.",
@@ -1074,9 +1072,7 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Read recent commits and reverts to find repeated mistakes.",
-        kind: Planned(
-          "pstack-cli history log --repo . --since <date> --reverts", "Lists recent commits from git log with reverts, fixups and the commits they undo paired; reads only.",
-        ),
+        kind: Runs("pstack-cli history log --repo . --since <date> --reverts"),
       },
       {
         step: "Read review comments, agent instruction files, and comments that explain workarounds.",
@@ -1617,9 +1613,7 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Take the scope the user names, else the branch diff from its merge base with the base branch through the working tree.",
-        kind: Planned(
-          "pstack-cli scope diff --base main", "Computes the merge base with the base branch and lists the changed files and hunks from there through the working tree.",
-        ),
+        kind: Runs("pstack-cli scope diff --base main"),
       },
       {
         step: "State the intent with in-your-own-words, from the user's message, the commits, and the PR description.",
@@ -1646,9 +1640,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Copy the scope's uncommitted changes into each adversary's worktree.",
-        kind: Planned(
-          "pstack-cli scope diff --base main --patch <file>", "Writes the working tree's uncommitted changes, staged, unstaged and untracked, as one patch file each worktree can apply.",
-        ),
+        kind: Runs("pstack-cli scope diff --base main --patch <file>"),
       },
       {
         step: "Spawn each adversary as a general-purpose subagent with the scope, the intent, and the 'Break this change' brief.",
@@ -2234,9 +2226,7 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Take the caller's files or diff, otherwise the current diff against the base branch (default main) including the working tree.",
-        kind: Planned(
-          "pstack-cli scope diff --base main", "Computes the merge base with the base branch and lists the changed files and hunks through the working tree.",
-        ),
+        kind: Runs("pstack-cli scope diff --base main"),
       },
       {
         step: "Spawn comment-sicko (or a general subagent) with the scope and a reasoning level picked per poteto-mode Subagents.",
@@ -2256,9 +2246,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Comment Sicko: list every comment and suppression in scope as candidates.",
-        kind: Planned(
-          "pstack-cli comments scan --base main", "Lists each comment in the scoped diff with file:line, tagging license headers, prettier-ignore, lint and TypeScript suppressions, issue links, and constraint markers.",
-        ),
+        kind: Runs("pstack-cli comments scan --base main"),
       },
       {
         step: "Comment Sicko: kill everything not on the keep-list (license, external-dependency behavior, prettier-ignore, public API docs, issue links).",
@@ -2286,9 +2274,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Comment Sicko: report touched files, deletion count, MUST KILL flags, REVIEW keeps, and skips.",
-        kind: Planned(
-          "pstack-cli comments scan --base main --since <ref>", "Counts comment lines removed between the ref and the working tree per file; the flags and keeps are the subagent's own prose.",
-        ),
+        kind: Runs("pstack-cli comments scan --base main --since <ref>"),
       },
       {
         step: "Inspect the report: reject app-code edits, scope escapes, exception-protected deletions, misstated MUST KILL reasons.",
@@ -3804,9 +3790,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check that the diff adds a script, codemod, generator or delegate skill; none means the principle was not applied.",
-        kind: Planned(
-          "pstack-cli diff stat --base <ref>", "Lists the diff's added and deleted lines, files and conditional branches against a base ref, and flags new files that are scripts (shebang or exec bit) or SKILL.md files; deterministic.",
-        ),
+        kind: Runs("pstack-cli diff stat --base <ref>"),
       },
       {
         step: "Commit the tool when the work outlives the session.",
@@ -4080,9 +4064,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Minimize the diff: measure lines and files added and deleted against the base.",
-        kind: Planned(
-          "pstack-cli diff stat --base <ref>", "Answers the diff's added and deleted lines and files against the base ref; deterministic.",
-        ),
+        kind: Runs("pstack-cli diff stat --base <ref>"),
       },
       {
         step: "Make the smallest change that solves the problem; prefer fewer lines over elegant boilerplate and resist new abstractions, layers or signal threading.",
@@ -4152,9 +4134,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Confirm no references to the old API remain before deleting it.",
-        kind: Planned(
-          "pstack-cli refs count --repo . --symbol <name>", "Lists every whole-word occurrence of the named symbol in tracked files (code, tests, docs) with path and line, and the count; deterministic.",
-        ),
+        kind: Runs("pstack-cli refs count --repo . --symbol <name>"),
       },
       {
         step: "Delete the old API instead of keeping a compatibility layer.",
@@ -4182,9 +4162,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Find wrappers with one caller and pass-through methods, then inline them.",
-        kind: Planned(
-          "pstack-cli refs count --repo . --symbol <name>", "Counts the references to a named function so a one-caller wrapper shows as one; deterministic (inlining stays with the agent).",
-        ),
+        kind: Runs("pstack-cli refs count --repo . --symbol <name>"),
       },
       {
         step: "Collapse adapters with no second implementation.",
@@ -4232,9 +4210,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Watch for the sign: a feature that grows an if/else chain by one more branch.",
-        kind: Planned(
-          "pstack-cli diff stat --base <ref>", "Reports conditional branches the diff adds to existing chains (added `else if`/`elif`/`case`/`when` lines adjacent to unchanged ones); deterministic.",
-        ),
+        kind: Runs("pstack-cli diff stat --base <ref>"),
       },
       {
         step: "Watch for a second boolean that must stay in sync with the first.",
@@ -4368,9 +4344,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Propagate the change through every reference: types, docs, examples, rationale sections; confirm no old name remains.",
-        kind: Planned(
-          "pstack-cli refs count --repo . --symbol <name>", "Lists every remaining occurrence of the old name in code, docs and examples; deterministic (rewriting rationale stays with the agent).",
-        ),
+        kind: Runs("pstack-cli refs count --repo . --symbol <name>"),
       },
       {
         step: "Think about the whole redesign, then deliver it incrementally.",
@@ -4456,9 +4430,7 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Sequence removal before construction: check the branch's early commits delete and later ones add, and flag a diff that adds code paths and deletes none.",
-        kind: Planned(
-          "pstack-cli diff stat --base <ref>", "Per commit and in total, answers lines, files and branches added and deleted, flagging commits or diffs with additions and zero deletions; deterministic.",
-        ),
+        kind: Runs("pstack-cli diff stat --base <ref>"),
       },
       {
         step: "Remove dead code, redundant validators and stub references first, then build on the simpler base.",
@@ -5768,8 +5740,8 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Read the commits that introduced the target and each later change.",
-        kind: Planned(
-          "pstack-cli history log --repo . --path <file> --symbol <name>", "Runs git log with -L or -S on the target and lists each commit that introduced or changed it, with message and any PR number from its subject or merge.",
+        kind: Runs(
+          "pstack-cli history log --repo . --path <file> --symbol <name>",
         ),
       },
       {

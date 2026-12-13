@@ -20,6 +20,17 @@ async fn answer(request : @core.Request) -> @core.Answer {
     BenchCompare(runs~) => bench_compare(runs)
     WorktreeInventory(repo~, base~, prs~) => worktree_inventory(repo, base, prs)
     UpstreamDiff(checkout~, rev~) => upstream_diff(checkout, rev)
+    DiffStat(repo~, base~) => diff_stat(repo, base)
+    ScopeDiff(repo~, base~, symbols~, patch~, write~) =>
+      if patch == "" {
+        scope_diff(repo, base, symbols)
+      } else {
+        scope_patch(repo, patch, write)
+      }
+    CommentsScan(repo~, base~, since~) => comments_scan(repo, base, since)
+    RefsCount(repo~, symbol~) => refs_count(repo, symbol)
+    HistoryLog(repo~, since~, reverts~, path~, symbol~) =>
+      history_log(repo, since, reverts, path, symbol)
   }
 }
 
