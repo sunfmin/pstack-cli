@@ -2,6 +2,7 @@
 // every public function it can read.
 import {
   "pstack-cli/help",
+  "pstack-cli/decisions",
   "pstack-cli/recall",
   "moonbitlang/core/json",
 }

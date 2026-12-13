@@ -6,6 +6,7 @@ pub impl ToJson for Request with fn to_json(self) {
     Doctor => { "command": "doctor" }
     RecallSearch(query) =>
       with_command("recall", "search", ToJson::to_json(query))
+    Decision(ask) => with_command("decision", ask.verb, ToJson::to_json(ask))
   }
 }
 
@@ -20,6 +21,13 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       RecallSearch(
         @json.from_json(Json::object(without_command(object)), path~),
       )
+    "decision" => {
+      let fields = without_command(object)
+      if object.get("verb") is Some(verb) {
+        fields["verb"] = verb
+      }
+      Decision(@json.from_json(Json::object(fields), path~))
+    }
     _ => raise path.error("no command `\{command}`")
   }
 }

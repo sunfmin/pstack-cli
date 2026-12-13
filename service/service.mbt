@@ -6,5 +6,12 @@ pub async fn handle(request : @core.Request) -> @core.Answer {
   match request {
     Doctor => Doctor(findings=[])
     RecallSearch(query) => @core.Answer::report(recall_search(query))
+    Decision(ask) => decision(ask)
   }
+}
+
+///|
+/// `value` as JSON.
+fn[T : ToJson] js(value : T) -> Json {
+  ToJson::to_json(value)
 }

@@ -8,6 +8,7 @@ enum Command {
   Doctor
   Help
   Recall
+  Decision
 }
 
 ///|
@@ -41,6 +42,7 @@ impl @help.Command for Command with fn help(self) {
         ],
       )
     Recall => recall_help()
+    Decision => decision_help()
   }
 }
 
@@ -58,7 +60,7 @@ fn manual() -> @help.Help[Command] {
       #|
       #|Run `pstack-cli doctor` first on a new host.
     ),
-    commands=[Doctor, Help, Recall],
+    commands=[Doctor, Help, Recall, Decision],
   )
   .table("refusal", @core.Refusal::all())
   .constant("snippet_width", @recall.snippet_width)
@@ -119,11 +121,8 @@ async fn main {
     Refused(why) => finish(@core.Answer::usage(why))
     Run(Doctor, _) => finish(@service.handle(Doctor))
     Run(Help, args) => help(manual, args)
-    Run(Recall, args) =>
-      match recall_request(args) {
-        Ok(request) => finish(@service.handle(request))
-        Err(answer) => finish(answer)
-      }
+    Run(Recall, args) => carry(recall_request(args))
+    Run(Decision, args) => carry(decision_request(args))
   }
 }
 
@@ -133,5 +132,15 @@ fn value(args : @argparse.Matches, name : String) -> String {
   match args.values.get(name) {
     Some([value, ..]) => value
     _ => ""
+  }
+}
+
+///|
+/// Carries a parsed request to `handle` and prints its answer, or prints the
+/// refusal parsing gave.
+async fn carry(parsed : Result[@core.Request, @core.Answer]) -> Unit {
+  match parsed {
+    Ok(request) => finish(@service.handle(request))
+    Err(answer) => finish(answer)
   }
 }

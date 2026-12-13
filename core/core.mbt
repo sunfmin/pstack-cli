@@ -10,6 +10,8 @@ pub(all) enum Request {
   Doctor
   /// `pstack-cli recall search`.
   RecallSearch(@recall.Query)
+  /// `pstack-cli decision log|check|unlog`.
+  Decision(@decisions.Ask)
 }
 
 ///|
@@ -28,12 +30,18 @@ pub(all) enum Refusal {
   Usage
   /// The arguments parse, but a value is out of its bounds.
   BadInput
+  /// What a write would change is no longer what it read.
+  Conflict
+  /// The machine refused a write.
+  WriteFailed
+  /// A file or directory the command reads is not there.
+  NotFound
 }
 
 ///|
 /// Every refusal, in the order the manual lists them.
 pub fn Refusal::all() -> Array[Refusal] {
-  [Usage, BadInput]
+  [Usage, BadInput, Conflict, WriteFailed, NotFound]
 }
 
 ///|
@@ -41,6 +49,9 @@ pub impl @help.Table for Refusal with fn code(self) {
   match self {
     Usage => "usage"
     BadInput => "bad_input"
+    Conflict => "conflict"
+    WriteFailed => "write_failed"
+    NotFound => "not_found"
   }
 }
 
@@ -51,6 +62,12 @@ pub impl @help.Table for Refusal with fn help(self) {
       "The arguments do not parse: the message names what is wrong, and the command's `--help` says what it takes."
     BadInput =>
       "A value is out of its bounds (a window of days, a path that must be absolute): the message names the value and the bound."
+    Conflict =>
+      "What the write would change is no longer what it read (an undo of an append the log has since grown past): nothing was written."
+    WriteFailed =>
+      "The machine refused a write (a directory missing or read-only): nothing was changed, and the message names the path."
+    NotFound =>
+      "A file, directory or repository the command reads is not there: the message names it."
   }
 }
 
@@ -112,6 +129,9 @@ pub fn Refusal::exit_code(
   match self {
     Usage => ExitCode::new(2)
     BadInput => ExitCode::new(3)
+    Conflict => ExitCode::new(4)
+    WriteFailed => ExitCode::new(5)
+    NotFound => ExitCode::new(6)
   }
 }
 
