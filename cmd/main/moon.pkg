@@ -8,6 +8,7 @@ import {
   "pstack-cli/output",
   "pstack-cli/recall",
   "pstack-cli/service",
+  "pstack-cli/statechart",
   "pstack-cli/worktrees",
   "moonbitlang/core/argparse",
   "moonbitlang/core/env",

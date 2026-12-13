@@ -18,6 +18,8 @@ pub(all) enum Request {
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   /// `pstack-cli upstream diff`.
   UpstreamDiff(checkout~ : String, rev~ : String)
+  /// `pstack-cli statechart doctor|run|view-check|handoff|render`.
+  Statechart(@statechart.Ask)
 }
 
 ///|

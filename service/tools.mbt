@@ -5,25 +5,73 @@ priv suberror Missing {
 }
 
 ///|
+/// What a program printed and how it exited.
+priv struct Ran {
+  code : Int32
+  out : String
+  err : String
+}
+
+///|
 /// The one place that runs another program: `program` with `args`, from
-/// `PATH`, its exit code and stdout. It never prompts (`GIT_TERMINAL_PROMPT`
-/// is 0) and raises `Missing` when the program is not there.
-async fn tool(
+/// `PATH` unless it is a path, in `cwd` (the caller's when empty), with
+/// `env` added to the caller's. It never prompts (`GIT_TERMINAL_PROMPT` is
+/// 0) and raises `Missing` when the program is not there.
+async fn program(
   program : String,
   args : Array[String],
-) -> (Int32, String) raise Missing {
-  let ran = @process.run(
-    program,
-    args,
-    extra_env={ "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0" },
-    stdin=Empty,
-    stdout=Collect,
-    stderr=Collect,
-    accepted_exit_code=_ => true,
-  ) catch {
+  env~ : Map[String, String] = {},
+  cwd~ : String = "",
+) -> Ran raise Missing {
+  let extra_env = { "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0" }
+  for k, v in env {
+    extra_env[k] = v
+  }
+  let ran = try {
+    if cwd == "" {
+      @process.run(
+        program,
+        args,
+        extra_env~,
+        stdin=Empty,
+        stdout=Collect,
+        stderr=Collect,
+        accepted_exit_code=_ => true,
+      )
+    } else {
+      @process.run(
+        program,
+        args,
+        extra_env~,
+        stdin=Empty,
+        stdout=Collect,
+        stderr=Collect,
+        cwd~,
+        accepted_exit_code=_ => true,
+      )
+    }
+  } catch {
     _ => raise Missing(program)
   }
-  (ran.exit_code, ran.stdout_text() catch { _ => "" })
+  {
+    code: ran.exit_code,
+    out: ran.stdout_text() catch {
+      _ => ""
+    },
+    err: ran.stderr_text() catch {
+      _ => ""
+    },
+  }
+}
+
+///|
+/// `program` with `args`: its exit code and stdout.
+async fn tool(
+  name : String,
+  args : Array[String],
+) -> (Int32, String) raise Missing {
+  let ran = program(name, args)
+  (ran.code, ran.out)
 }
 
 ///|

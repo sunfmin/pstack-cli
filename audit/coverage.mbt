@@ -79,6 +79,22 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "statechart doctor",
+    [
+      "statechart doctor names each missing program with its fix, and finds the engine present",
+    ],
+  ),
+  (
+    "statechart run",
+    [
+      "statechart run refuses: usage, not_found, bad_input, and missing_tool with the engine absent",
+      "statechart run previews without --write, then runs a spec and its undo takes it back",
+      "statechart run gives upstream's recorded verdict, chart and report for each TLA+ fixture",
+      "statechart run gives upstream's recorded verdict and charts for each Lean fixture, and --isolate keeps a package clean",
+      "statechart run stopped by SIGTERM exits 143, its engine gone and nothing written",
+    ],
+  ),
+  (
     "coverage",
     [
       "coverage reports every skill's steps, and the audit has no fault", "a fault introduced into the inventory is found",

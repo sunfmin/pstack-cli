@@ -13,6 +13,7 @@ enum Command {
   Worktree
   Upstream
   Coverage
+  Statechart
 }
 
 ///|
@@ -51,6 +52,7 @@ impl @help.Command for Command with fn help(self) {
     Worktree => worktree_help()
     Upstream => upstream_help()
     Coverage => coverage_help()
+    Statechart => statechart_help()
   }
 }
 
@@ -77,6 +79,7 @@ fn manual() -> @help.Help[Command] {
       Worktree,
       Upstream,
       Coverage,
+      Statechart,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -86,6 +89,9 @@ fn manual() -> @help.Help[Command] {
   .constant("default_limit", @recall.default_limit)
   .constant("min_runs", @bench.min_runs)
   .constant("recent_chat_days", @worktrees.recent_chat_days)
+  .constant("tlc_release", @statechart.tlc_release)
+  .constant("lean_release", @statechart.lean_release)
+  .constant("arrow_budget", @statechart.arrow_budget)
   |> skill_topics
 }
 
@@ -154,6 +160,7 @@ async fn main {
         ),
       )
     Run(Upstream, args) => carry(upstream_request(args))
+    Run(Statechart, args) => carry(statechart_request(args))
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(

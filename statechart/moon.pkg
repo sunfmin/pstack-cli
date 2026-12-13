@@ -1,0 +1,10 @@
+// statechart's fixed steps, pure: which engine a run needs and how it is
+// called, what its exit says, and what its report, chart and model say
+// (docs/adr/0003). Nothing here reads a file or runs a program.
+import {
+  "pstack-cli/catalog",
+  "pstack-cli/decisions",
+  "moonbitlang/core/string",
+}
+
+proof_enabled = true

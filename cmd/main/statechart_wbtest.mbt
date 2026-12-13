@@ -1,0 +1,401 @@
+///|
+/// The statechart engine's programs on the host running the tests: the
+/// folder of a real `node` to put alone on PATH, the TLC jar, java and the
+/// Lean root, each from its environment variable or else where upstream's
+/// `mise` installs puts it. The test fails, naming the fix, when one is not
+/// there: the engine's tests prove it present, not only absent.
+async fn host_engine() -> (String, Map[String, String]) {
+  let env = @env.get_env_vars()
+  let home = env.get("HOME").unwrap_or("")
+  let mise = "\{home}/.local/share/mise/installs"
+  let found = fn(name : String, fallback : String) {
+    match env.get(name) {
+      Some(v) if v != "" => v
+      _ => fallback
+    }
+  }
+  let tla2tools = found(
+    "TLA2TOOLS",
+    "\{mise}/http-tla2tools/1.7.4/tla2tools.jar",
+  )
+  let java = found("JAVA", "\{mise}/java/temurin-25/bin/java")
+  let lean = found("LEAN_SYSROOT", "\{mise}/http-lean/4.34.1")
+  for path in [tla2tools, java, "\{lean}/bin/lean"] {
+    if !@fs.exists(path) {
+      fail(
+        "the statechart engine is not on this host: no `\{path}`. Run `pstack-cli statechart doctor` and install what it names, or set TLA2TOOLS, JAVA and LEAN_SYSROOT",
+      )
+    }
+  }
+  let node = sh(".", "node -p process.execPath").trim(chars="\n").to_owned()
+  let bin = @fs.tmpdir(prefix="pstack-sc-bin-")
+  @fs.symlink(target=node, "\{bin}/node")
+  (bin, { "TLA2TOOLS": tla2tools, "JAVA": java, "LEAN_SYSROOT": lean })
+}
+
+///|
+/// The real binary run with `HOME` the fixture's, `PATH` only `bin`, and
+/// `env` beside them.
+async fn run_engine(
+  exe : String,
+  args : Array[String],
+  home : String,
+  bin : String,
+  env : Map[String, String],
+) -> (Int32, String, String) {
+  let all = { "HOME": home, "PATH": bin }
+  for k, v in env {
+    all[k] = v
+  }
+  let ran = @process.run(
+    exe,
+    args,
+    inherit_env=false,
+    extra_env=all,
+    stdin=Empty,
+    stdout=Collect,
+    stderr=Collect,
+    accepted_exit_code=_ => true,
+  )
+  (ran.exit_code, ran.stdout_text(), ran.stderr_text())
+}
+
+///|
+/// Writes each fixture of upstream's corpus `corpus` (`corpus` or
+/// `lean-corpus`), as the catalog carries it, under `dir`: one folder per
+/// fixture. Answers the fixtures' names.
+async fn fixtures(corpus : String, dir : String) -> Array[String] {
+  let prefix = "\{@statechart.engine_dir}test/\{corpus}/"
+  let names = []
+  for f in @catalog.files() {
+    guard f.path().has_prefix(prefix) && f.text() is Some(text) else {
+      continue
+    }
+    let rel = f.path()[prefix.length():].to_owned()
+    put("\{dir}/\{rel}", text)
+    guard rel.find("/") is Some(slash) else { continue }
+    let name = rel[:slash].to_owned()
+    if !names.contains(name) {
+      names.push(name)
+    }
+  }
+  names
+}
+
+///|
+/// The text at `path`; empty when there is none.
+async fn text_or_empty(path : String) -> String {
+  @fs.read_text(path) catch {
+    _ => ""
+  }
+}
+
+///|
+/// The text upstream recorded for an exit, as a number; `when_absent` when
+/// there is no such file.
+async fn recorded_exit(path : String, when_absent : Int32) -> Int32 {
+  let text = text_or_empty(path).trim(chars=" \n").to_owned()
+  if text == "" {
+    when_absent
+  } else {
+    @string.parse_int(text)
+  }
+}
+
+///|
+async test "statechart doctor names each missing program with its fix, and finds the engine present" {
+  let home = @fs.tmpdir(prefix="pstack-sc-doc-")
+  let exe = binary()
+  let (code, out, err) = run_engine(
+    exe,
+    ["statechart", "doctor"],
+    home,
+    "/nonexistent",
+    {},
+  )
+  assert_eq((code, err), (0, ""))
+  let a = answer_of(out)
+  guard a.get("findings") is Some(Array(findings)) else { fail(out) }
+  let said = findings.map(f => f.stringify()).join("\n")
+  assert_eq(findings.length(), 4, msg=said)
+  for name in ["JavaScript runtime", "java", "TLC jar", "Lean"] {
+    assert_true(said.contains(name), msg="\{name} in \{said}")
+  }
+  assert_true(said.contains("mise install 'http:tla2tools["), msg=said)
+  assert_eq(
+    a.get("engine").map(e => e.stringify()),
+    Some("{\"runtime\":null,\"java\":null,\"tlc\":null,\"lean\":null}"),
+  )
+  let (bin, env) = host_engine()
+  let (code, out, err) = run_engine(
+    exe,
+    ["statechart", "doctor"],
+    home,
+    bin,
+    env,
+  )
+  assert_eq((code, err), (0, ""))
+  let a = answer_of(out)
+  assert_eq(a.get("findings"), Some(Json::array([])), msg=out)
+  guard a.get("engine") is Some(Object(engine)) else { fail(out) }
+  for part in ["tlc", "lean"] {
+    guard engine.get(part) is Some(Object(found)) else { fail(out) }
+    assert_eq(found.get("pinned"), Some(Json::boolean(true)), msg=out)
+  }
+}
+
+///|
+async test "statechart run refuses: usage, not_found, bad_input, and missing_tool with the engine absent" {
+  let dir = @fs.tmpdir(prefix="pstack-sc-refuse-")
+  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let exe = binary()
+  let spec = "\{dir}/Spec.tla"
+  put(
+    spec, "---- MODULE Spec ----\nVARIABLE x\nInit == x = 0\nNext == x' = x\n====\n",
+  )
+  let none = async fn(args : Array[String]) {
+    run_engine(exe, ["statechart", "run"] + args, home, "/nonexistent", {})
+  }
+  for
+    args in [
+      [spec, "--tactics", "--out", "\{dir}/o"],
+      [spec, "Thm", "--out", "\{dir}/o"],
+      ["\{dir}/X.lean", "--out", "\{dir}/o"],
+      ["\{dir}/X.lean", "T", "--config", "c.cfg", "--out", "\{dir}/o"],
+      [spec],
+      ["\{dir}/notes.txt", "--out", "\{dir}/o"],
+    ] {
+    let (code, out, _) = none(args)
+    assert_eq(code, 2, msg=out)
+  }
+  // no config beside the spec
+  let (code, out, _) = none([spec, "--out", "\{dir}/o"])
+  assert_eq(code, 6, msg=out)
+  assert_true(out.contains("Spec.cfg"), msg=out)
+  put("\{dir}/Spec.cfg", "INIT Init\nNEXT Next\n")
+  // an --out that is not empty
+  put("\{dir}/full/kept", "x")
+  let (code, out, _) = none([spec, "--out", "\{dir}/full"])
+  assert_eq(code, 3, msg=out)
+  // the engine absent: each missing program, nothing written
+  let (code, out, _) = none([spec, "--out", "\{dir}/o", "--write"])
+  assert_eq(code, 7, msg=out)
+  let a = answer_of(out)
+  guard a.get("faults") is Some(Array(faults)) else { fail(out) }
+  assert_eq(faults.length(), 3, msg=out)
+  assert_false(@fs.exists("\{dir}/o"))
+}
+
+///|
+async test "statechart run previews without --write, then runs a spec and its undo takes it back" {
+  let dir = @fs.tmpdir(prefix="pstack-sc-run-")
+  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let exe = binary()
+  let (bin, env) = host_engine()
+  let names = fixtures("corpus", dir)
+  assert_true(names.contains("MediaPlayer"))
+  let spec = "\{dir}/MediaPlayer/MediaPlayer.tla"
+  let view = "\{dir}/MediaPlayer/view.mjs"
+  let out = "\{dir}/chart"
+  let args = ["statechart", "run", spec, "--view", view, "--out", out]
+  let (code, said, err) = run_engine(exe, args, home, bin, env)
+  assert_eq((code, err), (0, ""), msg=said)
+  let a = answer_of(said)
+  assert_eq(a.get("written"), Some(Json::boolean(false)))
+  assert_false(@fs.exists(out))
+  let (code, said, err) = run_engine(exe, args + ["--write"], home, bin, env)
+  assert_eq((code, err), (0, ""), msg=said)
+  let a = answer_of(said)
+  assert_eq(a.get("verdict"), Some(Json::string("breaks")), msg=said)
+  assert_eq(
+    a.get("files"),
+    Some(
+      Json::array(
+        ["chart.mmd", "pstack-cli-run.json", "report.md", "tlc.out"].map(
+          Json::string,
+        ),
+      ),
+    ),
+  )
+  guard a.get("undo") is Some(Array([String(undo)])) else { fail(said) }
+  let _ = sh(dir, undo)
+  assert_false(@fs.exists(out))
+}
+
+///|
+async test "statechart run gives upstream's recorded verdict, chart and report for each TLA+ fixture" {
+  let dir = @fs.tmpdir(prefix="pstack-sc-corpus-")
+  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let exe = binary()
+  let (bin, env) = host_engine()
+  let names = fixtures("corpus", dir)
+  assert_eq(names.length(), 33)
+  let runs = names.map(name => {
+    async fn() -> String {
+      let fixture = "\{dir}/\{name}"
+      let args = ["statechart", "run", "\{fixture}/\{name}.tla"]
+      if @fs.exists("\{fixture}/view.mjs") {
+        args.push("--view")
+        args.push("\{fixture}/view.mjs")
+      }
+      let out = "\{dir}/out-\{name}"
+      let (code, said, err) = run_engine(
+        exe,
+        args + ["--out", out, "--write"],
+        home,
+        bin,
+        env,
+      )
+      let want = @statechart.tlc_verdict(
+        recorded_exit("\{fixture}/verdict-1.exit", 0),
+      )
+      let got = answer_of(said).get("verdict")
+      let wrong = []
+      if code != 0 || err != "" || got != Some(ToJson::to_json(want)) {
+        wrong.push(
+          "exit \{code}, verdict \{got.map(g => g.stringify()).unwrap_or("none")}, want \{ToJson::to_json(want).stringify()}: \{said}\{err}",
+        )
+      }
+      for file in ["report.md", "chart.mmd"] {
+        let recorded = text_or_empty("\{fixture}/\{file}")
+        if recorded == "" && file == "report.md" {
+          // upstream's report is carried with the skill's documents
+          continue
+        }
+        if text_or_empty("\{out}/\{file}") != recorded {
+          wrong.push("\{file} differs from upstream's")
+        }
+      }
+      if wrong.length() > 0 {
+        "\{name}: \{wrong.join("; ")}"
+      } else {
+        ""
+      }
+    }
+  })
+  let failed = @async.all(runs, max_concurrency=8).filter(s => s != "")
+  assert_eq(failed, [])
+}
+
+///|
+async test "statechart run gives upstream's recorded verdict and charts for each Lean fixture, and --isolate keeps a package clean" {
+  let dir = @fs.tmpdir(prefix="pstack-sc-lean-")
+  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let exe = binary()
+  let (bin, env) = host_engine()
+  let names = fixtures("lean-corpus", dir)
+  assert_eq(names.length(), 10)
+  let runs = names.map(name => {
+    async fn() -> String {
+      let fixture = "\{dir}/\{name}"
+      let out = "\{dir}/out-\{name}"
+      let (code, said, err) = run_engine(
+        exe,
+        [
+          "statechart",
+          "run",
+          "\{fixture}/\{name}.lean",
+          "main",
+          "--out",
+          out,
+          "--write",
+        ],
+        home,
+        bin,
+        env,
+      )
+      let want = @statechart.verdict(
+        Lean,
+        recorded_exit("\{fixture}/expected.exit", -1),
+      )
+      let got = answer_of(said).get("verdict")
+      let wrong = []
+      if code != 0 || err != "" || got != Some(ToJson::to_json(want)) {
+        wrong.push(
+          "exit \{code}, verdict \{got.map(g => g.stringify()).unwrap_or("none")}, want \{ToJson::to_json(want).stringify()}: \{said}\{err}",
+        )
+      }
+      for file in ["lemmas.mmd", "proof.mmd"] {
+        if text_or_empty("\{out}/\{file}") !=
+          text_or_empty("\{fixture}/\{file}") {
+          wrong.push("\{file} differs from upstream's")
+        }
+      }
+      if wrong.length() > 0 {
+        "\{name}: \{wrong.join("; ")}"
+      } else {
+        ""
+      }
+    }
+  })
+  let failed = @async.all(runs, max_concurrency=4).filter(s => s != "")
+  assert_eq(failed, [])
+  // a Lake package, run with --isolate: nothing written beside it
+  let pkg = "\{dir}/pkg"
+  put(
+    "\{pkg}/lakefile.toml",
+    "name = \"pkg\"\n\n[[lean_lib]]\nname = \"Clean\"\n",
+  )
+  put("\{pkg}/lean-toolchain", "leanprover/lean4:\{@statechart.lean_release}\n")
+  put("\{pkg}/Clean.lean", text_or_empty("\{dir}/Clean/Clean.lean"))
+  let (code, said, err) = run_engine(
+    exe,
+    [
+      "statechart",
+      "run",
+      "\{pkg}/Clean.lean",
+      "main",
+      "--isolate",
+      "--out",
+      "\{dir}/isolated",
+      "--write",
+    ],
+    home,
+    bin,
+    env,
+  )
+  assert_eq((code, err), (0, ""), msg=said)
+  assert_eq(
+    answer_of(said).get("verdict"),
+    Some(Json::string("clean")),
+    msg=said,
+  )
+  let left = @fs.readdir(pkg)
+  left.sort()
+  assert_eq(
+    left,
+    ["Clean.lean", "lake-manifest.json", "lakefile.toml", "lean-toolchain"].filter(n => {
+        n != "lake-manifest.json"
+      },
+    ),
+  )
+}
+
+///|
+async test "statechart run stopped by SIGTERM exits 143, its engine gone and nothing written" {
+  let dir = @fs.tmpdir(prefix="pstack-sc-signal-")
+  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let exe = binary()
+  let (bin, env) = host_engine()
+  // a model TLC takes minutes over
+  put(
+    "\{dir}/Big.tla",
+    "---- MODULE Big ----\nEXTENDS Naturals\nVARIABLES x, y\nInit == x = 0 /\\ y = 0\nNext == \\/ x < 3000 /\\ x' = x + 1 /\\ UNCHANGED y\n        \\/ y < 3000 /\\ y' = y + 1 /\\ UNCHANGED x\n====\n",
+  )
+  put("\{dir}/Big.cfg", "INIT Init\nNEXT Next\n")
+  let vars = env.iter().map(kv => "\{kv.0}='\{kv.1}'").collect().join(" ")
+  let said = sh(
+    dir,
+    "env -i HOME='\{home}' PATH='\{bin}' \{vars} '\{exe}' statechart run Big.tla --out out --write >answer 2>&1 & p=$!; sleep 3; kill -TERM $p; wait $p; echo $?",
+  )
+  assert_eq(said.trim(chars="\n").to_owned(), "143")
+  @async.sleep(500)
+  assert_eq(
+    @fs.readdir(dir, include_hidden=true).filter(n => {
+      n != "Big.tla" && n != "Big.cfg" && n != "answer"
+    }),
+    [],
+  )
+  let left = sh(dir, "ps -A -o command= | grep -c '[t]lc2.TLC.*Big' || true")
+  assert_eq(left.trim(chars="\n").to_owned(), "0")
+}

@@ -1,0 +1,97 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/statechart"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub let arrow_budget : Int32
+
+pub let engine_dir : String
+
+pub fn engine_files() -> Array[(String, String)]
+
+pub let java_floor : Int32
+
+pub fn java_major(String) -> Int32?
+
+pub fn lean_fits(String) -> Bool
+
+pub let lean_release : String
+
+pub fn mode_of(String) -> Mode?
+
+pub fn tlc_fits(String) -> Bool
+
+pub let tlc_release : String
+
+pub let tlc_revision : String
+
+pub fn tlc_tool() -> String
+
+pub fn tlc_verdict(Int32) -> Verdict
+
+pub fn verdict(Mode, Int32) -> Verdict
+
+pub fn version_of(String) -> (Int32, Int32, Int32)?
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Ask {
+  verb : String
+  input : String
+  theorem : String
+  config : String
+  view : String
+  tactics : Bool
+  isolate : Bool
+  out : String
+  file : String
+  tlc_jar : String
+  java : String
+  lean_sysroot : String
+  pele : String
+  write : Bool
+}
+pub fn Ask::command(Self, String, String) -> String
+pub fn Ask::config_file(Self) -> String
+pub fn Ask::engine_args(Self, String, String) -> Array[String]
+pub fn Ask::usage(Self) -> Array[String]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Mode {
+  Tla
+  Lean
+}
+pub impl @json.ToJson for Mode
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Runtime {
+  Node
+  Bun
+  Deno
+}
+pub fn Runtime::all() -> Array[Self]
+pub fn Runtime::args(Self, String) -> Array[String]
+pub fn Runtime::fits(Self, String) -> Bool
+pub fn Runtime::program(Self) -> String
+pub fn Runtime::wants(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Verdict {
+  Holds
+  Breaks
+  Clean
+  Findings
+  Invalid
+  Stopped
+}
+pub impl @json.ToJson for Verdict
+
+// Type aliases
+
+// Traits
