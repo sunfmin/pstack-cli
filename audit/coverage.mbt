@@ -107,6 +107,12 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "statechart render",
+    [
+      "statechart render writes each chart's SVG with upstream's style, answers what Pele refuses, and its undo takes it back",
+    ],
+  ),
+  (
     "coverage",
     [
       "coverage reports every skill's steps, and the audit has no fault", "a fault introduced into the inventory is found",

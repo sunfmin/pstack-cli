@@ -20,17 +20,21 @@ async fn host_engine() -> (String, Map[String, String]) {
   )
   let java = found("JAVA", "\{mise}/java/temurin-25/bin/java")
   let lean = found("LEAN_SYSROOT", "\{mise}/http-lean/4.34.1")
-  for path in [tla2tools, java, "\{lean}/bin/lean"] {
+  let pele = found("PELE", "\{mise}/npm-pele/1.9.0/node_modules/pele")
+  for path in [tla2tools, java, "\{lean}/bin/lean", "\{pele}/package.json"] {
     if !@fs.exists(path) {
       fail(
-        "the statechart engine is not on this host: no `\{path}`. Run `pstack-cli statechart doctor` and install what it names, or set TLA2TOOLS, JAVA and LEAN_SYSROOT",
+        "the statechart engine is not on this host: no `\{path}`. Run `pstack-cli statechart doctor` and install what it names, or set TLA2TOOLS, JAVA, LEAN_SYSROOT and PELE",
       )
     }
   }
   let node = sh(".", "node -p process.execPath").trim(chars="\n").to_owned()
   let bin = @fs.tmpdir(prefix="pstack-sc-bin-")
   @fs.symlink(target=node, "\{bin}/node")
-  (bin, { "TLA2TOOLS": tla2tools, "JAVA": java, "LEAN_SYSROOT": lean })
+  (
+    bin,
+    { "TLA2TOOLS": tla2tools, "JAVA": java, "LEAN_SYSROOT": lean, "PELE": pele },
+  )
 }
 
 ///|
@@ -598,4 +602,59 @@ async test "statechart view-check finds what a hiding view breaks and lists the 
     env,
   )
   assert_eq(code, 6)
+}
+
+///|
+async test "statechart render writes each chart's SVG with upstream's style, answers what Pele refuses, and its undo takes it back" {
+  let dir = @fs.tmpdir(prefix="pstack-sc-render-")
+  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let exe = binary()
+  let (bin, env) = host_engine()
+  let _ = fixtures("lean-corpus", "\{dir}/lean")
+  let out = "\{dir}/proof"
+  for f in ["report.md", "lemmas.mmd", "proof.mmd"] {
+    put("\{out}/\{f}", text_or_empty("\{dir}/lean/WithSorry/\{f}"))
+  }
+  put("\{out}/broken.mmd", "stateDiagram-v2\n  s0 --> \n")
+  let args = ["statechart", "render", "--out", out]
+  let (code, said, err) = run_engine(exe, args, home, bin, env)
+  assert_eq((code, err), (0, ""), msg=said)
+  assert_eq(answer_of(said).get("written"), Some(Json::boolean(false)))
+  assert_false(@fs.exists("\{out}/lemmas.svg"))
+  let (code, said, err) = run_engine(exe, args + ["--write"], home, bin, env)
+  assert_eq((code, err), (0, ""), msg=said)
+  let a = answer_of(said)
+  assert_eq(
+    a.get("svgs"),
+    Some(
+      Json::array(["\{out}/lemmas.svg", "\{out}/proof.svg"].map(Json::string)),
+    ),
+  )
+  let svg = text_or_empty("\{out}/lemmas.svg")
+  guard svg.find(">") is Some(open) else { fail(svg) }
+  assert_true(svg[open + 1:].has_prefix("<style>\n.pele {"), msg=svg)
+  assert_true(svg.contains("@media (prefers-color-scheme: dark)"))
+  // again: an SVG already there is not replaced
+  let (code, _, _) = run_engine(exe, args + ["--write"], home, bin, env)
+  assert_eq(code, 4)
+  guard a.get("undo") is Some(Array([String(undo)])) else { fail(said) }
+  let _ = sh(dir, undo)
+  assert_false(@fs.exists("\{out}/lemmas.svg"))
+  // a chart Pele refuses: its Mermaid text and Pele's error
+  let (code, said, _) = run_engine(
+    exe,
+    args + ["--file", "broken.mmd", "--write"],
+    home,
+    bin,
+    env,
+  )
+  assert_eq(code, 0, msg=said)
+  guard answer_of(said).get("refused") is Some(Array([Object(refused)])) else {
+    fail(said)
+  }
+  guard refused.get("mermaid") is Some(String(block)) else { fail(said) }
+  assert_true(block.has_prefix("```mermaid\n"), msg=block)
+  // no Pele: missing_tool
+  let (code, _, _) = run_engine(exe, args, home, bin, {})
+  assert_eq(code, 7)
 }

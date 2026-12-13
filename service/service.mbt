@@ -64,6 +64,7 @@ async fn statechart(ask : @statechart.Ask) -> @core.Answer {
     "doctor" => statechart_doctor(ask)
     "handoff" => statechart_handoff(ask)
     "view-check" => statechart_view_check(ask)
+    "render" => statechart_render(ask)
     _ => statechart_run(ask)
   }
 }

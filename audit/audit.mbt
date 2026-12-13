@@ -5173,8 +5173,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Render each shown .mmd to an SVG beside it with pele@1.9.0, the large render limits, and the render.md `<style>` block first in the root `<svg>`.",
-        kind: Planned(
-          "pstack-cli statechart render --out DIR [--file chart.mmd]", "Runs pinned Pele with `{limit:1_000_000, outputLimit:8_000_000, maxEdges:10_000}` and injects the fixed light/dark CSS; on PeleError answers the Mermaid text and the error.",
+        kind: Runs(
+          "pstack-cli statechart render --out DIR --file chart.mmd --write",
         ),
       },
       {

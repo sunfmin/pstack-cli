@@ -96,6 +96,17 @@ async fn find_engine(ask : @statechart.Ask) -> Engine {
 }
 
 ///|
+/// The finding when no JavaScript runtime the engine runs on is on PATH.
+fn runtime_finding(e : Engine) -> @core.Finding? {
+  guard e.runtime is None else { return None }
+  let wants = @statechart.Runtime::all().map(r => r.wants()).join("; ")
+  Some({
+    finding: "no JavaScript runtime the engine runs on is on PATH (\{wants})",
+    fix: "install one, such as `mise use -g node@22`, and put it on PATH; then run `pstack-cli statechart doctor` again",
+  })
+}
+
+///|
 /// What is missing for `mode`, each with its fix; all modes when `None`.
 /// Nothing here downloads: each fix is the caller's to run.
 fn engine_findings(
@@ -103,12 +114,8 @@ fn engine_findings(
   mode : @statechart.Mode?,
 ) -> Array[@core.Finding] {
   let out : Array[@core.Finding] = []
-  if e.runtime is None {
-    let wants = @statechart.Runtime::all().map(r => r.wants()).join("; ")
-    out.push({
-      finding: "no JavaScript runtime the engine runs on is on PATH (\{wants})",
-      fix: "install one, such as `mise use -g node@22`, and put it on PATH; then run `pstack-cli statechart doctor` again",
-    })
+  if runtime_finding(e) is Some(f) {
+    out.push(f)
   }
   let tla = mode is (None | Some(Tla))
   if tla && e.java_major < @statechart.java_floor {
@@ -607,6 +614,154 @@ async fn statechart_view_check(ask : @statechart.Ask) -> @core.Answer {
   } catch {
     Missing(p) => missing(p)
     err => write_failed(scratch, err)
+  }
+  @fs.remove(scratch, recursive=true, allow_missing=true) catch {
+    _ => ()
+  }
+  answer
+}
+
+///|
+/// The Pele `ask` names, when it is the pinned release: its folder holds a
+/// `package.json` naming `pele` at that version.
+async fn pele_found(dir : String) -> Bool {
+  guard dir != "" else { return false }
+  let text = @fs.read_text("\{dir}/package.json") catch { _ => return false }
+  let json = @json.parse(text) catch { _ => return false }
+  json is Object(o) &&
+  o.get("name") is Some(String("pele")) &&
+  o.get("version") is Some(String(v)) &&
+  v == @statechart.pele_version
+}
+
+///|
+/// `statechart render`: renders the charts a run wrote (or `--file`) to SVG
+/// beside them with the caller's Pele. It previews unless `--write`, and
+/// refuses to replace an SVG already there.
+async fn statechart_render(ask : @statechart.Ask) -> @core.Answer {
+  if !@fs.exists("\{ask.out}/report.md") {
+    return no_run(ask.out)
+  }
+  let present = sorted_names(ask.out)
+  let mode : @statechart.Mode = if present.contains("lemmas.mmd") {
+    Lean
+  } else {
+    Tla
+  }
+  let names = if ask.file != "" {
+    if !present.contains(ask.file) || !ask.file.has_suffix(".mmd") {
+      return not_found(
+        "chart",
+        "\{ask.out}/\{ask.file}",
+        "pass `--file` a `.mmd` the run wrote: \{@statechart.charts(mode, present).join(", ")}",
+      )
+    }
+    [ask.file]
+  } else {
+    @statechart.charts(mode, present)
+  }
+  let charts = names.map(n => "\{ask.out}/\{n}")
+  let svgs = charts.map(@statechart.svg_of)
+  for svg in svgs {
+    if @fs.exists(svg) {
+      return @core.Answer::refuse(
+        Conflict,
+        "`\{svg}` is already there",
+        "remove it first (`rm -- \{@decisions.shell_quote(svg)}`) to render it again: nothing was written",
+      )
+    }
+  }
+  let e = find_engine(ask)
+  let lacking = []
+  if runtime_finding(e) is Some(f) {
+    lacking.push(f)
+  }
+  if !pele_found(ask.pele) {
+    lacking.push({
+      finding: if ask.pele == "" {
+        "no Pele given: rendering needs pele@\{@statechart.pele_version}"
+      } else {
+        "`\{ask.pele}` is not pele@\{@statechart.pele_version}"
+      },
+      fix: "install it once outside the repository (`npm install pele@\{@statechart.pele_version}`, or `mise install npm:pele@\{@statechart.pele_version}`), then set PELE or pass `--pele` its `node_modules/pele` folder; pstack-cli never downloads it",
+    })
+  }
+  if lacking.length() > 0 {
+    return engine_missing(lacking)
+  }
+  if !ask.write {
+    return @core.Answer::report({
+      "out": js(ask.out),
+      "charts": js(names),
+      "svgs": js(svgs),
+      "written": js(false),
+      "undo": Json::null(),
+    })
+  }
+  let runtime = e.runtime.unwrap_or(Node)
+  let scratch = @fs.tmpdir(prefix="pstack-cli-render-") catch {
+    err => return write_failed("a temporary folder", err)
+  }
+  let answer = try {
+    let script = "\{scratch}/render.mjs"
+    let css = "\{scratch}/render.css"
+    @fs.write_text(script, @statechart.render_script)
+    @fs.write_text(css, @statechart.render_css())
+    let ran = program(
+      runtime.program(),
+      runtime.args(script) + [ask.pele, css] + charts,
+    )
+    if ran.code != 0 {
+      write_failed(
+        ask.out,
+        Failure::Failure(
+          "Pele's render stopped (exit \{ran.code}): \{ran.err.trim(chars=" \n").to_owned()}",
+        ),
+      )
+    } else {
+      let rendered = @json.parse(ran.out)
+      let written = []
+      let refused = []
+      if rendered is Array(items) {
+        for item in items {
+          guard item is Object(o) else { continue }
+          match (o.get("svg"), o.get("error")) {
+            (Some(String(svg)), _) => written.push(svg)
+            (_, Some(String(err))) =>
+              refused.push(
+                Json::object({
+                  "chart": o.get("chart").unwrap_or(Json::null()),
+                  "error": js(err),
+                  "mermaid": js(
+                    match o.get("mermaid") {
+                      Some(String(t)) => @statechart.mermaid_block(t)
+                      _ => ""
+                    },
+                  ),
+                }),
+              )
+            _ => ()
+          }
+        }
+      }
+      @core.Answer::report({
+        "out": js(ask.out),
+        "charts": js(names),
+        "svgs": js(written),
+        "refused": Json::array(refused),
+        "written": js(written.length() > 0),
+        "undo": if written.length() > 0 {
+          Json::array([
+            js("rm -- \{written.map(@decisions.shell_quote).join(" ")}"),
+          ])
+        } else {
+          Json::null()
+        },
+      })
+    }
+  } catch {
+    Missing(p) => missing(p)
+    err => write_failed(ask.out, err)
   }
   @fs.remove(scratch, recursive=true, allow_missing=true) catch {
     _ => ()

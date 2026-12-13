@@ -37,6 +37,14 @@ pub fn mode_of(String) -> Mode?
 
 pub let model_script : String
 
+pub let pele_version : String
+
+pub fn render_css() -> String
+
+pub let render_script : String
+
+pub fn svg_of(String) -> String
+
 pub fn tla_report(String) -> TlaReport
 
 pub fn tlc_fits(String) -> Bool
