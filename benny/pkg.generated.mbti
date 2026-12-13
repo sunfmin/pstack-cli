@@ -1,0 +1,110 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/benny"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub let capture_extensions : FixedArray[String]
+
+pub fn compare((String) -> String?) -> Array[Compared]
+
+pub fn config_copies(Bool) -> Array[(String, String)]
+
+pub fn config_findings(@json.Json) -> Array[Finding]
+
+pub fn coords(@json.Json, @json.Json) -> (String, String) raise Bad
+
+pub fn enable_pstack(String) -> Merge raise Bad
+
+pub fn expired(Array[Entry], Int64, Int64) -> Array[Entry]
+
+pub fn hours_ms(Int64) -> Int64
+
+pub fn is_capture(String) -> Bool
+
+pub let kinds : FixedArray[String]
+
+pub fn lookup(@json.Json, String) -> @json.Json?
+
+pub fn marker(@json.Json, String, String) -> String raise Bad
+
+pub fn markers(@json.Json, String) -> Array[(String, String)]
+
+pub fn pack() -> Array[(String, String)]
+
+pub let pack_destination : String
+
+pub fn pack_file(String) -> String?
+
+pub let pack_source : String
+
+pub fn parse_yaml(String) -> @json.Json raise Bad
+
+pub fn placeholder(String) -> Bool
+
+pub fn prompt(String, @json.Json, String) -> String raise Bad
+
+pub let required : FixedArray[(String, String)]
+
+pub fn routing_findings(String) -> Array[Finding] raise Bad
+
+pub let run_slots : FixedArray[String]
+
+pub fn strict(String) -> @json.Json raise Bad
+
+pub fn text_at(@json.Json, String) -> String
+
+pub fn token_lines(String) -> Array[Int32]
+
+pub let token_shapes : FixedArray[String]
+
+pub fn verdict(@json.Json, @json.Json, String) -> Verdict raise Bad
+
+// Errors
+pub(all) suberror Bad {
+  Bad(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Compared {
+  path : String
+  state : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Entry {
+  name : String
+  mtime_ms : Int64
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Finding {
+  at : String
+  finding : String
+  fix : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Merge {
+  after : String
+  changed : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Verdict {
+  verdict : String
+  tracker : String
+  go : Bool
+  message_ts : String
+  marker_replies : Int32
+  untrusted_markers : Int32
+  root_posts : Int32
+}
+
+// Type aliases
+
+// Traits
