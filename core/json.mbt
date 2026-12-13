@@ -64,6 +64,17 @@ pub impl ToJson for Request with fn to_json(self) {
       )
     TextRepeats(root~, files~) =>
       with_lists(fields("text", "repeats", [("root", root)]), [("files", files)])
+    TsScan(root~, paths~, exhaustive~) =>
+      with_flags(
+        with_lists(fields("ts", "scan", [("root", root)]), [("paths", paths)]),
+        [("exhaustive", exhaustive)],
+      )
+    RulesCheck(file~, root~, exceptions~) =>
+      with_flags(fields("rules", "check", [("file", file), ("root", root)]), [
+        ("exceptions", exceptions),
+      ])
+    DepsPin(root~, name~) =>
+      fields("deps", "pin", [("root", root), ("package", name)])
   }
 }
 
@@ -196,6 +207,19 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       )
     "text" =>
       TextRepeats(root=text(object, "root"), files=list(object, "files"))
+    "ts" =>
+      TsScan(
+        root=text(object, "root"),
+        paths=list(object, "paths"),
+        exhaustive=flag(object, "exhaustive"),
+      )
+    "rules" =>
+      RulesCheck(
+        file=text(object, "file"),
+        root=text(object, "root"),
+        exceptions=flag(object, "exceptions"),
+      )
+    "deps" => DepsPin(root=text(object, "root"), name=text(object, "package"))
     _ => raise path.error("no command `\{command}`")
   }
 }

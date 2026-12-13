@@ -138,6 +138,26 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
       "text repeats finds texts said twice and files with nothing new", "the prose commands refuse: usage, bad_input, not_found",
     ],
   ),
+  (
+    "ts scan",
+    [
+      "ts scan lists the tells and the switches without a never default", "the code scans refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "rules check",
+    [
+      "rules check finds unenforced and missing enforcers, by path and by git grep",
+      "rules check --exceptions names what each inline exception lacks", "the code scans refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "deps pin",
+    [
+      "deps pin reads each lockfile's pin and the patches that touch the package",
+      "the code scans refuse: usage, not_found, missing_tool",
+    ],
+  ),
 ]
 
 ///|

@@ -1,0 +1,82 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/codescan"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn code_spans(String) -> Array[String]
+
+pub fn date_in(String) -> String
+
+pub fn declared_patches(String, String, String) -> Array[String]
+
+pub fn exception(String, Int32, String, String) -> Exception
+
+pub let exception_pattern : String
+
+pub fn is_path(String) -> Bool
+
+pub fn is_test_path(String) -> Bool
+
+pub let lockfiles : Array[String]
+
+pub fn patches_package(String, String) -> Bool
+
+pub fn pinned(String, String, String) -> Array[String]
+
+pub fn rule_table(String) -> Array[RuleRow]?
+
+pub fn split(String) -> Array[Split]
+
+pub fn tells(String, String) -> Array[Tell]
+
+pub fn unenforced(String) -> Bool
+
+pub fn unexhaustive(String) -> Array[Switch]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Exception {
+  path : String
+  line : Int32
+  text : String
+  lacks : FixedArray[String]
+  expired : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RuleRow {
+  line : Int32
+  rule : String
+  enforcer : String
+  names : FixedArray[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Split {
+  code : String
+  comment : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Switch {
+  line : Int32
+  cases : Int32
+  default : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Tell {
+  kind : String
+  line : Int32
+  text : String
+}
+
+// Type aliases
+
+// Traits

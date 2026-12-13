@@ -49,6 +49,14 @@ pub(all) enum Request {
   ProseInventory(root~ : String, against~ : String, paths~ : FixedArray[String])
   /// `pstack-cli text repeats`: the root and the globs of the files.
   TextRepeats(root~ : String, files~ : FixedArray[String])
+  /// `pstack-cli ts scan`: the root, the globs of the files, and whether to
+  /// list the switches without an exhaustive default.
+  TsScan(root~ : String, paths~ : FixedArray[String], exhaustive~ : Bool)
+  /// `pstack-cli rules check`: the instruction file, the root its enforcers
+  /// are found under, and whether to list the inline exceptions instead.
+  RulesCheck(file~ : String, root~ : String, exceptions~ : Bool)
+  /// `pstack-cli deps pin`: the root and the package's name.
+  DepsPin(root~ : String, name~ : String)
 }
 
 ///|

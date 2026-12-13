@@ -20,6 +20,9 @@ enum Command {
   History
   Prose
   Text
+  Ts
+  Rules
+  Deps
 }
 
 ///|
@@ -65,6 +68,9 @@ impl @help.Command for Command with fn help(self) {
     History => history_help()
     Prose => prose_help()
     Text => text_help()
+    Ts => ts_help()
+    Rules => rules_help()
+    Deps => deps_help()
   }
 }
 
@@ -98,6 +104,9 @@ fn manual() -> @help.Help[Command] {
       History,
       Prose,
       Text,
+      Ts,
+      Rules,
+      Deps,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -186,6 +195,7 @@ async fn main {
     Run(Diff | Scope | Comments | Refs | History as c, args) =>
       carry(changes_request(c, args))
     Run(Prose | Text as c, args) => carry(prose_request(c, args))
+    Run(Ts | Rules | Deps as c, args) => carry(code_request(c, args))
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(

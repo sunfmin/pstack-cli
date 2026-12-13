@@ -35,6 +35,9 @@ async fn answer(request : @core.Request) -> @core.Answer {
     ProseInventory(root~, against~, paths~) =>
       prose_inventory(root, against, paths)
     TextRepeats(root~, files~) => text_repeats(root, files)
+    TsScan(root~, paths~, exhaustive~) => ts_scan(root, paths, exhaustive)
+    RulesCheck(file~, root~, exceptions~) => rules_check(file, root, exceptions)
+    DepsPin(root~, name~) => deps_pin(root, name)
   }
 }
 

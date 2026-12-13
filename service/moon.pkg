@@ -9,6 +9,7 @@ import {
   "pstack-cli/worktrees",
   "pstack-cli/catalog",
   "pstack-cli/changes",
+  "pstack-cli/codescan",
   "pstack-cli/paths",
   "pstack-cli/prose",
   "moonbitlang/core/async/process",

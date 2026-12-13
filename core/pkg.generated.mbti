@@ -87,6 +87,9 @@ pub(all) enum Request {
   ProseLint(file~ : String, rules~ : FixedArray[String], root~ : String)
   ProseInventory(root~ : String, against~ : String, paths~ : FixedArray[String])
   TextRepeats(root~ : String, files~ : FixedArray[String])
+  TsScan(root~ : String, paths~ : FixedArray[String], exhaustive~ : Bool)
+  RulesCheck(file~ : String, root~ : String, exceptions~ : Bool)
+  DepsPin(root~ : String, name~ : String)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request

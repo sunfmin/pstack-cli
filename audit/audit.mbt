@@ -988,9 +988,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Read the source of the library you call, and check its pinned version and any local patch.",
-        kind: Planned(
-          "pstack-cli deps pin --package <name>", "Reads the lockfile for the package's resolved version and lists any patch file (patches/, patch-package, pnpm patchedDependencies) that touches it.",
-        ),
+        kind: Runs("pstack-cli deps pin --package <name>"),
       },
       {
         step: "Work out when things run: microtasks, unmount and teardown, Solid versus React.",
@@ -1140,15 +1138,11 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Exceptions go on the offending line with a reason, an expiry date, and a human's approval.",
-        kind: Planned(
-          "pstack-cli rules check --file AGENTS.md --exceptions", "Finds every inline suppression of the repo's checks and reports any missing a reason, an expiry date, or an approver, and any past its expiry.",
-        ),
+        kind: Runs("pstack-cli rules check --file AGENTS.md --exceptions"),
       },
       {
         step: "Keep a table in the agent instruction file pairing each rule with what enforces it.",
-        kind: Planned(
-          "pstack-cli rules check --file AGENTS.md", "Parses the rule table, checks each row has an enforcer, and checks each named enforcer (script, lint rule, test file) exists in the repo.",
-        ),
+        kind: Runs("pstack-cli rules check --file AGENTS.md"),
       },
       {
         step: "When the operator corrects you, fix the mistake and add the rule.",
@@ -5555,9 +5549,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Find the tells: `as` casts, non-null `!`, `any`, `@ts-ignore`, and `console.log` in shipped code.",
-        kind: Planned(
-          "pstack-cli ts scan --paths \"src/**/*.{ts,tsx}\"", "Parses each TypeScript file and lists every `as` cast (except `as const`), non-null assertion, `any`, ts suppression, and `console.log` with file:line.",
-        ),
+        kind: Runs("pstack-cli ts scan --paths \"src/**/*.{ts,tsx}\""),
       },
       {
         step: "Use `unknown` over `any` for external data and narrow before use.",
@@ -5591,8 +5583,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Put `const _exhaustive: never = x;` in default arms of switches over a union.",
-        kind: Planned(
-          "pstack-cli ts scan --paths \"src/**/*.{ts,tsx}\" --exhaustive", "Lists each switch over a union-typed discriminant whose default arm lacks a `never` assignment, with file:line.",
+        kind: Runs(
+          "pstack-cli ts scan --paths \"src/**/*.{ts,tsx}\" --exhaustive",
         ),
       },
       {
