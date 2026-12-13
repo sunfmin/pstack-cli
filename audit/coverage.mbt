@@ -167,6 +167,18 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "video render",
+    [
+      "video render holds each slide for its words, and video check measures each hold from the frames",
+    ],
+  ),
+  (
+    "video check",
+    [
+      "video render holds each slide for its words, and video check measures each hold from the frames",
+    ],
+  ),
+  (
     "upstream diff",
     [
       "upstream diff names additions, edits and removals against a supplied checkout",

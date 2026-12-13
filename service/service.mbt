@@ -39,6 +39,12 @@ async fn answer(request : @core.Request) -> @core.Answer {
       }
     ImageDiff(a~, b~, out~, tolerance~, write~) =>
       image_diff(a, b, out, tolerance, write)
+    Video(ask) =>
+      if ask.verb == "check" {
+        video_check(ask)
+      } else {
+        video_render(ask)
+      }
   }
 }
 

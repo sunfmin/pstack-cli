@@ -1726,14 +1726,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Render one silent landscape video with a fixed-height subtitle strip burned under each slide.",
-        kind: Planned(
-          "pstack-cli video render --slides <slides.json> --out <video.mp4>", "Renders slide images and subtitles into frames with a constant strip, holding each slide at least one second per three words it adds, then encodes the mp4.",
+        kind: Runs(
+          "pstack-cli video render --slides <slides.json> --out <video.mp4> --write",
         ),
       },
       {
         step: "Hold each slide at least one second per three words it adds (subtitle plus new or changed labels).",
-        kind: Planned(
-          "pstack-cli video render --slides <slides.json> --out <video.mp4>", "Counts each slide's added words against the previous slide's text and sets its minimum hold from that count.",
+        kind: Runs(
+          "pstack-cli video render --slides <slides.json> --out <video.mp4> --write",
         ),
       },
       {
@@ -1744,14 +1744,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Extract one frame per slide at chat size from the rendered file for inspection.",
-        kind: Planned(
-          "pstack-cli video check --video <video.mp4> --slides <slides.json>", "Matches the file's frames to each slide image and writes one representative frame per slide, scaled to chat size.",
+        kind: Runs(
+          "pstack-cli video check --video <video.mp4> --slides <slides.json> --frames <dir> --write",
         ),
       },
       {
         step: "Measure each hold by matching frames to the slide, not a still-frame detector, and count words against it.",
-        kind: Planned(
-          "pstack-cli video check --video <video.mp4> --slides <slides.json>", "Matches frames to slides to measure each slide's full-on-screen hold and reports any slide whose hold is under one second per three added words.",
+        kind: Runs(
+          "pstack-cli video check --video <video.mp4> --slides <slides.json> --frames <dir> --write",
         ),
       },
       {

@@ -8,6 +8,7 @@ import {
   "pstack-cli/decisions",
   "pstack-cli/evals",
   "pstack-cli/help",
+  "pstack-cli/media",
   "pstack-cli/recall",
   "pstack-cli/traces",
   "pstack-cli/transcripts",
@@ -93,6 +94,7 @@ pub(all) enum Request {
   DiskSnapshot(path~ : String, save~ : String, against~ : String, write~ : Bool)
   Trace(@traces.Ask)
   ImageDiff(a~ : String, b~ : String, out~ : String, tolerance~ : Int32, write~ : Bool)
+  Video(@media.Ask)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request

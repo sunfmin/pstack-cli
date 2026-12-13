@@ -7,6 +7,7 @@ import {
   "pstack-cli/evals",
   "pstack-cli/models",
   "pstack-cli/traces",
+  "pstack-cli/media",
   "pstack-cli/audit",
   "pstack-cli/help",
   "pstack-cli/output",

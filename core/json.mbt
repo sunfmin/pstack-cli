@@ -39,6 +39,7 @@ pub impl ToJson for Request with fn to_json(self) {
         "write": ToJson::to_json(write),
       }
     Trace(ask) => with_command("trace", ask.verb, ToJson::to_json(ask))
+    Video(ask) => with_command("video", ask.verb, ToJson::to_json(ask))
     ImageDiff(a~, b~, out~, tolerance~, write~) =>
       {
         "command": "image",
@@ -117,6 +118,7 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       object.get("rev") is Some(String(rev)) => UpstreamDiff(checkout~, rev~)
     "decision" => Decision(ask_of(object, path))
     "trace" => Trace(ask_of(object, path))
+    "video" => Video(ask_of(object, path))
     "image" if object.get("a") is Some(String(a)) &&
       object.get("b") is Some(String(b)) &&
       object.get("out") is Some(String(out)) &&

@@ -113,3 +113,75 @@ fn image_request(
     ),
   )
 }
+
+///|
+/// `video render|check`'s help.
+fn video_help() -> @help.CommandHelp {
+  @help.CommandHelp::new(
+    "video",
+    group=by_the_agent,
+    text=(
+      #|Renders `ketchup-video`'s slides into one silent subtitled video, each slide held long enough to read the words it adds, and checks the rendered file the way the skill asks: frames matched to slides, not a still-frame detector.
+      #|
+      #|Both read a slides file:
+      #|
+      #|```json
+      #|{"width": 1280, "height": 720, "strip": 90, "fade": 0.5, "fps": 25, "font": "/Library/Fonts/Arial.ttf",
+      #| "slides": [{"image": "1.png", "subtitle": "The parser fix landed", "labels": ["parser", "landed"], "hold": 0}]}
+      #|```
+      #|
+      #|Only `slides`, and each slide's `image`, are needed: by default 1280×720, a strip a height of eighth, a 0.5 second fade, 25 frames a second, and the system's font (a `font` file when ffmpeg's has none). An image path is read from the slides file's directory. A slide adds every word of its subtitle and each label word that was not on the slide before; the first slide adds all its words; words inside a screenshot never count, so they are not listed. Its shortest hold is a second for each three words added, never under one second; `hold` asks for longer.
+      #|
+      #|`video render --slides <slides.json> --out <video.mp4>` plans each slide's hold and, with `--write`, renders with `ffmpeg`: each slide scaled into the frame above a black strip of one height on every slide, its subtitle drawn centred in the strip for the slide's whole time, the slides joined by cross-fades; each slide is fully on screen for its hold, the fades aside. It never writes over a file (`conflict`) and answers `{"slides", "out", "frame", "holds": [{"slide", "added_words", "min_hold", "hold"}], "duration", "command", "written", "undo"}`, `command` the ffmpeg line (subtitles read from files it writes and removes).
+      #|
+      #|`video check --video <video.mp4> --slides <slides.json>` decodes the video at {const:check_fps} frames a second above the strip and each slide image, all cut to {const:match_width}×{const:match_height} gray, and matches each frame to the slide it is (a mean difference of at most {const:same_frame} of 255); a fade's frames are none. A slide's `measured_hold` is its longest run of frames, and it is `ok` when that reads its words. With `--frames <dir> --write` it writes one frame of each slide, from the middle of its hold, at chat size (480 wide) as `slide-<n>.png`. It answers `{"video", "slides": [{"slide", "added_words", "min_hold", "measured_hold", "ok", "at", "frame"}], "short", "fade_frames", "fps", "written", "undo"}`; a short slide is a finding, not a refusal.
+      #|
+      #|Each refuses `not_found` for a file or slide image that is not there, `bad_input` for a slides file not of that shape, and `missing_tool` without `ffmpeg` (and `ffprobe`, for `check`), which it never downloads. What goes on each slide, whether a subtitle reads at chat size and covers nothing, and the fix of a slide you cannot read stay with the agent.
+    ),
+    args=[
+      @help.Arg::positional("verb", help="What to do.", values=[
+        (
+          "render", "Plan the holds and render the video (a preview unless `--write`).",
+        ),
+        ("check", "Measure each slide's hold in the rendered video."),
+      ]),
+      @help.Arg::option("slides", help="The slides file, as above."),
+      @help.Arg::option("out", help="For `render`: the video to write."),
+      @help.Arg::option("video", help="For `check`: the rendered video."),
+      @help.Arg::option(
+        "frames",
+        help="For `check`: the directory to write one frame a slide in (with `--write`).",
+      ),
+      @help.Arg::flag(
+        "write",
+        help="Write the video, or the frames; without it, it only answers what it would write.",
+      ),
+    ],
+  )
+}
+
+///|
+/// `video`'s request.
+fn video_request(
+  args : @argparse.Matches,
+) -> Result[@core.Request, @core.Answer] {
+  let verb = value(args, "verb")
+  let needs = if verb == "check" {
+    ["video", "slides"]
+  } else {
+    ["slides", "out"]
+  }
+  if missing_options(args, "video \{verb}", needs) is Some(r) {
+    return Err(r)
+  }
+  Ok(
+    Video({
+      verb,
+      slides: absolute(value(args, "slides")),
+      out: value(args, "out"),
+      video: value(args, "video"),
+      frames: value(args, "frames"),
+      write: args.flags.get("write").unwrap_or(false),
+    }),
+  )
+}

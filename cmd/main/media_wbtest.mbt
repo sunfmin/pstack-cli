@@ -133,3 +133,89 @@ async test "image diff counts differing pixels and writes the diff image; withou
   )
   assert_eq(code, 3)
 }
+
+///|
+async test "video render holds each slide for its words, and video check measures each hold from the frames" {
+  let dir = @fs.tmpdir(prefix="pstack-video-")
+  let bin = bin_with(["ffmpeg", "ffprobe"])
+  let _ = sh(
+    dir, "ffmpeg -v error -f lavfi -i color=c=red:s=320x180 -vf drawbox=x=20:y=20:w=100:h=60:color=white:t=fill -frames:v 1 1.png && ffmpeg -v error -f lavfi -i color=c=blue:s=320x180 -vf drawbox=x=150:y=90:w=100:h=60:color=yellow:t=fill -frames:v 1 2.png",
+  )
+  let deck = fn(first : String) {
+    "{\"width\":320,\"height\":180,\"strip\":30,\"fade\":0.4,\"fps\":20,\"slides\":[{\"image\":\"1.png\",\"subtitle\":\"\{first}\",\"labels\":[\"parser\"]},{\"image\":\"2.png\",\"subtitle\":\"Tests pass now\",\"labels\":[\"parser\",\"green\"],\"hold\":1.5}]}"
+  }
+  put("\{dir}/slides.json", deck("The parser fix landed today"))
+  let render = [
+    "video",
+    "render",
+    "--slides",
+    "\{dir}/slides.json",
+    "--out",
+    "\{dir}/out.mp4",
+  ]
+  let (code, out, err) = run_with_path(render, dir, bin)
+  assert_eq((code, err), (0, ""))
+  let a = answer_of(out)
+  // 5 subtitle words and the label: 2 s; then 3 words and `green`: 1.33 s, asked 1.5
+  guard a.get("holds") is Some(Array([Object(h1), Object(h2)])) else {
+    fail(out)
+  }
+  assert_eq(h1.get("added_words"), Some(Json::number(6.0)))
+  assert_eq(h1.get("hold"), Some(Json::number(2.0)))
+  assert_eq(h2.get("hold"), Some(Json::number(1.5)))
+  assert_false(@fs.exists("\{dir}/out.mp4"))
+  let (code, out, _) = run_with_path(render + ["--write"], dir, bin)
+  assert_eq(code, 0, msg=out)
+  let (code, _, _) = run_with_path(render + ["--write"], dir, bin)
+  assert_eq(code, 4)
+  let check = [
+    "video",
+    "check",
+    "--video",
+    "\{dir}/out.mp4",
+    "--slides",
+    "\{dir}/slides.json",
+    "--frames",
+    "\{dir}/frames",
+  ]
+  let (code, out, err) = run_with_path(check + ["--write"], dir, bin)
+  assert_eq((code, err), (0, ""))
+  let a = answer_of(out)
+  assert_eq(a.get("short"), Some(Json::array([])))
+  guard a.get("slides") is Some(Array([Object(s1), _])) &&
+    s1.get("measured_hold") is Some(Number(m, ..)) else {
+    fail(out)
+  }
+  assert_true(m >= 1.9 && m <= 2.2, msg=out)
+  assert_true(@fs.exists("\{dir}/frames/slide-2.png"))
+  // the same video against longer words: slide 1 is too short to read
+  put(
+    "\{dir}/longer.json",
+    deck("The parser fix landed today after three tries and one revert"),
+  )
+  let (_, out, _) = run_with_path(
+    [
+      "video",
+      "check",
+      "--video",
+      "\{dir}/out.mp4",
+      "--slides",
+      "\{dir}/longer.json",
+    ],
+    dir,
+    bin,
+  )
+  assert_eq(answer_of(out).get("short"), Some(Json::array([Json::number(1.0)])))
+  // without ffmpeg: missing_tool; a slide image not there: not_found
+  let (code, _, _) = run_isolated(
+    render[:4].to_owned() + ["--out", "\{dir}/o2.mp4", "--write"],
+    dir,
+  )
+  assert_eq(code, 7)
+  put("\{dir}/gone.json", "{\"slides\":[{\"image\":\"none.png\"}]}")
+  let (code, _, _) = run_isolated(
+    ["video", "render", "--slides", "\{dir}/gone.json", "--out", "\{dir}/o.mp4"],
+    dir,
+  )
+  assert_eq(code, 6)
+}

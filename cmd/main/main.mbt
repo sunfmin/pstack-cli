@@ -20,6 +20,7 @@ enum Command {
   Disk
   Trace
   Image
+  Video
 }
 
 ///|
@@ -65,6 +66,7 @@ impl @help.Command for Command with fn help(self) {
     Disk => disk_help()
     Trace => trace_help()
     Image => image_help()
+    Video => video_help()
   }
 }
 
@@ -98,6 +100,7 @@ fn manual() -> @help.Help[Command] {
       Disk,
       Trace,
       Image,
+      Video,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -112,6 +115,10 @@ fn manual() -> @help.Help[Command] {
   .constant("recent_chat_days", @worktrees.recent_chat_days)
   .constant("max_count", @worktrees.max_count)
   .constant("max_changes", @traces.max_changes)
+  .constant("check_fps", @service.check_fps)
+  .constant("match_width", @media.match_width)
+  .constant("match_height", @media.match_height)
+  .constant("same_frame", @media.same_frame)
   |> skill_topics
 }
 
@@ -173,6 +180,7 @@ async fn main {
     Run(Disk, args) => carry(Ok(disk_request(args)))
     Run(Trace, args) => carry(trace_request(args))
     Run(Image, args) => carry(image_request(args))
+    Run(Video, args) => carry(video_request(args))
     Run(Upstream, args) => carry(upstream_request(args))
     Run(Transcript, args) => carry(transcript_request(args))
     Run(Eval, args) => carry(eval_request(args))

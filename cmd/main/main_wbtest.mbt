@@ -126,6 +126,8 @@ async test "every command refuses an option it does not take, exit 2" {
       ["trace", "load"],
       ["trace", "diff"],
       ["image", "diff"],
+      ["video", "render"],
+      ["video", "check"],
       ["upstream", "diff"],
     ] {
     let (code, out, _) = run_isolated(words + ["--no-such-option"], home)

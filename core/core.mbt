@@ -44,6 +44,8 @@ pub(all) enum Request {
     tolerance~ : Int32,
     write~ : Bool,
   )
+  /// `pstack-cli video render|check`.
+  Video(@media.Ask)
 }
 
 ///|

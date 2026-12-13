@@ -55,3 +55,9 @@ name = "recall-never-names-another-workspace"
 says = "Others are counted, never named."
 source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:12"
 check = ["test recall search reads only the workspace's own transcripts, newest first"]
+
+[[promise]]
+name = "optional-programs-named-never-downloaded"
+says = "An optional program a command runs (git, sqlite3, ffmpeg) is named by `doctor` and never downloaded."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:9"
+check = ["test doctor answers its findings, exit 0", "test image diff counts differing pixels and writes the diff image; without ffmpeg it is missing_tool"]
