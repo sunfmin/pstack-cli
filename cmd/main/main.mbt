@@ -17,6 +17,12 @@ enum Command {
   Branch
   Patch
   Coverage
+  Settings
+  Skills
+  Skill
+  Harness
+  Featuremap
+  Evidence
   Benny
   Fix
 }
@@ -31,7 +37,7 @@ impl @help.Command for Command with fn help(self) {
         text=(
           #|Says whether this machine can run `pstack-cli`: reads everything, changes nothing.
           #|
-          #|It checks that `git` (which `worktree inventory`, `upstream diff`, `forge resolve`, `branch state`, `patch compare`, `benny committed`, `benny artifacts check` and `fix revisions` run) and `du` (sizes) are on `PATH`. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
+          #|It checks that `git` (which `worktree inventory`, `upstream diff`, `forge resolve`, `branch state`, `patch compare`, `benny committed`, `benny artifacts check` and `fix revisions` run, and `skills find` and `skill lint --kind formal` read dates and commits with) and `du` (sizes) are on `PATH`. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
         ),
       )
     Help =>
@@ -61,6 +67,12 @@ impl @help.Command for Command with fn help(self) {
     Branch => branch_help()
     Patch => patch_help()
     Coverage => coverage_help()
+    Settings => settings_help()
+    Skills => skills_help()
+    Skill => skill_help()
+    Harness => harness_help()
+    Featuremap => featuremap_help()
+    Evidence => evidence_help()
     Benny => benny_help()
     Fix => fix_help()
   }
@@ -93,6 +105,12 @@ fn manual() -> @help.Help[Command] {
       Branch,
       Patch,
       Coverage,
+      Settings,
+      Skills,
+      Skill,
+      Harness,
+      Featuremap,
+      Evidence,
       Benny,
       Fix,
     ],
@@ -174,6 +192,21 @@ async fn main {
         ),
       )
     Run(Upstream, args) => carry(upstream_request(args))
+    Run(Settings, args) => carry(settings_request(args))
+    Run(Skills, args) => carry(skill_request("skills", args))
+    Run(Skill, args) => carry(skill_request("skill", args))
+    Run(Harness, args) => {
+      let usage = []
+      let home = home_of(args, usage)
+      if usage.length() > 0 {
+        return finish(@core.Answer::usage(usage.join("; ")))
+      }
+      carry(
+        Ok(HarnessDetect(workspace=or_cwd(value(args, "workspace")), home~)),
+      )
+    }
+    Run(Featuremap, args) => carry(featuremap_request(args))
+    Run(Evidence, args) => carry(evidence_request(args))
     Run(Benny, args) => carry(benny_request(args))
     Run(Fix, args) => carry(fix_request(args))
     Run(Pr, args) => carry(pr_request(args))

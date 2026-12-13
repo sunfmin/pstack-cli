@@ -363,8 +363,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check the feature map is complete: every section has a user path, adapter actions, reset, stable selectors (no generated classes or DOM position), states, evidence.",
-        kind: Planned(
-          "pstack-cli featuremap check --map <feature-map.md> --shape benny", "Checks the per-feature headings, leftover `<...>` placeholders and selector patterns like hashed classes or nth-child; deterministic.",
+        kind: Runs(
+          "pstack-cli featuremap check --map <feature-map.md> --shape benny",
         ),
       },
       {
@@ -670,9 +670,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "If a candidate produces no output, proceed with N-1 and note the dropout.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli evidence check --dir /tmp/arena-<slug> --each candidate-*",
-          "Answers which candidate locations are empty; deterministic. Proceeding is the agent's.",
         ),
       },
       {
@@ -732,9 +731,7 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Step 0: look recursively for `*-mode/SKILL.md` matching the user's handle in project and user skill folders, category dirs included.",
-        kind: Planned(
-          "pstack-cli skills find --name '*-mode' --workspace .", "Searches every harness's project and user skill folders recursively for matching skill directories and lists their paths; deterministic.",
-        ),
+        kind: Runs("pstack-cli skills find --name '*-mode' --workspace ."),
       },
       {
         step: "Step 0: if one exists, confirm update vs start fresh with the structured-question tool unless the user already said 'update my skill'.",
@@ -744,8 +741,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Update mode: find when the skill was last edited with `git log -1 --format=%cI <path>` and mine only history since.",
-        kind: Planned(
-          "pstack-cli skills find --name '<handle>-mode' --workspace .", "Also prints each found skill's last commit date from `git log -1 --format=%cI`, which sets the recall window.",
+        kind: Runs(
+          "pstack-cli skills find --name '<handle>-mode' --workspace .",
         ),
       },
       {
@@ -790,9 +787,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Step 4: frontmatter: description one YAML scalar triggering on name and `/<handle>-mode`, `disable-model-invocation: true` by default.",
-        kind: Planned(
-          "pstack-cli skill check --dir <skills>/<handle>-mode", "Same check as authoring-a-skill, also confirming `description` parses as one scalar and `disable-model-invocation` is set; wording the trigger stays judgment.",
-        ),
+        kind: Runs("pstack-cli skill check --dir <skills>/<handle>-mode"),
       },
       {
         step: "Step 5: apply unslop and create-skill's writing rules, show the draft, iterate on feedback, cut ruthlessly.",
@@ -1219,9 +1214,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check the generated skill has `name`/`description` frontmatter, no placeholders, a coverage record and a sync commit.",
-        kind: Planned(
-          "pstack-cli skill lint --skill <dir> --kind formal", "Parses the YAML frontmatter, scans for `<...>`/TODO placeholders and checks the coverage block and sync commit resolve with `git cat-file`; deterministic.",
-        ),
+        kind: Runs("pstack-cli skill lint --dir <dir> --kind formal --repo ."),
       },
       {
         step: "If the check is a TLA+ model, tell the next agent to read results with `/statechart` by name, copying none of its commands or paths.",
@@ -1271,8 +1264,8 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Pick `<skills>`: the harness's project skill folder (.cursor/.claude/.pi/.agents skills), using the one the repo already keeps skills in.",
-        kind: Planned(
-          "pstack-cli skill locate --workspace . --harness <h>", "Answers which of the known skill folders exist and are populated, else the harness default; a directory check.",
+        kind: Runs(
+          "pstack-cli skill locate --workspace . --harness claude-code",
         ),
       },
       {
@@ -1337,8 +1330,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check the generated skill: frontmatter present, no placeholders, every shipped helper executable and its invocation shown in the body.",
-        kind: Planned(
-          "pstack-cli skill lint --skill <skills>/verify-<app> --kind verify", "Parses frontmatter, scans for placeholders, checks the exec bit of scripts and that each script name appears in SKILL.md; deterministic.",
+        kind: Runs(
+          "pstack-cli skill lint --dir <skills>/verify-<app> --kind verify",
         ),
       },
       {
@@ -1349,9 +1342,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check the feature map shape: README index matches sibling files, each file has an H1, a paragraph and the four H2s in order.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli featuremap check --dir <skills>/verify-<app>/features --shape verify",
-          "Compares index links with files on disk and the heading sequence `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, `Gotchas`; a structural check.",
         ),
       },
       {
@@ -1368,9 +1360,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "After cleanup, confirm the evidence still exists at the named location.",
-        kind: Planned(
-          "pstack-cli evidence check --dir <evidence-location> [--expect <glob>]",
-          "Lists files at the location the skill names and fails when expected artifacts are missing or empty; a file check.",
+        kind: Runs(
+          "pstack-cli evidence check --dir <evidence-location> --expect <glob>",
         ),
       },
       {
@@ -1609,9 +1600,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Read the `interrogate reviewers` line of the pstack settings file in place of `arena runners`.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli settings get --key \"interrogate reviewers\" --harness claude-code",
-          "Reads the harness's pstack settings file (e.g. ~/.claude/rules/pstack-models.md) and answers the listed model slugs, or the defaults when absent.",
         ),
       },
       {
@@ -1858,9 +1848,7 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Find the checks: project skills that run a model checker, prover or verifier against named code (no fixed name).",
-        kind: Planned(
-          "pstack-cli skill locate --workspace . --kind formal", "Lists project skill dirs (.cursor/.claude/.pi/.agents skills) whose bodies or scripts invoke known verifiers (tlc, apalache, lean, kani, dafny, ...) and their coverage blocks; a search, the choice stays with the agent.",
-        ),
+        kind: Runs("pstack-cli skill locate --workspace . --kind formal"),
       },
       {
         step: "Pick the check the user named or read each one found; if none exists, stop and point at `/create-formal-verification-skill`.",
@@ -1989,9 +1977,7 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Locate the target: project-local `verify-*/` skills with launch/drive sections and a feature map.",
-        kind: Planned(
-          "pstack-cli skill locate --workspace . --kind verify", "Globs `verify-*` in the four skill folders and answers which have features/README.md; a search.",
-        ),
+        kind: Runs("pstack-cli skill locate --workspace . --kind verify"),
       },
       {
         step: "With several candidates ask which one; with none stop and point at `/create-verification-skill`.",
@@ -1999,8 +1985,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Index hygiene: read the feature map README, glob its sibling files and fix missing, extra, duplicate or dead entries.",
-        kind: Planned(
-          "pstack-cli featuremap check --dir <skill>/features --shape verify", "Diffs README links against files on disk and answers missing, extra, duplicate and dead entries; the fix wording stays with the agent.",
+        kind: Runs(
+          "pstack-cli featuremap check --dir <skill>/features --shape verify",
         ),
       },
       {
@@ -2041,9 +2027,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Keep captured evidence alive through every cleanup, checked at its named location.",
-        kind: Planned(
-          "pstack-cli evidence check --dir <evidence-location>", "Same file presence check as create-verification-skill; deterministic.",
-        ),
+        kind: Runs("pstack-cli evidence check --dir <evidence-location>"),
       },
       {
         step: "Clean failed-iteration residue so nothing a drive started outlives its usefulness; clean residue, not a shared instance.",
@@ -2075,9 +2059,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Keep harness fixes to the helpers rule: scripts executable and invocation documented in the skill body.",
-        kind: Planned(
-          "pstack-cli skill lint --skill <skill> --kind verify", "Same exec-bit and invocation check as create-verification-skill.",
-        ),
+        kind: Runs("pstack-cli skill lint --dir <skill> --kind verify"),
       },
       {
         step: "Edit only the verification skill's own directory, never product code.",
@@ -2502,15 +2484,11 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check state: whether the pstack settings file exists, meaning `/setup-pstack` has run.",
-        kind: Planned(
-          "pstack-cli settings show --harness claude-code", "Same settings read as poteto-mode; reports whether the file exists for the harness.",
-        ),
+        kind: Runs("pstack-cli settings show --harness claude-code"),
       },
       {
         step: "Check state: whether the project has a `verify-*` skill or other app harness.",
-        kind: Planned(
-          "pstack-cli skills find --name 'verify-*' --workspace .", "Same skill-folder search as setup-pstack step 7.",
-        ),
+        kind: Runs("pstack-cli skills find --name 'verify-*' --workspace ."),
       },
       {
         step: "Check state: whether a formal verification skill exists and whether its covered code changed after its last-in-sync commit.",
@@ -2686,15 +2664,11 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Read the pstack settings file and take each role's model line, honoring `inherit-parent`/`auto` by omitting `model`.",
-        kind: Planned(
-          "pstack-cli settings show --harness claude-code", "Resolves the harness's settings path, parses each `role: model` line and the budget, and marks alias roles; deterministic over one file.",
-        ),
+        kind: Runs("pstack-cli settings show --harness claude-code"),
       },
       {
         step: "If the settings file lacks the `# defaults: 3` line, keep its lines and tell the user once per session to rerun `/setup-pstack`.",
-        kind: Planned(
-          "pstack-cli settings show --harness claude-code", "Reports whether the `# defaults: 3` line is present, a fixed text check; telling the user stays with the agent.",
-        ),
+        kind: Runs("pstack-cli settings show --harness claude-code"),
       },
       {
         step: "Fable 5.2 runs outside a panel only when the user named it or two Opus 5.5 xhigh runs of the brief failed its check; say which.",
@@ -2732,9 +2706,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Harness: if unsure which harness this is, check which of the transcript, settings and skill paths exist.",
-        kind: Planned(
-          "pstack-cli harness detect --workspace .", "Checks which harness directories exist for the workspace (Cursor, Claude Code, Pi, Codex, OpenCode, Antigravity) and prints each path; a fixed file-existence probe.",
-        ),
+        kind: Runs("pstack-cli harness detect --workspace ."),
       },
       {
         step: "Transcripts: read only the active workspace's sessions, located by the harness's slug or `payload.cwd` rule.",
@@ -2800,9 +2772,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "authoring-a-skill: validate frontmatter has `name` and `description`, referenced files exist, cross-skill links resolve.",
-        kind: Planned(
-          "pstack-cli skill check --dir <skill-dir>", "Parses the frontmatter for `name` and `description` and resolves every relative file and `../<skill>/SKILL.md` link; deterministic.",
-        ),
+        kind: Runs("pstack-cli skill check --dir <skill-dir>"),
       },
       {
         step: "authoring-a-skill: add test cases if structural, skip if subjective.",
@@ -4553,9 +4523,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "If unsure which harness this is, check which of the transcript directories exist for this workspace.",
-        kind: Planned(
-          "pstack-cli harness detect --workspace .", "Same probe as poteto-mode's Harness section: which harness directories exist for this workspace.",
-        ),
+        kind: Runs("pstack-cli harness detect --workspace ."),
       },
       {
         step: "Classify and route: one chat to resume is session-pickup, habits into a skill is automate-me, a supplied capsule skips mining.",
@@ -4683,15 +4651,12 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Before approval, show the destination folder; never edit a skill under plugins/cache/.",
-        kind: Planned(
-          "pstack-cli skill fork --skill <name> --harness claude-code", "Resolves the skill's installed path, refuses one under plugins/cache/, and answers its project and user destination folders for this harness (preview).",
-        ),
+        kind: Runs("pstack-cli skill fork --name <name> --harness claude-code"),
       },
       {
         step: "After approval, copy the skill folder to the destination and edit the copy.",
-        kind: Planned(
-          "pstack-cli skill fork --skill <name> --harness claude-code --to project --write",
-          "Copies the skill folder to the chosen destination unchanged; the edit to the copy is the agent's.",
+        kind: Runs(
+          "pstack-cli skill fork --name <name> --harness claude-code --to project --write",
         ),
       },
       {
@@ -4760,9 +4725,7 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Pick the settings file for the harness: Cursor `.mdc`, Claude Code `~/.claude/rules/pstack-models.md` (else `~/.agents/` legacy), others `~/.agents/`.",
-        kind: Planned(
-          "pstack-cli settings show --harness claude-code", "Resolves the settings path for the harness, falling back to the legacy `~/.agents/pstack-models.md` in Claude Code; deterministic.",
-        ),
+        kind: Runs("pstack-cli settings show --harness claude-code"),
       },
       {
         step: "Step 1: enumerate the model slugs the subagent tool accepts, or a list command; ask the user to paste slugs if none detected.",
@@ -4772,26 +4735,24 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Step 2: load current state: read the `# budget` line and role values, or start from step 5's defaults.",
-        kind: Planned(
-          "pstack-cli settings show --harness claude-code", "Parses the budget line and each role value, or prints the step 5 defaults when no file exists.",
-        ),
+        kind: Runs("pstack-cli settings show --harness claude-code"),
       },
       {
         step: "Step 2: drop retired roles (`hardest tasks`, `architect runners`, `reflect tooling`, `why investigators`).",
-        kind: Planned(
-          "pstack-cli settings apply --budget <b> --detected slugs.txt", "Drops any role line not in the step 5 set and lists each dropped line; a fixed table rule.",
+        kind: Runs(
+          "pstack-cli settings apply --harness claude-code --detected slugs.txt",
         ),
       },
       {
         step: "Step 2: replace old Gemini panel defaults with `gemini-4-neon-xhigh` and tell the user which entries changed.",
-        kind: Planned(
-          "pstack-cli settings apply --budget <b> --detected slugs.txt", "Rewrites `gemini-4-neon-high` or non-neon `gemini-4-*` entries in panel roles and lists them; fixed pattern rules.",
+        kind: Runs(
+          "pstack-cli settings apply --harness claude-code --detected slugs.txt",
         ),
       },
       {
         step: "Step 2: without `# defaults: 3`, replace the old cross-judge triple, `budget: unlimited`, and `grok-*` slugs per the rules.",
-        kind: Planned(
-          "pstack-cli settings apply --budget <b> --detected slugs.txt", "Applies the listed migrations keyed on the `# defaults` line and reports each replaced value; deterministic.",
+        kind: Runs(
+          "pstack-cli settings apply --harness claude-code --detected slugs.txt",
         ),
       },
       {
@@ -4802,8 +4763,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Step 3b: set each role's effort token to its default moved by the budget, falling back to the family's highest detected slug at or below.",
-        kind: Planned(
-          "pstack-cli settings apply --budget medium --detected slugs.txt", "Moves effort tokens on the xhigh>high>medium>low ladder, keeps `-fast` for Opus 5.5 and none for Fable/Gemini, and marks undetected slugs; deterministic.",
+        kind: Runs(
+          "pstack-cli settings apply --harness claude-code --budget medium --detected slugs.txt",
         ),
       },
       {
@@ -4814,16 +4775,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Step 4: validate every real slug is in the detected set and at xhigh or below; `inherit-parent` and `auto` pass.",
-        kind: Planned(
-          "pstack-cli settings apply --budget <b> --detected slugs.txt --set <role>=<value>",
-          "Rejects any slug not in the detected list or above xhigh; a fixed membership check.",
+        kind: Runs(
+          "pstack-cli settings apply --harness claude-code --detected slugs.txt --set <role>=<value>",
         ),
       },
       {
         step: "Step 5: overwrite the whole settings file with `# defaults: 3`, the `# budget` line, one line per role, Cursor frontmatter only in Cursor.",
-        kind: Planned(
-          "pstack-cli settings apply --budget <b> --detected slugs.txt --write",
-          "Renders the fixed file shape for the harness and overwrites it idempotently; preview without `--write`.",
+        kind: Runs(
+          "pstack-cli settings apply --harness claude-code --detected slugs.txt --write",
         ),
       },
       {
@@ -4834,9 +4793,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Step 7: check whether the project has a `verify-*` skill or other app harness.",
-        kind: Planned(
-          "pstack-cli skills find --name 'verify-*' --workspace .", "Same skill-folder search as automate-me, for `verify-*` directories; spotting a non-skill harness stays judgment.",
-        ),
+        kind: Runs("pstack-cli skills find --name 'verify-*' --workspace ."),
       },
       {
         step: "Step 7: if none, offer `/create-verification-skill` once; on yes invoke it.",

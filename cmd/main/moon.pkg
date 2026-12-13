@@ -6,6 +6,7 @@ import {
   "pstack-cli/core",
   "pstack-cli/audit",
   "pstack-cli/help",
+  "pstack-cli/harness",
   "pstack-cli/output",
   "pstack-cli/recall",
   "pstack-cli/service",
