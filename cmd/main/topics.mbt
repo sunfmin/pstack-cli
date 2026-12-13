@@ -43,6 +43,11 @@ fn skill_page(skill : @catalog.Skill) -> String {
       }
     }
   }
+  let section = @coverage.section(skill.path())
+  if section != "" {
+    out.write_string("\n")
+    out.write_string(section)
+  }
   out.write_string("\n## The skill\n\n")
   out.write_string(@catalog.page(skill.body()))
   out.to_string()

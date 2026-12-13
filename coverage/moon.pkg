@@ -1,0 +1,7 @@
+// The audit of every upstream skill's steps, pure: what runs, what stays
+// with the agent and why, what is planned; and every fault in it.
+import {
+  "pstack-cli/catalog",
+}
+
+proof_enabled = true

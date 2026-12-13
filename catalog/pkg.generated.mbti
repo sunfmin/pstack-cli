@@ -47,6 +47,7 @@ pub fn Skill::dir(Self) -> String
 pub fn Skill::name(Self) -> String
 pub fn Skill::path(Self) -> String
 pub fn Skill::supporting(Self) -> Array[UpstreamFile]
+pub fn Skill::tree(Self) -> String
 
 pub struct UpstreamFile {
   path : String

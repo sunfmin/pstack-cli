@@ -2,6 +2,7 @@
 // (upstream.mbt, written by scripts/vendor-upstream.sh), and the skills read
 // from them.
 import {
+  "pstack-cli/digest",
 }
 
 import {

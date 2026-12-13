@@ -1,0 +1,58 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/coverage"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "pstack-cli/catalog",
+}
+
+// Values
+pub fn audit_of(String) -> Audit?
+
+pub let audits : FixedArray[Audit]
+
+pub fn command_of(String) -> String
+
+pub let command_tests : FixedArray[(String, FixedArray[String])]
+
+pub fn faults(FixedArray[Audit], Array[@catalog.Skill], Array[String], (Array[String]) -> Bool, (String) -> Bool) -> Array[String]
+
+pub let min_reason : Int32
+
+pub fn planned_commands() -> Array[(String, Array[String])]
+
+pub fn report(Array[@catalog.Skill], Array[String]) -> @json.Json
+
+pub fn section(String) -> String
+
+pub fn tests_of(String) -> FixedArray[String]
+
+pub fn words(String) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Audit {
+  path : String
+  tree : String
+  steps : FixedArray[Step]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Kind {
+  Runs(String)
+  Judgment(String)
+  Planned(String, String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Step {
+  step : String
+  kind : Kind
+}
+
+// Type aliases
+
+// Traits

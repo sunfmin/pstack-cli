@@ -12,6 +12,7 @@ enum Command {
   Bench
   Worktree
   Upstream
+  Coverage
 }
 
 ///|
@@ -49,6 +50,7 @@ impl @help.Command for Command with fn help(self) {
     Bench => bench_help()
     Worktree => worktree_help()
     Upstream => upstream_help()
+    Coverage => coverage_help()
   }
 }
 
@@ -66,7 +68,16 @@ fn manual() -> @help.Help[Command] {
       #|
       #|Run `pstack-cli doctor` first on a new host.
     ),
-    commands=[Doctor, Help, Recall, Decision, Bench, Worktree, Upstream],
+    commands=[
+      Doctor,
+      Help,
+      Recall,
+      Decision,
+      Bench,
+      Worktree,
+      Upstream,
+      Coverage,
+    ],
   )
   .table("refusal", @core.Refusal::all())
   .constant("snippet_width", @recall.snippet_width)
@@ -143,6 +154,12 @@ async fn main {
         ),
       )
     Run(Upstream, args) => carry(upstream_request(args))
+    Run(Coverage, _) =>
+      finish(
+        @core.Answer::report(
+          @coverage.report(@catalog.skills(), coverage_faults(manual, [])),
+        ),
+      )
   }
 }
 

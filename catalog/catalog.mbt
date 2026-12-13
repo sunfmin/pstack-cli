@@ -296,3 +296,18 @@ fn skill_of(path : String, theirs : Array[(String, String)]) -> String {
   }
   ""
 }
+
+///|
+/// The id of the skill's directory as pinned: the git blob id of a line
+/// `<blob> <path>` per tracked file under it, in tree order. It changes
+/// whenever any of its files does, references and scripts included.
+pub fn Skill::tree(self : Skill) -> String {
+  let dir = self.dir()
+  let out = StringBuilder()
+  for f in upstream_files {
+    if f.path.has_prefix(dir) {
+      out.write_string("\{f.blob} \{f.path}\n")
+    }
+  }
+  @digest.git_blob(out.to_string())
+}
