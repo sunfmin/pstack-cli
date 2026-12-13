@@ -25,7 +25,7 @@ impl @help.Command for Command with fn help(self) {
         text=(
           #|Says whether this machine can run `pstack-cli`: reads everything, changes nothing.
           #|
-          #|Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
+          #|It checks that `git` (which `worktree inventory` and `upstream diff` run) and `du` (sizes) are on `PATH`. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
         ),
       )
     Help =>

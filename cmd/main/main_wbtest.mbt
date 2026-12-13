@@ -48,6 +48,16 @@ async test "doctor answers its findings, exit 0" {
   let (code, out, err) = run(["doctor"])
   assert_eq((code, err), (0, ""))
   assert_eq(@json.parse(out), { "findings": [] })
+  // with nothing on PATH, it names git and du, each with its fix
+  let (code, out, _) = run_isolated(
+    ["doctor"],
+    @fs.tmpdir(prefix="pstack-doc-"),
+  )
+  assert_eq(code, 0)
+  let answer : @core.Answer = @json.from_json(@json.parse(out))
+  guard answer is Doctor(findings~) else { fail(out) }
+  assert_eq(findings.length(), 2)
+  assert_true(findings[0].finding.contains("git"))
 }
 
 ///|

@@ -4,7 +4,7 @@
 /// what.
 pub async fn handle(request : @core.Request) -> @core.Answer {
   match request {
-    Doctor => Doctor(findings=[])
+    Doctor => doctor()
     RecallSearch(query) => @core.Answer::report(recall_search(query))
     Decision(ask) => decision(ask)
     BenchCompare(runs~) => bench_compare(runs)
@@ -17,4 +17,31 @@ pub async fn handle(request : @core.Request) -> @core.Answer {
 /// `value` as JSON.
 fn[T : ToJson] js(value : T) -> Json {
   ToJson::to_json(value)
+}
+
+///|
+/// `doctor`: whether each program a command runs is on `PATH`. The other
+/// commands need nothing but the binary.
+async fn doctor() -> @core.Answer {
+  let findings = []
+  let has_git = (Some(tool("git", ["--version"])) catch { _ => None })
+    is Some((0, _))
+  if !has_git {
+    findings.push(
+      (
+        {
+          finding: "`git` is not on PATH: `worktree inventory` and `upstream diff` refuse `missing_tool`",
+          fix: "install git (on macOS `xcode-select --install`) or put it on PATH",
+        } : @core.Finding),
+    )
+  }
+  let has_du = (Some(tool("du", ["-sk", "."])) catch { _ => None })
+    is Some((0, _))
+  if !has_du {
+    findings.push({
+      finding: "`du` is not on PATH: `worktree inventory` answers `size_kb` null",
+      fix: "put the system's `du` on PATH",
+    })
+  }
+  Doctor(findings=FixedArray::from_array(findings))
 }
