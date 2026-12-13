@@ -31,6 +31,10 @@ async fn answer(request : @core.Request) -> @core.Answer {
     RefsCount(repo~, symbol~) => refs_count(repo, symbol)
     HistoryLog(repo~, since~, reverts~, path~, symbol~) =>
       history_log(repo, since, reverts, path, symbol)
+    ProseLint(file~, rules~, root~) => prose_lint(file, rules, root)
+    ProseInventory(root~, against~, paths~) =>
+      prose_inventory(root, against, paths)
+    TextRepeats(root~, files~) => text_repeats(root, files)
   }
 }
 

@@ -18,6 +18,8 @@ enum Command {
   Comments
   Refs
   History
+  Prose
+  Text
 }
 
 ///|
@@ -61,6 +63,8 @@ impl @help.Command for Command with fn help(self) {
     Comments => comments_help()
     Refs => refs_help()
     History => history_help()
+    Prose => prose_help()
+    Text => text_help()
   }
 }
 
@@ -92,6 +96,8 @@ fn manual() -> @help.Help[Command] {
       Comments,
       Refs,
       History,
+      Prose,
+      Text,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -101,6 +107,14 @@ fn manual() -> @help.Help[Command] {
   .constant("default_limit", @recall.default_limit)
   .constant("min_runs", @bench.min_runs)
   .constant("recent_chat_days", @worktrees.recent_chat_days)
+  .constant("max_commas", @prose.max_commas)
+  .constant("instruction_words", @prose.instruction_words)
+  .constant("sentence_words", @prose.sentence_words)
+  .constant("what_happened_words", @prose.what_happened_words)
+  .constant("item_words", @prose.item_words)
+  .constant("diagram_boxes", @prose.diagram_boxes)
+  .constant("label_words", @prose.label_words)
+  .constant("min_repeat_chars", @prose.min_repeat_chars)
   |> skill_topics
 }
 
@@ -171,6 +185,7 @@ async fn main {
     Run(Upstream, args) => carry(upstream_request(args))
     Run(Diff | Scope | Comments | Refs | History as c, args) =>
       carry(changes_request(c, args))
+    Run(Prose | Text as c, args) => carry(prose_request(c, args))
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(

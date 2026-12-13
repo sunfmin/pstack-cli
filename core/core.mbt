@@ -41,6 +41,14 @@ pub(all) enum Request {
     path~ : String,
     symbol~ : String,
   )
+  /// `pstack-cli prose lint`: the file, the rule sets, the root its paths
+  /// are checked under (empty: unchecked).
+  ProseLint(file~ : String, rules~ : FixedArray[String], root~ : String)
+  /// `pstack-cli prose inventory`: the root, an earlier answer to compare
+  /// with (empty: none), and globs of more files to measure.
+  ProseInventory(root~ : String, against~ : String, paths~ : FixedArray[String])
+  /// `pstack-cli text repeats`: the root and the globs of the files.
+  TextRepeats(root~ : String, files~ : FixedArray[String])
 }
 
 ///|

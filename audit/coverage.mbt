@@ -118,6 +118,26 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
       "the commands that read a change refuse: usage, not_found, missing_tool",
     ],
   ),
+  (
+    "prose lint",
+    [
+      "prose lint answers each tell by rule id and line, its paths checked under --root",
+      "the prose commands refuse: usage, bad_input, not_found",
+    ],
+  ),
+  (
+    "prose inventory",
+    [
+      "prose inventory measures agent-facing files and compares with an earlier answer",
+      "the prose commands refuse: usage, bad_input, not_found",
+    ],
+  ),
+  (
+    "text repeats",
+    [
+      "text repeats finds texts said twice and files with nothing new", "the prose commands refuse: usage, bad_input, not_found",
+    ],
+  ),
 ]
 
 ///|

@@ -53,7 +53,41 @@ pub impl ToJson for Request with fn to_json(self) {
         ]),
         [("reverts", reverts)],
       )
+    ProseLint(file~, rules~, root~) =>
+      with_lists(fields("prose", "lint", [("file", file), ("root", root)]), [
+        ("rules", rules),
+      ])
+    ProseInventory(root~, against~, paths~) =>
+      with_lists(
+        fields("prose", "inventory", [("root", root), ("against", against)]),
+        [("paths", paths)],
+      )
+    TextRepeats(root~, files~) =>
+      with_lists(fields("text", "repeats", [("root", root)]), [("files", files)])
   }
+}
+
+///|
+/// `json`, a request's, with each list of texts added.
+fn with_lists(json : Json, lists : Array[(String, FixedArray[String])]) -> Json {
+  guard json is Object(object) else { return json }
+  for l in lists {
+    object[l.0] = Json::array(l.1.iter().map(Json::string).collect())
+  }
+  Json::object(object)
+}
+
+///|
+/// The list of texts `key` of a request's JSON; none when it has none.
+fn list(object : Map[String, Json], key : String) -> FixedArray[String] {
+  guard object.get(key) is Some(Array(items)) else { return [] }
+  let out = []
+  for item in items {
+    if item is String(s) {
+      out.push(s)
+    }
+  }
+  FixedArray::from_array(out)
 }
 
 ///|
@@ -148,6 +182,20 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
         path=text(object, "path"),
         symbol=text(object, "symbol"),
       )
+    "prose" if object.get("verb") is Some(String("lint")) =>
+      ProseLint(
+        file=text(object, "file"),
+        rules=list(object, "rules"),
+        root=text(object, "root"),
+      )
+    "prose" =>
+      ProseInventory(
+        root=text(object, "root"),
+        against=text(object, "against"),
+        paths=list(object, "paths"),
+      )
+    "text" =>
+      TextRepeats(root=text(object, "root"), files=list(object, "files"))
     _ => raise path.error("no command `\{command}`")
   }
 }

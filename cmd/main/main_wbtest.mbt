@@ -114,6 +114,9 @@ async test "every command refuses an option it does not take, exit 2" {
       ["comments", "scan"],
       ["refs", "count"],
       ["history", "log"],
+      ["prose", "lint"],
+      ["prose", "inventory"],
+      ["text", "repeats"],
     ] {
     let (code, out, _) = run_isolated(words + ["--no-such-option"], home)
     assert_eq(code, 2, msg=words.join(" "))

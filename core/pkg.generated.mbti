@@ -84,6 +84,9 @@ pub(all) enum Request {
   CommentsScan(repo~ : String, base~ : String, since~ : String)
   RefsCount(repo~ : String, symbol~ : String)
   HistoryLog(repo~ : String, since~ : String, reverts~ : Bool, path~ : String, symbol~ : String)
+  ProseLint(file~ : String, rules~ : FixedArray[String], root~ : String)
+  ProseInventory(root~ : String, against~ : String, paths~ : FixedArray[String])
+  TextRepeats(root~ : String, files~ : FixedArray[String])
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request

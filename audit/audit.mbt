@@ -1048,9 +1048,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check the writeup for unslop's literal tells (em dashes, AI vocabulary, curly quotes).",
-        kind: Planned(
-          "pstack-cli prose lint --file <writeup.md> --rules unslop", "Flags each line matching unslop's lexical rules by stable rule id; deterministic pattern checks only.",
-        ),
+        kind: Runs("pstack-cli prose lint --file <writeup.md> --rules unslop"),
       },
     ],
   },
@@ -1816,9 +1814,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Keep what happened under 100 words and each item about 30 words, never cutting items to fit.",
-        kind: Planned(
-          "pstack-cli prose lint --file <reply.md> --rules ketchup", "Counts the words of the what-happened section and of each action-item bullet, excluding images and diagrams, and reports budgets exceeded.",
-        ),
+        kind: Runs("pstack-cli prose lint --file <reply.md> --rules ketchup"),
       },
       {
         step: "Show what happened pictures first: embed screenshots and videos the work produced, then any explaining diagram.",
@@ -1864,9 +1860,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Keep each diagram to at most six boxes with at most eight words in each.",
-        kind: Planned(
-          "pstack-cli prose lint --file <reply.md> --rules ketchup", "Parses each Mermaid block in the reply, counts its nodes and the words in each label, and reports any over six nodes or eight words.",
-        ),
+        kind: Runs("pstack-cli prose lint --file <reply.md> --rules ketchup"),
       },
       {
         step: "Mark a visible change with no screenshot \"No screenshot yet\" and never draw a screen you did not capture.",
@@ -2360,9 +2354,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "List every agent-facing file in scope (AGENTS.md, CLAUDE.md, rules and skills folders, architecture docs) with byte sizes and total.",
-        kind: Planned(
-          "pstack-cli prose inventory --root .", "Globs the known agent-facing paths per harness (.cursor/rules, .claude/skills, .agents/skills, AGENTS.md, CLAUDE.md) and answers each file's byte size and the total.",
-        ),
+        kind: Runs("pstack-cli prose inventory --root ."),
       },
       {
         step: "Classify each claim as restates code or types, mechanically enforceable, or irreducible judgment call.",
@@ -2406,8 +2398,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Record each file's byte size and the total after edits.",
-        kind: Planned(
-          "pstack-cli prose inventory --root . --against <before.json>", "Re-measures the same inventory and answers the before, after and delta per file and in total.",
+        kind: Runs(
+          "pstack-cli prose inventory --root . --against <before.json>",
         ),
       },
       {
@@ -3810,9 +3802,7 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Catch the same instruction written a second time across instruction files (skills, AGENTS.md, CLAUDE.md).",
-        kind: Planned(
-          "pstack-cli text repeats --files <glob>", "Finds sentences or lines repeated (after whitespace and case normalization) across and within the given text files, and files with no line found nowhere else; deterministic.",
-        ),
+        kind: Runs("pstack-cli text repeats --files <glob>"),
       },
       {
         step: "Encode a recurring lesson as a lint, metadata flag, runtime check or script instead of more text.",
@@ -4456,15 +4446,11 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Simplify prompts: remove redundant instructions and excessive templates.",
-        kind: Planned(
-          "pstack-cli text repeats --files <glob>", "Finds instruction lines repeated across and within prompt files; deterministic (deciding which copy to keep stays with the agent).",
-        ),
+        kind: Runs("pstack-cli text repeats --files <glob>"),
       },
       {
         step: "When a reference has no novel content, delete it rather than leaving a stub.",
-        kind: Planned(
-          "pstack-cli text repeats --files <glob>", "Reports files whose every line appears elsewhere in the set, i.e. references with no novel content; deterministic.",
-        ),
+        kind: Runs("pstack-cli text repeats --files <glob>"),
       },
     ],
   },
@@ -5423,9 +5409,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check the reply for no em dashes, no framing labels (\"TL;DR\", \"the key insight\"), sentence case, and at most two commas a sentence.",
-        kind: Planned(
-          "pstack-cli prose lint --file <reply.md> --rules teach", "Flags em dashes, the listed framing and pacing phrases, all-lowercase text, and sentences with more than two commas, by line.",
-        ),
+        kind: Runs("pstack-cli prose lint --file <reply.md> --rules teach"),
       },
       {
         step: "Reply with the explanation itself, never a report about what you did, ending with threads worth chasing with how or why.",
@@ -5469,14 +5453,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check for banned words and marks: please, simply, easy, quickly, etc., semicolons, em dashes, slashes, \"(s)\", Latin abbreviations.",
-        kind: Planned(
-          "pstack-cli prose lint --file <doc.md> --rules technical-writing", "Flags each occurrence of the listed words and punctuation by line; deterministic pattern checks.",
+        kind: Runs(
+          "pstack-cli prose lint --file <doc.md> --rules technical-writing",
         ),
       },
       {
         step: "Check headings: sentence case, one h1 per page, no skipped levels.",
-        kind: Planned(
-          "pstack-cli prose lint --file <doc.md> --rules technical-writing", "Parses Markdown headings and reports title-cased headings, more than one h1, and skipped levels.",
+        kind: Runs(
+          "pstack-cli prose lint --file <doc.md> --rules technical-writing",
         ),
       },
       {
@@ -5493,8 +5477,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Split instructions over about 20 words and other sentences over about 25 (STE).",
-        kind: Planned(
-          "pstack-cli prose lint --file <doc.md> --rules technical-writing", "Counts words per sentence and flags imperative sentences over 20 and others over 25.",
+        kind: Runs(
+          "pstack-cli prose lint --file <doc.md> --rules technical-writing",
         ),
       },
       {
@@ -5509,9 +5493,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Apply the unslop skill to every doc this skill touches.",
-        kind: Planned(
-          "pstack-cli prose lint --file <doc.md> --rules unslop", "Flags unslop's lexical tells by rule id; the rewrites stay with the agent.",
-        ),
+        kind: Runs("pstack-cli prose lint --file <doc.md> --rules unslop"),
       },
       {
         step: "Keep PR descriptions and commit messages a one-minute briefing; link swarm logs, SHA lists, and metric tables instead of pasting.",
@@ -5527,9 +5509,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Indent code snippets with tabs and write real paths.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli prose lint --file <doc.md> --rules technical-writing --root .",
-          "Flags fenced code lines indented with spaces and inline paths that do not exist under the repo root.",
         ),
       },
       {
@@ -5668,21 +5649,15 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Flag rule 7 AI vocabulary, rule 26 metaphor nouns, rule 8 'serves as', rule 23 filler, and rule 31 'utilize'/'leverage'.",
-        kind: Planned(
-          "pstack-cli prose lint --file <text.md> --rules unslop", "Matches each rule's listed words and phrases and reports them by rule id and line.",
-        ),
+        kind: Runs("pstack-cli prose lint --file <text.md> --rules unslop"),
       },
       {
         step: "Flag rule 13 dashes, rule 18 decorative emojis, rule 19 curly quotes, and rule 17 non-sentence-case headings.",
-        kind: Planned(
-          "pstack-cli prose lint --file <text.md> --rules unslop", "Detects em and en dashes, spaced hyphens, emoji codepoints, curly quotes, and title-cased Markdown headings by line.",
-        ),
+        kind: Runs("pstack-cli prose lint --file <text.md> --rules unslop"),
       },
       {
         step: "Flag rule 20 chatbot phrases, rule 22 praise openers, rule 9 'not just X, but Y', and rule 24 more than one hedge.",
-        kind: Planned(
-          "pstack-cli prose lint --file <text.md> --rules unslop", "Matches the listed phrase patterns and counts hedge words per text, reporting by rule id.",
-        ),
+        kind: Runs("pstack-cli prose lint --file <text.md> --rules unslop"),
       },
       {
         step: "Rule 3: cut trailing -ing phrases that add no fact.",
