@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub let check_fps : Int32
+
 pub async fn handle(@core.Request) -> @core.Answer
 
 // Errors

@@ -1,0 +1,33 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/swarm"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn check(String, String) -> Checked
+
+pub let method_keys : Array[String]
+
+pub fn method_of(String) -> Array[(String, String)]
+
+pub fn shas(String) -> Array[String]
+
+pub let statuses : Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Checked {
+  shas_missing : FixedArray[String]
+  method_missing : FixedArray[String]
+  status : String?
+  faults : FixedArray[String]
+}
+
+// Type aliases
+
+// Traits

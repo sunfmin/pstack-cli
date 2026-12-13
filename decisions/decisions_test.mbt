@@ -51,6 +51,7 @@ test "check finds what log.sh would never write, and splits runs at start rows" 
     last_line: 7,
     first_ts: "2026-05-24T10:00:00Z",
     last_ts: "2026-05-24T10:05:00Z",
+    by: "",
   })
   assert_eq(@decisions.check("").rows, 0)
   assert_eq(@decisions.check("nope\n").findings[0].line, 1)
@@ -59,4 +60,37 @@ test "check finds what log.sh would never write, and splits runs at start rows" 
 ///|
 test "shell_quote survives a single quote" {
   assert_eq(@decisions.shell_quote("it's"), "'it'\\''s'")
+}
+
+///|
+test "an evidence cell splits into pointers, each sorted by shape" {
+  let kinds = @decisions.pointers(
+    "commit 3a9f1c2, scripts/snapshot.sh; baseline/, a.mbt:12, PR #41, https://x.y/z, pixel-diff 0, ABCDEF1",
+  ).map(p => p.1.kind())
+  assert_eq(kinds, [
+    "commit", "path", "path", "file_line", "other", "other", "other", "other",
+  ])
+  assert_eq(@decisions.pointers(""), [])
+  assert_true(@decisions.has_line("a\nb\n", 2))
+  assert_false(@decisions.has_line("a\nb\n", 3))
+}
+
+///|
+test "mine finds a run's stretches by its start evidence, and the rows since" {
+  let log = [
+      @decisions.header, "2026-05-24T09:00:00Z\tframe\td\tw\te\tr", "2026-05-24T10:00:00Z\tstart\td\tw\tagent a1\tr",
+      "2026-05-24T11:00:00Z\tstart\td\tw\tagent b2\tr", "2026-05-24T12:00:00Z\tstart\td\tw\tagent a1\tr",
+      "2026-05-24T13:00:00Z\tstart\td\tw\tagent b2\tr",
+    ].join("\n") +
+    "\n"
+  let checked = @decisions.check(log)
+  let rows = checked.valid.iter().collect()
+  let mine = @decisions.mine(checked.runs, rows, "a1")
+  assert_eq(mine.owned.map(r => r.first_line), [3, 5])
+  assert_eq(mine.since.map(s => (s.first_line, s.last_line)), Some((6, 6)))
+  assert_eq(@decisions.rows_of(rows, mine.owned).length(), 2)
+  let none = @decisions.mine(checked.runs, rows, "")
+  assert_eq(none.owned, [])
+  assert_eq(none.since.map(s => s.first_line), Some(2))
+  assert_eq(@decisions.last_rows(rows, 2).map(r => r.line), [5, 6])
 }

@@ -1,0 +1,10 @@
+{
+  "tree": "1b677eb45c8e276b9a23abea94f7c2c3caa3eec6+d1fba762150c532c",
+  "lines": 4400,
+  "serves": "pstack-cli#7",
+  "considered": "decision check's TSV walk (now also yields the rows), recall's exact-workspace scoping (reused by transcript actions), bench's spread (shared by bench side and eval scorecard), worktree inventory's slots, service tool() (now one runner); each command is new behaviour the audit lists as planned, with no existing code to delete",
+  "reviewer": "codex:01a26e2d-38af-7000-b9d5-bc318e78885c:default",
+  "author": "claude-code:546e54b2-1ebd-5099-a5b2-e03251a21275:opus",
+  "cut": "In decisions/decisions.mbt, decisions/runs.mbt and service/decisions.mbt, parse the TSV once for rows, findings and run boundaries, preserving each command’s row counts, and classify evidence pointers once per row. In service/tools.mbt, share the subprocess runner between tool and tool_bytes, keeping each stdout conversion. In media/image.mbt, share the four-channel tolerance check between differing and diff_image and drop the redundant zero writes for red pixels. In traces/traces.mbt, reuse by_frame’s accumulation in diff by extracting the sum-by-frame step and keeping the existing sorts. In evals/blind.mbt and swarm/swarm.mbt, share the case-preserving ASCII alphanumeric scanner for SHA redaction, SHA extraction and whole-word status checks. In service/evals.mbt, read each artifact once and reuse its bytes when UTF-8 decoding fails.",
+  "answer": "made every cut: check() yields the six-cell rows (rows() deleted) and evidence classifies pointers once; tool() decodes tool_bytes(); pixel_differs shared and red-pixel zero writes dropped; sums() shared by by_frame and diff; evals pieces() is the one scanner for blind, swarm shas and has_word; blind reads each file once via bytes_of; all 88 tests pass, 15/15 proved"
+}

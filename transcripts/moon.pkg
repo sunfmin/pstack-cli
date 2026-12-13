@@ -1,0 +1,10 @@
+// One agent transcript, pure: whether it is the workspace's own (recall's
+// exact-workspace rule), and the ordered actions it records: tool calls, the
+// files they read, the commands they ran, errors and messages. The service
+// reads the file and passes in its lines.
+import {
+  "pstack-cli/recall",
+  "moonbitlang/core/json",
+}
+
+proof_enabled = true

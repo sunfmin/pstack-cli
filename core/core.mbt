@@ -22,6 +22,129 @@ pub(all) enum Request {
   Statechart(@statechart.Ask)
   /// `pstack-cli verify coverage|sync-diff|scope`.
   Verify(@verify.Ask)
+  /// `pstack-cli settings show|get|apply`.
+  Settings(Settings)
+  /// `pstack-cli skills find` and `skill check|lint|locate|fork`.
+  Skill(SkillAsk)
+  /// `pstack-cli harness detect`: the workspace and the home it probes.
+  HarnessDetect(workspace~ : String, home~ : String)
+  /// `pstack-cli featuremap check`: a feature map, its shape.
+  FeaturemapCheck(path~ : String, shape~ : String)
+  /// `pstack-cli evidence check`: the location, the globs it must hold, the
+  /// glob of its candidate directories.
+  EvidenceCheck(dir~ : String, expect~ : FixedArray[String], each~ : String)
+  /// `pstack-cli benny …`: Benny's fixed checks.
+  Benny(@benny.Ask)
+  /// `pstack-cli fix revisions`: a fix's baseline and patched revisions,
+  /// from a merged `commit` or a pull request's `base` and `head`.
+  FixRevisions(repo~ : String, commit~ : String, base~ : String, head~ : String)
+  /// `pstack-cli pr snapshot`: the gh file, the PR (0 for every one in it),
+  /// the trunk.
+  PrSnapshot(view~ : String, pr~ : Int32, trunk~ : String)
+  /// `pstack-cli pr watch`.
+  PrWatch(@prs.Watch)
+  /// `pstack-cli pr lint`: the title, the body file.
+  PrLint(title~ : String, body~ : String)
+  /// `pstack-cli forge resolve`.
+  ForgeResolve(repo~ : String)
+  /// `pstack-cli branch state`.
+  BranchState(repo~ : String, base~ : String)
+  /// `pstack-cli patch compare`: two revisions, each with the base its
+  /// patch is taken against (empty for its parent).
+  PatchCompare(
+    repo~ : String,
+    a~ : String,
+    b~ : String,
+    a_base~ : String,
+    b_base~ : String,
+  )
+  /// `pstack-cli botui slug`: the routine's name.
+  BotuiSlug(name~ : String)
+  /// `pstack-cli botui check-url`: the pasted webhook URL.
+  BotuiCheckUrl(url~ : String)
+  /// `pstack-cli botui config`: the UI's directory, the webhook URL, the
+  /// connector's credential file, and whether to write.
+  BotuiConfig(dir~ : String, url~ : String, key_file~ : String, write~ : Bool)
+  /// `pstack-cli botui wake`: the file holding the wake's event.
+  BotuiWake(event~ : String)
+  /// `pstack-cli tailnet urls`: the page's port, and whether to probe it.
+  TailnetUrls(port~ : Int32, probe~ : Bool)
+  /// `pstack-cli diff stat`.
+  DiffStat(repo~ : String, base~ : String)
+  /// `pstack-cli scope diff`: the change from the merge base, or with
+  /// `patch` the uncommitted changes written as one patch file.
+  ScopeDiff(
+    repo~ : String,
+    base~ : String,
+    symbols~ : Bool,
+    patch~ : String,
+    write~ : Bool,
+  )
+  /// `pstack-cli comments scan`.
+  CommentsScan(repo~ : String, base~ : String, since~ : String)
+  /// `pstack-cli refs count`.
+  RefsCount(repo~ : String, symbol~ : String)
+  /// `pstack-cli history log`.
+  HistoryLog(
+    repo~ : String,
+    since~ : String,
+    reverts~ : Bool,
+    path~ : String,
+    symbol~ : String,
+  )
+  /// `pstack-cli prose lint`: the file, the rule sets, the root its paths
+  /// are checked under (empty: unchecked).
+  ProseLint(file~ : String, rules~ : FixedArray[String], root~ : String)
+  /// `pstack-cli prose inventory`: the root, an earlier answer to compare
+  /// with (empty: none), and globs of more files to measure.
+  ProseInventory(root~ : String, against~ : String, paths~ : FixedArray[String])
+  /// `pstack-cli text repeats`: the root and the globs of the files.
+  TextRepeats(root~ : String, files~ : FixedArray[String])
+  /// `pstack-cli ts scan`: the root, the globs of the files, and whether to
+  /// list the switches without an exhaustive default.
+  TsScan(root~ : String, paths~ : FixedArray[String], exhaustive~ : Bool)
+  /// `pstack-cli rules check`: the instruction file, the root its enforcers
+  /// are found under, and whether to list the inline exceptions instead.
+  RulesCheck(file~ : String, root~ : String, exceptions~ : Bool)
+  /// `pstack-cli deps pin`: the root and the package's name.
+  DepsPin(root~ : String, name~ : String)
+  /// `pstack-cli commits check`: the repository, the base of the range, the
+  /// check to run at each commit, its timeout in seconds.
+  CommitsCheck(repo~ : String, base~ : String, run~ : String, timeout~ : Int32)
+  /// `pstack-cli idempotence check`: the command, the state directory it
+  /// runs on (a copy of), its timeout in seconds.
+  IdempotenceCheck(run~ : String, state~ : String, timeout~ : Int32)
+  /// `pstack-cli findings rerun`: the findings file, each run's timeout in
+  /// seconds.
+  FindingsRerun(file~ : String, timeout~ : Int32)
+  /// `pstack-cli transcript actions`.
+  Transcript(@transcripts.Ask)
+  /// `pstack-cli eval opens|blind|blind-check|scorecard`.
+  Eval(@evals.Ask)
+  /// `pstack-cli bench host`.
+  BenchHost
+  /// `pstack-cli bench bound`.
+  BenchBound(@bench.Bound)
+  /// `pstack-cli models resolve`: the role, the harness, the parent's slug.
+  ModelsResolve(role~ : String, harness~ : String, parent~ : String)
+  /// `pstack-cli swarm check`: one brief and result, or a directory of each.
+  SwarmCheck(brief~ : String, result~ : String)
+  /// `pstack-cli worktree alloc`.
+  WorktreeAlloc(repo~ : String, name~ : String, count~ : Int32, write~ : Bool)
+  /// `pstack-cli disk snapshot`.
+  DiskSnapshot(path~ : String, save~ : String, against~ : String, write~ : Bool)
+  /// `pstack-cli trace load|diff`.
+  Trace(@traces.Ask)
+  /// `pstack-cli image diff`.
+  ImageDiff(
+    a~ : String,
+    b~ : String,
+    out~ : String,
+    tolerance~ : Int32,
+    write~ : Bool,
+  )
+  /// `pstack-cli video render|check`.
+  Video(@media.Ask)
 }
 
 ///|
@@ -190,4 +313,39 @@ pub fn Answer::exit_code(
       }
     _ => ExitCode::new(0)
   }
+}
+
+///|
+/// What `settings show|get|apply` is asked: the verb, the harness's name, the home
+/// its settings file is under, the role `get` reads, and what `apply`
+/// takes: the budget, the detected slugs' file, each `--set`, `--write`.
+#derive(Eq, Debug, ToJson, @json.FromJson)
+pub(all) struct Settings {
+  verb : String
+  harness : String
+  home : String
+  key : String
+  budget : String
+  detected : String
+  set : FixedArray[(String, String)]
+  write : Bool
+}
+
+///|
+/// What `skills find` or `skill check|lint|locate|fork` is asked: the verb
+/// (`find` for `skills find`), the skill directory or name, the kind or
+/// glob, the workspace and home it searches, the harness's name (empty for none), the repository a
+/// sync commit resolves in, the fork's destination and `--write`.
+#derive(Eq, Debug, ToJson, @json.FromJson)
+pub(all) struct SkillAsk {
+  verb : String
+  dir : String
+  name : String
+  kind : String
+  workspace : String
+  home : String
+  harness : String
+  repo : String
+  to : String
+  write : Bool
 }

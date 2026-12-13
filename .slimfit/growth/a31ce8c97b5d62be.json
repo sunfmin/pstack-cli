@@ -1,0 +1,10 @@
+{
+  "tree": "1cba80182eea7890725cbd25c44c4e534a3e771e+d1fba762150c532c",
+  "lines": 577,
+  "serves": "pstack-cli#8",
+  "considered": "prs and decisions as siblings: reused decisions.shell_quote for the undo, core.optional_json, service's tool/on_path/write_failed and cmd's bounded/value; nothing existing parsed URLs, tailscale status or webhook events to reuse, and no code became unused",
+  "reviewer": "codex:01a26e27-c82a-7841-b9b5-6a9b9c081193:default",
+  "author": "claude-code:4cf3c886-c13f-51e8-b8c3-e221ba698163:opus",
+  "cut": "In botui/botui.mbt and service/botui.mbt, return the webhook ID and faults from one validation pass and reuse that result in check-url and config. In botui/botui.mbt, reuse the integer parser behind bounded after the three-digit check, and build Node.urls by filtering empty addresses before formatting them. In cmd/main/botui.mbt, check the selected verb’s required options directly and return the existing usage message, removing the single-use need closure. In service/botui.mbt, inline bad_url at its sole call site and serialize the URL, fault, and unchecked arrays directly with js.",
+  "answer": "Made every cut: botui.webhook answers the id or its faults in one pass, used by check-url and config; http_status uses @string.parse_int; Node.urls filters then formats; botui_request checks the verb's options inline; bad_url inlined; arrays serialized with js. Net 30 lines fewer."
+}

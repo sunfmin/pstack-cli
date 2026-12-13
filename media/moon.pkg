@@ -1,0 +1,5 @@
+// Screenshots and videos, pure: two images' pixels compared and the diff
+// image drawn, a slide's words and the hold they need, and the frames of a
+// rendered video matched to its slides. The service decodes and encodes
+// with ffmpeg.
+proof_enabled = true

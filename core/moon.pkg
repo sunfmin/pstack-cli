@@ -6,6 +6,13 @@ import {
   "pstack-cli/recall",
   "pstack-cli/statechart",
   "pstack-cli/verify",
+  "pstack-cli/transcripts",
+  "pstack-cli/evals",
+  "pstack-cli/bench",
+  "pstack-cli/traces",
+  "pstack-cli/media",
+  "pstack-cli/benny",
+  "pstack-cli/prs",
   "moonbitlang/core/json",
 }
 

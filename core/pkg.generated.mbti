@@ -4,10 +4,17 @@ package "pstack-cli/core"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "pstack-cli/bench",
+  "pstack-cli/benny",
   "pstack-cli/decisions",
+  "pstack-cli/evals",
   "pstack-cli/help",
+  "pstack-cli/media",
+  "pstack-cli/prs",
   "pstack-cli/recall",
   "pstack-cli/statechart",
+  "pstack-cli/traces",
+  "pstack-cli/transcripts",
   "pstack-cli/verify",
 }
 
@@ -83,9 +90,78 @@ pub(all) enum Request {
   UpstreamDiff(checkout~ : String, rev~ : String)
   Statechart(@statechart.Ask)
   Verify(@verify.Ask)
+  Settings(Settings)
+  Skill(SkillAsk)
+  HarnessDetect(workspace~ : String, home~ : String)
+  FeaturemapCheck(path~ : String, shape~ : String)
+  EvidenceCheck(dir~ : String, expect~ : FixedArray[String], each~ : String)
+  Benny(@benny.Ask)
+  FixRevisions(repo~ : String, commit~ : String, base~ : String, head~ : String)
+  PrSnapshot(view~ : String, pr~ : Int32, trunk~ : String)
+  PrWatch(@prs.Watch)
+  PrLint(title~ : String, body~ : String)
+  ForgeResolve(repo~ : String)
+  BranchState(repo~ : String, base~ : String)
+  PatchCompare(repo~ : String, a~ : String, b~ : String, a_base~ : String, b_base~ : String)
+  BotuiSlug(name~ : String)
+  BotuiCheckUrl(url~ : String)
+  BotuiConfig(dir~ : String, url~ : String, key_file~ : String, write~ : Bool)
+  BotuiWake(event~ : String)
+  TailnetUrls(port~ : Int32, probe~ : Bool)
+  DiffStat(repo~ : String, base~ : String)
+  ScopeDiff(repo~ : String, base~ : String, symbols~ : Bool, patch~ : String, write~ : Bool)
+  CommentsScan(repo~ : String, base~ : String, since~ : String)
+  RefsCount(repo~ : String, symbol~ : String)
+  HistoryLog(repo~ : String, since~ : String, reverts~ : Bool, path~ : String, symbol~ : String)
+  ProseLint(file~ : String, rules~ : FixedArray[String], root~ : String)
+  ProseInventory(root~ : String, against~ : String, paths~ : FixedArray[String])
+  TextRepeats(root~ : String, files~ : FixedArray[String])
+  TsScan(root~ : String, paths~ : FixedArray[String], exhaustive~ : Bool)
+  RulesCheck(file~ : String, root~ : String, exceptions~ : Bool)
+  DepsPin(root~ : String, name~ : String)
+  CommitsCheck(repo~ : String, base~ : String, run~ : String, timeout~ : Int32)
+  IdempotenceCheck(run~ : String, state~ : String, timeout~ : Int32)
+  FindingsRerun(file~ : String, timeout~ : Int32)
+  Transcript(@transcripts.Ask)
+  Eval(@evals.Ask)
+  BenchHost
+  BenchBound(@bench.Bound)
+  ModelsResolve(role~ : String, harness~ : String, parent~ : String)
+  SwarmCheck(brief~ : String, result~ : String)
+  WorktreeAlloc(repo~ : String, name~ : String, count~ : Int32, write~ : Bool)
+  DiskSnapshot(path~ : String, save~ : String, against~ : String, write~ : Bool)
+  Trace(@traces.Ask)
+  ImageDiff(a~ : String, b~ : String, out~ : String, tolerance~ : Int32, write~ : Bool)
+  Video(@media.Ask)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Settings {
+  verb : String
+  harness : String
+  home : String
+  key : String
+  budget : String
+  detected : String
+  set : FixedArray[(String, String)]
+  write : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct SkillAsk {
+  verb : String
+  dir : String
+  name : String
+  kind : String
+  workspace : String
+  home : String
+  harness : String
+  repo : String
+  to : String
+  write : Bool
+}
 
 // Type aliases
 

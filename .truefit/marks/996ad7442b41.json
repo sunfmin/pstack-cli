@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Tests run the binary with an empty HOME and PATH empty or only the programs the command runs, each command once with its program and once without, plus an `origin` that marks being run, to show it never is.",
+  "source": "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:9",
+  "why": "how the suite runs the binary, not a promise of the tool; each command's success and refusal tests carry it, and forge resolve's test keeps origin unrun"
+}

@@ -60,6 +60,45 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "decision runs",
+    [
+      "decision runs splits a log into runs, and answers this run's rows and the rows since",
+    ],
+  ),
+  (
+    "decision evidence",
+    [
+      "decision evidence resolves commits, paths and file:line, and names the rest",
+    ],
+  ),
+  (
+    "transcript actions",
+    [
+      "transcript actions lists one workspace transcript's calls, errors and messages in order",
+      "transcript actions refuses another workspace's transcript unread: bad_input, exit 3",
+    ],
+  ),
+  (
+    "eval opens",
+    [
+      "eval opens names the files each run opened and its leaks, and skips other workspaces",
+    ],
+  ),
+  (
+    "eval blind",
+    [
+      "eval blind previews, then copies each run blinded under a shuffled label, the key apart",
+    ],
+  ),
+  (
+    "eval blind-check",
+    ["eval blind-check finds banned words in paths, contents and the prompt"],
+  ),
+  (
+    "eval scorecard",
+    ["eval scorecard sums up each condition and prunes what fails the rule"],
+  ),
+  (
     "bench compare",
     [
       "bench compare answers a verdict from a runs file, and insufficient with its gaps",
@@ -67,9 +106,76 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "bench host",
+    [
+      "bench host reads the load and cores and names the busiest processes; without ps it says so",
+    ],
+  ),
+  (
+    "bench bound",
+    [
+      "bench bound answers Amdahl's ceiling and a rate's share of its limit, and refuses bad values",
+    ],
+  ),
+  (
+    "models resolve",
+    [
+      "models resolve reads the role's line or its default, and picks a cross-judge from another vendor",
+    ],
+  ),
+  (
+    "swarm check",
+    [
+      "swarm check counts a result only with its brief's SHAs, method and one status; a missing result is a gap",
+    ],
+  ),
+  (
     "worktree inventory",
     [
       "worktree inventory classifies each worktree from git, never fetching", "worktree inventory: an open PR holds, no du says so, no git is missing_tool",
+    ],
+  ),
+  (
+    "worktree alloc",
+    [
+      "worktree alloc previews, makes one worktree per writer with --write, and its undo takes them back",
+      "worktree alloc outside a repository or without git makes directories, and refuses a bad name",
+    ],
+  ),
+  (
+    "disk snapshot",
+    [
+      "disk snapshot reads the volume, saves it with --write, and answers the space reclaimed",
+    ],
+  ),
+  (
+    "trace load",
+    [
+      "trace load tells a capture by content and writes one row per node and sample, then trace diff compares two",
+    ],
+  ),
+  (
+    "trace diff",
+    [
+      "trace load tells a capture by content and writes one row per node and sample, then trace diff compares two",
+    ],
+  ),
+  (
+    "image diff",
+    [
+      "image diff counts differing pixels and writes the diff image; without ffmpeg it is missing_tool",
+    ],
+  ),
+  (
+    "video render",
+    [
+      "video render holds each slide for its words, and video check measures each hold from the frames",
+    ],
+  ),
+  (
+    "video check",
+    [
+      "video render holds each slide for its words, and video check measures each hold from the frames",
     ],
   ),
   (
@@ -131,9 +237,302 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "settings show",
+    [
+      "settings show reads each harness's file, Claude Code's legacy one, and the defaults when there is none",
+    ],
+  ),
+  (
+    "settings get",
+    [
+      "settings show reads each harness's file, Claude Code's legacy one, and the defaults when there is none",
+    ],
+  ),
+  (
+    "settings apply",
+    [
+      "settings apply previews, writes once with --write, and its undo puts the file back",
+      "settings apply refuses a malformed file, an undetected --set and a missing slugs file, writing nothing",
+    ],
+  ),
+  (
+    "skills find",
+    [
+      "skills find searches every project and user skill folder, with git's date or without git",
+    ],
+  ),
+  (
+    "skill check",
+    ["skill check and lint find what a generated skill leaves wrong"],
+  ),
+  (
+    "skill lint",
+    ["skill check and lint find what a generated skill leaves wrong"],
+  ),
+  (
+    "skill locate",
+    [
+      "skill locate picks the folder the repo keeps skills in, and finds verify and formal skills",
+    ],
+  ),
+  (
+    "skill fork",
+    [
+      "skill fork never edits a cached skill in place, copies it with --write and never overwrites",
+    ],
+  ),
+  (
+    "harness detect",
+    ["harness detect names each harness whose paths exist for the workspace"],
+  ),
+  (
+    "featuremap check",
+    [
+      "featuremap check finds a dead entry and a broken feature file; a missing map is not_found",
+    ],
+  ),
+  (
+    "evidence check",
+    [
+      "evidence check finds missing and empty evidence and arena's dropouts; a gone location is not_found",
+    ],
+  ),
+  (
+    "benny config",
+    [
+      "benny config init copies the examples once, and config check names each fault until filled",
+      "benny config refuses a missing file (not_found), bad YAML and a dir inside the pack (bad_input)",
+      "config_findings names each example value and passes a filled configuration",
+      "routing_findings flags placeholders, a ping default not off and a fallback",
+    ],
+  ),
+  (
+    "benny coords",
+    [
+      "benny coords, marker and verdict keep the marker contract", "coords freeze thread_ts, else ts, and refuse another channel or no ts",
+    ],
+  ),
+  (
+    "benny verdict",
+    [
+      "benny coords, marker and verdict keep the marker contract", "verdict trusts one marker from the triage identity under the thread only",
+    ],
+  ),
+  (
+    "benny marker",
+    [
+      "benny coords, marker and verdict keep the marker contract", "marker renders the configured string and refuses a tracker on other",
+    ],
+  ),
+  (
+    "benny pack",
+    [
+      "benny pack sync copies only new files with --write, keeping local edits and destination-only files",
+      "the pack carries every Benny file, and compare names each one's state",
+    ],
+  ),
+  (
+    "benny settings",
+    [
+      "benny settings enable merges into JSONC, keeping comments, and its undo writes it back",
+      "enable_pstack keeps comments and other settings, and changes only the one key",
+    ],
+  ),
+  (
+    "benny prompt",
+    [
+      "benny prompt render fills the config path and channel, and refuses a path outside the repo",
+      "prompt fills the config path and source channel, and refuses a path outside",
+    ],
+  ),
+  (
+    "benny committed",
+    [
+      "benny committed checks each file the automation reads on the branch; no git is missing_tool",
+    ],
+  ),
+  (
+    "benny artifacts",
+    [
+      "benny artifacts prune names expired captures, removes them only with --write, and refuses the repo",
+      "benny artifacts check flags a directory inside the repo and a tracked recording",
+      "expired keeps what is inside the retention window, oldest first",
+    ],
+  ),
+  (
+    "fix revisions",
+    [
+      "fix revisions answers a merged fix's parent and a pull request's merge base; no git is missing_tool",
+    ],
+  ),
+  (
+    "pr snapshot",
+    [
+      "pr snapshot answers each PR's state, checks, review and comments from gh's file",
+    ],
+  ),
+  (
+    "pr watch",
+    [
+      "pr watch answers a verdict once, the change it sees, or TIMEOUT at its limit",
+      "pr watch on a stack: discovered from the current branch with git, ADVANCE, COMPLETE, missing_tool without git",
+      "every state upstream's playbooks name reads to its verdict",
+    ],
+  ),
+  (
+    "pr lint",
+    [
+      "pr lint checks the title pattern, the headings in order and the line cap",
+      "pr lint: the title pattern, the headings in order, empty ones, the cap",
+    ],
+  ),
+  (
+    "forge resolve",
+    [
+      "forge resolve answers origin with it on PATH and gh without, never running it",
+    ],
+  ),
+  (
+    "branch state",
+    [
+      "branch state reports the branch, commits ahead, diffstat and what is uncommitted",
+    ],
+  ),
+  (
+    "patch compare",
+    ["patch compare: a restack keeps the patch id, an edit names its file"],
+  ),
+  (
+    "botui slug",
+    [
+      "botui slug and check-url answer the slug and the URL's faults, nothing fetched",
+    ],
+  ),
+  (
+    "botui check-url",
+    [
+      "botui slug and check-url answer the slug and the URL's faults, nothing fetched",
+    ],
+  ),
+  (
+    "botui config",
+    [
+      "botui config previews, writes the key private once with --write, never echoing it, and its undo removes it",
+      "botui config refuses a bad URL, a missing key file and another config: bad_input, not_found, conflict",
+    ],
+  ),
+  (
+    "botui wake",
+    [
+      "botui wake answers the body's fields from a webhook_event block, refusing a body that is not an object",
+    ],
+  ),
+  (
+    "tailnet urls",
+    [
+      "tailnet urls reads tailscale status --json, and says so without tailscale",
+      "tailnet urls --probe GETs the node's own address with curl, unchecked without it",
+    ],
+  ),
+  (
     "coverage",
     [
       "coverage reports every skill's steps, and the audit has no fault", "a fault introduced into the inventory is found",
+    ],
+  ),
+  (
+    "diff stat",
+    [
+      "diff stat counts a branch's lines, files and branches, per commit, through the working tree",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "scope diff",
+    [
+      "scope diff lists files, hunks and symbols, and writes the uncommitted patch only with --write",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "comments scan",
+    [
+      "comments scan tags the comments a change adds and counts those removed since a ref",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "refs count",
+    [
+      "refs count lists a symbol's whole-word occurrences by kind", "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "history log",
+    [
+      "history log pairs reverts and fixups, and follows a path's symbol oldest first",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "prose lint",
+    [
+      "prose lint answers each tell by rule id and line, its paths checked under --root",
+      "the prose commands refuse: usage, bad_input, not_found",
+    ],
+  ),
+  (
+    "prose inventory",
+    [
+      "prose inventory measures agent-facing files and compares with an earlier answer",
+      "the prose commands refuse: usage, bad_input, not_found",
+    ],
+  ),
+  (
+    "text repeats",
+    [
+      "text repeats finds texts said twice and files with nothing new", "the prose commands refuse: usage, bad_input, not_found",
+    ],
+  ),
+  (
+    "ts scan",
+    [
+      "ts scan lists the tells and the switches without a never default", "the code scans refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "rules check",
+    [
+      "rules check finds unenforced and missing enforcers, by path and by git grep",
+      "rules check --exceptions names what each inline exception lacks", "the code scans refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "deps pin",
+    [
+      "deps pin reads each lockfile's pin and the patches that touch the package",
+      "the code scans refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "commits check",
+    [
+      "commits check runs the check at each commit in a scratch copy and names the first red",
+      "the commands that run a check refuse: usage, bad_input, not_found, missing_tool",
+    ],
+  ),
+  (
+    "idempotence check",
+    [
+      "idempotence check names each file the second run changed, and never writes the state",
+      "the commands that run a check refuse: usage, bad_input, not_found, missing_tool",
+    ],
+  ),
+  (
+    "findings rerun",
+    [
+      "findings rerun answers each finding's fresh output beside the reported one",
+      "the commands that run a check refuse: usage, bad_input, not_found, missing_tool",
     ],
   ),
 ]

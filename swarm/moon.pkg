@@ -1,0 +1,8 @@
+// swarm's result check, pure: whether a worker's result records the SHAs and
+// the method its brief names and carries one status, and which slices have
+// a result that counts.
+import {
+  "pstack-cli/evals",
+}
+
+proof_enabled = true

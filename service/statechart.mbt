@@ -33,7 +33,7 @@ fn line_one(text : String) -> String {
 /// there.
 async fn probe(name : String, args : Array[String]) -> String {
   let ran = program(name, args) catch { _ => return "" }
-  ran.out + ran.err
+  ran.stdout() + ran.stderr()
 }
 
 ///|
@@ -66,11 +66,10 @@ async fn find_engine(ask : @statechart.Ask) -> Engine {
   let lean_sysroot = if ask.lean_sysroot != "" {
     ask.lean_sysroot
   } else {
-    match
-      (program("lean", ["--print-prefix"]) catch {
-        _ => { code: 1, out: "", err: "", }
-      }) {
-      { code: 0, out, .. } => line_one(out)
+    try program("lean", ["--print-prefix"]) catch {
+      _ => ""
+    } noraise {
+      { code: 0, .. } as ran => line_one(ran.stdout())
       _ => ""
     }
   }
@@ -291,24 +290,6 @@ async fn lake_root(file : String) -> String {
 }
 
 ///|
-/// Copies the folder `from` to `to`, files and folders, but its `.lake`
-/// build output and `.git`.
-async fn copy_tree(from : String, to : String) -> Unit {
-  @fs.mkdir(to, recursive=true, allow_existing=true)
-  for name in @fs.readdir(from, include_hidden=true) {
-    if name == ".lake" || name == ".git" {
-      continue
-    }
-    let source = "\{from}/\{name}"
-    if @fs.kind(source) is Directory {
-      copy_tree(source, "\{to}/\{name}")
-    } else {
-      @fs.write_binary("\{to}/\{name}", @fs.read_binary(source))
-    }
-  }
-}
-
-///|
 /// The name of the file the run's record is kept in, beside what the
 /// engine wrote: the run's arguments, which `handoff` and `view-check` read.
 let run_record : String = "pstack-cli-run.json"
@@ -379,7 +360,7 @@ async fn engine_run(
       )
     }
     let real = @fs.realpath(ask.input)
-    copy_tree(root, "\{scratch}/package")
+    copy_tree(root, "\{scratch}/package", [], except=[".lake", ".git"])
     input = "\{scratch}/package" + real[root.length():].to_owned()
   }
   let ran = program(
@@ -394,7 +375,7 @@ async fn engine_run(
     Invalid =>
       return @core.Answer::refuse(
         BadInput,
-        "the engine refused the run (exit \{ran.code}): \{ran.err.trim(chars=" \n").to_owned()}",
+        "the engine refused the run (exit \{ran.code}): \{ran.stderr().trim(chars=" \n").to_owned()}",
         "fix what it names in the spec, config, view or theorem, then run it again: nothing was written",
       )
     Stopped =>
@@ -591,7 +572,7 @@ async fn statechart_view_check(ask : @statechart.Ask) -> @core.Answer {
     if ran.code != 0 {
       @core.Answer::refuse(
         BadInput,
-        "the engine could not check the run again (exit \{ran.code}): \{ran.err.trim(chars=" \n").to_owned()}",
+        "the engine could not check the run again (exit \{ran.code}): \{ran.stderr().trim(chars=" \n").to_owned()}",
         "fix what it names, or run the spec again with `statechart run`",
       )
     } else {
@@ -715,11 +696,11 @@ async fn statechart_render(ask : @statechart.Ask) -> @core.Answer {
       write_failed(
         ask.out,
         Failure::Failure(
-          "Pele's render stopped (exit \{ran.code}): \{ran.err.trim(chars=" \n").to_owned()}",
+          "Pele's render stopped (exit \{ran.code}): \{ran.stderr().trim(chars=" \n").to_owned()}",
         ),
       )
     } else {
-      let rendered = @json.parse(ran.out)
+      let rendered = @json.parse(ran.stdout())
       let written = []
       let refused = []
       if rendered is Array(items) {

@@ -1,10 +1,4 @@
 ///|
-/// The commit `rev` names in `repo`, in full; empty when it names none.
-async fn commit_of(repo : String, rev : String) -> String raise Missing {
-  git_out(repo, ["rev-parse", "--verify", "--quiet", "\{rev}^{commit}"])
-}
-
-///|
 /// `verify coverage`, `sync-diff` and `scope`: reads the skill's
 /// `SKILL.md` and its repository with git (local objects only, never a
 /// fetch), asks the verify package, and writes the coverage record only

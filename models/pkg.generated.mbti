@@ -1,0 +1,38 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/models"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn cross_judge(Array[String], String) -> String?
+
+pub fn family(String) -> String
+
+pub fn is_alias(String) -> Bool
+
+pub fn line_of(String, String) -> Array[String]?
+
+pub fn settings_paths(String, String) -> Array[String]
+
+pub fn vendor(String) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Role {
+  ArenaRunners
+  ArenaCrossJudge
+  SwarmWorkers
+}
+pub fn Role::all() -> Array[Self]
+pub fn Role::default(Self) -> Array[String]
+pub fn Role::label(Self) -> String
+pub fn Role::name(Self) -> String
+pub fn Role::parse(String) -> Self?
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,3 @@
+// Paths, pure: whether a path matches a glob, as the commands that take
+// `--files` or `--paths` read one. The service walks the tree.
+proof_enabled = true

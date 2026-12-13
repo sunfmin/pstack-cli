@@ -17,3 +17,19 @@
 - **Run record**: pstack-cli-run.json, the arguments `statechart run` wrote beside the engine's output, which `handoff` and `view-check` read.
 - **Coverage record**: the `pstack-cli-coverage` block of a verify skill's SKILL.md: its sync commit, covered files and symbols, verification files, and why it is blocked.
 - **Sync commit**: the commit a verify skill's check last matched; `verify sync-diff` diffs the covered code from it.
+- **Harness**: an agent tool pstack runs in (Cursor, Claude Code, Pi, Codex, OpenCode, Antigravity), with its own settings, skill and transcript paths, in `harness/`.
+- **Settings file**: the per-role model file setup-pstack writes for a harness, pstack-models.md (an .mdc rule in Cursor).
+- **Detected slug**: a model slug the harness's subagent tool accepts, listed by the agent; `settings apply` writes no other.
+- **Benny pack**: upstream's `automations/benny/` directory, which setup merges into a target repository at `.cursor/automations/benny/`; `benny pack sync` compares and copies it.
+- **Source coordinates**: a Benny run's frozen `SOURCE_CHANNEL_ID` and `SOURCE_THREAD_TS`, from its trigger and configuration (`benny coords`).
+- **Marker**: the configured string that ends Benny's triage verdict, `[benny:bug]`, `[benny:performance]` or `[benny:other]`, with `tracker=<url>` on the first two; `benny marker` renders it, `benny verdict` trusts it only from the triage identity under the source thread.
+- **PR file**: the JSON the user's own `gh pr view|list --json` wrote, the only place the `pr` commands read pull requests from.
+- **Verdict**: watch-pr's word on a pull request (`READY`, `WAITING`, `BLOCKER`, `MERGED`) or a stack (`WAITING`, `ADVANCE`, `BLOCKER`, `COMPLETE`); a posted verdict is a verifier's `PASS`, `PASS+NOTES` or `FAIL` comment.
+- **Stack**: pull requests each based on the one below's branch; a queued stack is the frozen bottom-to-top list shipping lands.
+- **Patch id**: `git patch-id --stable` of a patch: equal ids mean a restack left the change as the verdict saw it.
+- **Routine**: a webhook routine of the bot platform: a POST to its URL wakes the bot with the JSON body. Its folder slug is the secret's connector.
+- **Sender key**: the routine's secret the UI's server sends; read only from the connector's credential file, written only to the UI's config.
+- **Node**: this machine on the tailnet, as `tailscale status --json` says it is.
+- **Run** (of a decision log, not a step's **Runs**): one agent conversation's stretch of a decision log, from its `start` row (or the first row) to the next run's.
+- **Capture**: a trace artifact `trace load` reads: a cpuprofile, a Chrome trace or a heap snapshot.
+- **Hold**: how long a video slide is fully on screen, the fades aside: at least a second per three words it adds.

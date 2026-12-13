@@ -1,3 +1,9 @@
-// benchmark-checklist's A/B comparison, pure: whether the runs are enough
-// evidence, and what they say when they are. It never names a limiter.
+// benchmark-checklist, pure: whether A/B runs are enough evidence and what
+// they say, whether the host is quiet enough to measure on, and the
+// arithmetic that says whether a result breaks a limit. It never names a
+// limiter.
+import {
+  "moonbitlang/core/string",
+}
+
 proof_enabled = true

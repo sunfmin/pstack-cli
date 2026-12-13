@@ -1,0 +1,10 @@
+// make-bot-ui's fixed steps, pure: a routine's folder slug, the webhook
+// URL's shape, the server config's text, a wake's body, and the tailnet URLs
+// read from `tailscale status --json`. The service reads and writes.
+import {
+  "pstack-cli/decisions",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+
+proof_enabled = true

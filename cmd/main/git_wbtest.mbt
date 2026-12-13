@@ -248,9 +248,48 @@ async test "the binary runs git only to read: no fetch, push, pull or write" {
     bin,
   )
   assert_eq(code, 0)
+  let target = benny_repo()
+  let config = ".cursor/benny/configuration.yaml"
+  for
+    args in [
+      [
+        "benny", "committed", "--target", target, "--branch", "main", "--config",
+        config,
+      ],
+      [
+        "benny",
+        "artifacts",
+        "check",
+        "--target",
+        target,
+        "--config",
+        "\{target}/\{config}",
+      ],
+      [
+        "fix", "revisions", "--repo", repo, "--pr-base", "main", "--pr-head", "HEAD",
+      ],
+      ["branch", "state", "--repo", repo],
+      ["patch", "compare", "--repo", repo, "--a", "HEAD", "--b", "HEAD"],
+      ["forge", "resolve", "--repo", repo],
+    ] {
+    let (code, _, _) = run_with_path(args, home, bin)
+    assert_eq(code, 0, msg=args.join(" "))
+  }
+  for
+    args in [
+      ["diff", "stat", "--base", "main"],
+      ["scope", "diff", "--base", "main", "--symbols"],
+      ["comments", "scan", "--base", "main", "--since", "main"],
+      ["refs", "count", "--symbol", "a"],
+      ["history", "log", "--since", "2000-01-01", "--reverts"],
+    ] {
+    let (code, out, _) = run_with_path(args + ["--repo", repo], home, bin)
+    assert_eq(code, 0, msg=out)
+  }
   let reads = [
     "rev-parse", "symbolic-ref", "worktree list", "log", "merge-base", "status",
-    "rev-list", "ls-tree",
+    "rev-list", "ls-tree", "ls-files", "diff", "patch-id", "remote get-url", "-c core.quotePath=false diff",
+    "-c core.quotePath=false log", "-c core.quotePath=false grep",
   ]
   let calls = @fs.read_text(log)
     .split("\n")

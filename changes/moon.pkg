@@ -1,0 +1,9 @@
+// What git said of a change, pure: a unified diff read into files, hunks and
+// lines; its size and branches; the comments it adds or removes; the places
+// a symbol is named; and the log's commits, reverts and fixups. The service
+// runs git and passes in what it printed.
+import {
+  "moonbitlang/core/string",
+}
+
+proof_enabled = true

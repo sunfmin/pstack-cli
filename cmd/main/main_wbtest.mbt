@@ -56,8 +56,11 @@ async test "doctor answers its findings, exit 0" {
   assert_eq(code, 0)
   let answer : @core.Answer = @json.from_json(@json.parse(out))
   guard answer is Doctor(findings~) else { fail(out) }
-  assert_eq(findings.length(), 2)
-  assert_true(findings[0].finding.contains("git"))
+  let named = findings.map(f => f.finding)
+  assert_true(named.length() >= 8, msg=named.join("; "))
+  assert_true(named[0].contains("`git`"))
+  assert_true(named.iter().any(f => f.contains("`ffmpeg`")))
+  assert_true(named.iter().any(f => f.contains("`sh`")))
 }
 
 ///|
@@ -106,9 +109,75 @@ async test "every command refuses an option it does not take, exit 2" {
       ["decision", "log"],
       ["decision", "check"],
       ["decision", "unlog"],
+      ["decision", "runs"],
+      ["decision", "evidence"],
+      ["transcript", "actions"],
+      ["eval", "opens"],
+      ["eval", "blind"],
+      ["eval", "blind-check"],
+      ["eval", "scorecard"],
       ["bench", "compare"],
+      ["bench", "host"],
+      ["bench", "bound"],
+      ["models", "resolve"],
+      ["swarm", "check"],
       ["worktree", "inventory"],
+      ["worktree", "alloc"],
+      ["disk", "snapshot"],
+      ["trace", "load"],
+      ["trace", "diff"],
+      ["image", "diff"],
+      ["video", "render"],
+      ["video", "check"],
       ["upstream", "diff"],
+      ["settings", "show"],
+      ["settings", "get"],
+      ["settings", "apply"],
+      ["skills", "find"],
+      ["skill", "check"],
+      ["skill", "lint"],
+      ["skill", "locate"],
+      ["skill", "fork"],
+      ["harness", "detect"],
+      ["featuremap", "check"],
+      ["evidence", "check"],
+      ["benny", "config", "check"],
+      ["benny", "config", "init"],
+      ["benny", "coords"],
+      ["benny", "verdict"],
+      ["benny", "marker"],
+      ["benny", "pack", "sync"],
+      ["benny", "settings", "enable"],
+      ["benny", "prompt", "render"],
+      ["benny", "committed"],
+      ["benny", "artifacts", "prune"],
+      ["benny", "artifacts", "check"],
+      ["fix", "revisions"],
+      ["pr", "snapshot"],
+      ["pr", "watch"],
+      ["pr", "lint"],
+      ["forge", "resolve"],
+      ["branch", "state"],
+      ["patch", "compare"],
+      ["botui", "slug"],
+      ["botui", "check-url"],
+      ["botui", "config"],
+      ["botui", "wake"],
+      ["tailnet", "urls"],
+      ["diff", "stat"],
+      ["scope", "diff"],
+      ["comments", "scan"],
+      ["refs", "count"],
+      ["history", "log"],
+      ["prose", "lint"],
+      ["prose", "inventory"],
+      ["text", "repeats"],
+      ["ts", "scan"],
+      ["rules", "check"],
+      ["deps", "pin"],
+      ["commits", "check"],
+      ["idempotence", "check"],
+      ["findings", "rerun"],
     ] {
     let (code, out, _) = run_isolated(words + ["--no-such-option"], home)
     assert_eq(code, 2, msg=words.join(" "))
