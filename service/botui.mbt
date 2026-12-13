@@ -1,14 +1,4 @@
 ///|
-/// The refusal of a webhook URL that is not the routine's.
-fn bad_url(url : String, faults : Array[String]) -> @core.Answer {
-  @core.Answer::refuse(
-    BadInput,
-    "`\{url}` is not a routine's webhook URL: \{faults.join("; ")}",
-    "copy the URL again from the routine's panel (Cmd+Shift+I, Routines): it is `\{@botui.webhook_prefix}<id>` with no query string",
-  )
-}
-
-///|
 /// `botui config`: reads the sender key from the connector's credential
 /// file and writes `{url, key}` into the UI's directory, private to the
 /// user, only with `--write`. The key is never in the answer. A config
@@ -19,9 +9,12 @@ async fn botui_config(
   key_file : String,
   write : Bool,
 ) -> @core.Answer {
-  let faults = @botui.url_faults(url)
-  if faults.length() > 0 {
-    return bad_url(url, faults)
+  if @botui.webhook(url) is Err(faults) {
+    return @core.Answer::refuse(
+      BadInput,
+      "`\{url}` is not a routine's webhook URL: \{faults.join("; ")}",
+      "copy the URL again from the routine's panel (Cmd+Shift+I, Routines): it is `\{@botui.webhook_prefix}<id>` with no query string",
+    )
   }
   let is_dir = (@fs.kind(dir) catch { _ => Unknown }) is Directory
   if !is_dir {
@@ -135,7 +128,6 @@ async fn tailnet_urls(port : Int32, probe : Bool) -> @core.Answer {
       "run `tailscale status` yourself to see why; if the daemon is not running, start it, then \{tailnet_up}",
     )
   }
-  let urls = node.urls(port)
   let unchecked = []
   let probed = if probe && node.online() && node.ipv4 != "" {
     let target = "http://\{node.ipv4}:\{port}/"
@@ -172,14 +164,14 @@ async fn tailnet_urls(port : Int32, probe : Bool) -> @core.Answer {
     "host_name": js(node.host_name),
     "dns_name": js(node.dns_name),
     "ipv4": js(node.ipv4),
-    "urls": Json::array(urls.map(js)),
+    "urls": js(node.urls(port)),
     "probe": probed,
     "next": if node.online() {
       Json::null()
     } else {
       js(tailnet_up)
     },
-    "unchecked": Json::array(unchecked.map(js)),
+    "unchecked": js(unchecked),
   })
 }
 
@@ -201,11 +193,14 @@ fn botui_slug(name : String) -> @core.Answer {
 /// `botui check-url`: whether the pasted URL is the routine's webhook URL. A
 /// wrong one is an answer, exit 0; nothing is fetched.
 fn botui_check_url(url : String) -> @core.Answer {
-  let faults = @botui.url_faults(url)
+  let (id, faults) = match @botui.webhook(url) {
+    Ok(id) => (Some(id), [])
+    Err(faults) => (None, faults)
+  }
   @core.Answer::report({
     "url": js(url),
-    "ok": js(faults.length() == 0),
-    "id": @core.optional_json(@botui.webhook_id(url)),
-    "faults": Json::array(faults.map(js)),
+    "ok": js(faults.is_empty()),
+    "id": @core.optional_json(id),
+    "faults": js(faults),
   })
 }

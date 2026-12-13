@@ -9,19 +9,21 @@ test "slug kebab-cases a routine name" {
 }
 
 ///|
-test "url_faults takes only the routine's webhook URL" {
+test "webhook takes only the routine's webhook URL, naming each fault" {
   let good = "https://api2.cursor.sh/automations/webhook/abc_DEF-123"
-  assert_eq(@botui.url_faults(good), [])
-  assert_eq(@botui.webhook_id(good), Some("abc_DEF-123"))
-  assert_eq(@botui.url_faults(good + "?x=1").length(), 1)
-  assert_eq(@botui.url_faults(good + "#f").length(), 1)
-  assert_eq(@botui.webhook_id(good + "?x=1"), None)
-  assert_eq(
-    @botui.url_faults("http://api2.cursor.sh/automations/webhook/abc").length(),
-    1,
-  )
-  assert_eq(@botui.url_faults(@botui.webhook_prefix).length(), 1)
-  assert_eq(@botui.url_faults(good + "/more").length(), 1)
+  assert_eq(@botui.webhook(good), Ok("abc_DEF-123"))
+  let faults = fn(url) {
+    match @botui.webhook(url) {
+      Ok(_) => 0
+      Err(f) => f.length()
+    }
+  }
+  assert_eq(faults(good + "?x=1"), 1)
+  assert_eq(faults(good + "#f"), 1)
+  assert_eq(faults(good + "#f?x"), 2)
+  assert_eq(faults("http://api2.cursor.sh/automations/webhook/abc"), 1)
+  assert_eq(faults(@botui.webhook_prefix), 1)
+  assert_eq(faults(good + "/more"), 1)
 }
 
 ///|

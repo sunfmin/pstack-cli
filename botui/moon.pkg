@@ -4,6 +4,7 @@
 import {
   "pstack-cli/decisions",
   "moonbitlang/core/json",
+  "moonbitlang/core/string",
 }
 
 proof_enabled = true

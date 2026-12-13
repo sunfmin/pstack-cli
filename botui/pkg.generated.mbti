@@ -20,13 +20,11 @@ pub fn slug(String) -> String
 
 pub fn undo_config(String) -> String
 
-pub fn url_faults(String) -> Array[String]
-
 pub fn valid_port(Int32) -> Bool
 
 pub fn wake(String) -> Result[@json.Json, String]
 
-pub fn webhook_id(String) -> String?
+pub fn webhook(String) -> Result[String, Array[String]]
 
 pub let webhook_prefix : String
 

@@ -86,25 +86,18 @@ fn botui_request(
   args : @argparse.Matches,
 ) -> Result[@core.Request, @core.Answer] {
   let verb = value(args, "verb")
-  let need = fn(names : Array[String]) -> @core.Answer? {
-    if names.iter().any(n => value(args, n) == "") {
-      Some(
-        @core.Answer::usage(
-          "`botui \{verb}` takes \{names.map(n => "`--\{n}`").join(", ")}",
-        ),
-      )
-    } else {
-      None
-    }
-  }
   let names = match verb {
     "slug" => ["name"]
     "check-url" => ["url"]
     "config" => ["dir", "url", "key-file"]
     _ => ["event"]
   }
-  if need(names) is Some(refused) {
-    return Err(refused)
+  if names.iter().any(n => value(args, n) == "") {
+    return Err(
+      @core.Answer::usage(
+        "`botui \{verb}` takes \{names.map(n => "`--\{n}`").join(", ")}",
+      ),
+    )
   }
   Ok(
     match verb {

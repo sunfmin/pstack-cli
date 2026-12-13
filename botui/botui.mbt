@@ -47,11 +47,11 @@ pub fn slug(name : String) -> String {
 }
 
 ///|
-/// What is wrong with `url` as a routine's webhook URL:
+/// The webhook id of `url` when it is a routine's webhook URL:
 /// `https://api2.cursor.sh/automations/webhook/<id>`, the id one path
 /// segment of ASCII letters, digits, `-` and `_`, with no query string or
-/// fragment. Empty when right.
-pub fn url_faults(url : String) -> Array[String] {
+/// fragment. `Err` names each fault.
+pub fn webhook(url : String) -> Result[String, Array[String]] {
   let out = []
   if url.contains("?") {
     out.push("the URL has a query string: copy it from the routine without one")
@@ -61,17 +61,14 @@ pub fn url_faults(url : String) -> Array[String] {
       "the URL has a fragment (`#…`): copy it from the routine without one",
     )
   }
-  let bare = match url.find("?") {
-    Some(i) => url[:i].to_owned()
-    None => url
+  let end = url.find("?").unwrap_or(url.length())
+  let end = match url.find("#") {
+    Some(i) if i < end => i
+    _ => end
   }
-  let bare = match bare.find("#") {
-    Some(i) => bare[:i].to_owned()
-    None => bare
-  }
-  guard bare.strip_prefix(webhook_prefix) is Some(id) else {
+  guard url[:end].strip_prefix(webhook_prefix) is Some(id) else {
     out.push("the URL does not start with `\{webhook_prefix}`")
-    return out
+    return Err(out)
   }
   if id == "" {
     out.push("the URL has no webhook id after `\{webhook_prefix}`")
@@ -82,16 +79,11 @@ pub fn url_faults(url : String) -> Array[String] {
       "the webhook id `\{id}` is not one path segment of letters, digits, `-` and `_`",
     )
   }
-  out
-}
-
-///|
-/// The webhook id of a right URL; `None` when `url_faults` finds any.
-pub fn webhook_id(url : String) -> String? {
-  if url_faults(url).length() > 0 {
-    return None
+  if out.length() > 0 {
+    Err(out)
+  } else {
+    Ok(id.to_owned())
   }
-  url.strip_prefix(webhook_prefix).map(id => id.to_owned())
 }
 
 ///|
@@ -254,14 +246,9 @@ pub fn Node::online(self : Node) -> Bool {
 /// name's, then the 100.x address's, over HTTP; each only when the node has
 /// it.
 pub fn Node::urls(self : Node, port : Int32) -> Array[String] {
-  let out = []
-  if self.dns_name != "" {
-    out.push("http://\{self.dns_name}:\{port}")
-  }
-  if self.ipv4 != "" {
-    out.push("http://\{self.ipv4}:\{port}")
-  }
-  out
+  [self.dns_name, self.ipv4]
+  .filter(host => host != "")
+  .map(host => "http://\{host}:\{port}")
 }
 
 ///|
@@ -269,15 +256,9 @@ pub fn Node::urls(self : Node, port : Int32) -> Array[String] {
 /// no response, or anything that is not a status.
 pub fn http_status(out : String) -> Int32? {
   let s = out.trim(chars=" \r\n")
-  guard s.length() == 3 && s.iter().all(c => c >= '0' && c <= '9') else {
-    return None
-  }
-  let n = (s[0].to_int() - 48) * 100 +
-    (s[1].to_int() - 48) * 10 +
-    (s[2].to_int() - 48)
-  if n >= 100 {
-    Some(n)
-  } else {
-    None
+  guard s.length() == 3 else { return None }
+  match (Some(@string.parse_int(s)) catch { _ => None }) {
+    Some(n) if n >= 100 => Some(n)
+    _ => None
   }
 }
