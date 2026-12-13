@@ -107,13 +107,15 @@ pub(all) struct Finding {
 
 ///|
 /// One run's stretch of rows: from a `start` row (or the first row) to the
-/// row before the next `start`, by line, with its first and last `ts`.
+/// row before the next `start`, by line, with its first and last `ts`, and
+/// who it is: its `start` row's evidence, empty for a first run without one.
 #derive(Eq, Debug, ToJson)
 pub(all) struct Run {
   first_line : Int32
   last_line : Int32
   first_ts : String
   last_ts : String
+  by : String
 }
 
 ///|
@@ -204,6 +206,11 @@ pub fn check(text : String) -> Checked {
           last_line: n,
           first_ts: cells[0],
           last_ts: cells[0],
+          by: if cells[1] == "start" {
+            cells[4]
+          } else {
+            ""
+          },
         })
       }
     }
@@ -225,7 +232,8 @@ pub fn shell_quote(arg : String) -> String {
 }
 
 ///|
-/// What `decision` is asked: one of its verbs, on one log.
+/// What `decision` is asked: one of its verbs, on one log. Each field a verb
+/// does not take is empty.
 #derive(Eq, Debug, ToJson, FromJson)
 pub(all) struct Ask {
   verb : String
@@ -239,6 +247,12 @@ pub(all) struct Ask {
   size : Int32
   tail : String
   write : Bool
+  /// For `runs`: who this run is, as its `start` rows' evidence names it.
+  run : String
+  /// For `runs`: how many of the last rows to answer.
+  last : Int32
+  /// For `evidence`: the repository commits and relative paths resolve in.
+  repo : String
 }
 
 ///|

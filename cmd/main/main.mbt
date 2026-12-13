@@ -85,6 +85,7 @@ fn manual() -> @help.Help[Command] {
   .constant("max_days", @recall.max_days)
   .constant("default_limit", @recall.default_limit)
   .constant("min_runs", @bench.min_runs)
+  .constant("default_last", @decisions.default_last)
   .constant("recent_chat_days", @worktrees.recent_chat_days)
   |> skill_topics
 }

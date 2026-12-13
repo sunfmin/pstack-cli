@@ -60,6 +60,18 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "decision runs",
+    [
+      "decision runs splits a log into runs, and answers this run's rows and the rows since",
+    ],
+  ),
+  (
+    "decision evidence",
+    [
+      "decision evidence resolves commits, paths and file:line, and names the rest",
+    ],
+  ),
+  (
     "bench compare",
     [
       "bench compare answers a verdict from a runs file, and insufficient with its gaps",

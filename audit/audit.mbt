@@ -4969,14 +4969,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "When a run adds to a log with rows, first read its last rows to see whether another run wrote since.",
-        kind: Planned(
-          "pstack-cli decision runs --log decisions.tsv", "Splits the log at its `start` rows into runs, prints each run's ts range and the last rows; deterministic over the TSV.",
+        kind: Runs(
+          "pstack-cli decision runs --log decisions.tsv --run <agent-id>",
         ),
       },
       {
         step: "Write a `start` row naming the ts range of the prior rows this run did not write, with this run's agent id as evidence.",
-        kind: Planned(
-          "pstack-cli decision runs --log decisions.tsv", "Computes the ts range of rows since this run's last row for the `start` row's text; the row is then written with `decision log`.",
+        kind: Runs(
+          "pstack-cli decision runs --log decisions.tsv --run <agent-id>",
         ),
       },
       {
@@ -5005,8 +5005,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Audit: find this run's stretches of rows, from each of its `start` rows (or the first row) to the next run's `start`.",
-        kind: Planned(
-          "pstack-cli decision runs --log decisions.tsv", "Same run split as above, answering the row ranges a given run owns.",
+        kind: Runs(
+          "pstack-cli decision runs --log decisions.tsv --run <agent-id>",
         ),
       },
       {
@@ -5017,8 +5017,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Audit: check each row's evidence resolves (commit SHA exists, path exists) and shows what the row claims.",
-        kind: Planned(
-          "pstack-cli decision evidence --log decisions.tsv", "Resolves each evidence pointer that is a commit SHA, file:line or path and lists the ones that do not resolve; whether it shows the claim stays judgment.",
+        kind: Runs(
+          "pstack-cli decision evidence --log decisions.tsv --run <agent-id>",
         ),
       },
       {

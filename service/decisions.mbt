@@ -4,6 +4,8 @@
 async fn decision(ask : @decisions.Ask) -> @core.Answer {
   let before = read_text_or_empty(ask.log)
   match ask.verb {
+    "runs" => decision_runs(ask, before)
+    "evidence" => decision_evidence(ask, before)
     "check" => {
       let checked = @decisions.check(before)
       @core.Answer::report({
@@ -125,4 +127,130 @@ fn write_failed(path : String, e : Error) -> @core.Answer {
     "could not write `\{path}`: \{e}",
     "check the directory exists and is writable, then run it again: nothing was changed",
   )
+}
+
+///|
+/// `decision runs`: the log split into runs at its `start` rows, its last
+/// rows, and for `--run` the runs it owns and the rows since its last.
+fn decision_runs(ask : @decisions.Ask, text : String) -> @core.Answer {
+  let checked = @decisions.check(text)
+  let rows = @decisions.rows(text)
+  let mine = @decisions.mine(checked.runs, rows, ask.run)
+  @core.Answer::report({
+    "log": js(ask.log),
+    "rows": js(checked.rows),
+    "runs": js(checked.runs),
+    "last_rows": js(@decisions.last_rows(rows, ask.last)),
+    "run": if ask.run == "" {
+      Json::null()
+    } else {
+      js(ask.run)
+    },
+    "owned": js(mine.owned),
+    "since": match mine.since {
+      Some(s) => js(s)
+      None => Json::null()
+    },
+    "start_decision": match mine.since {
+      Some(s) => js(@decisions.start_text(s))
+      None => Json::null()
+    },
+  })
+}
+
+///|
+/// `decision evidence`: each row's evidence pointers, resolved on this
+/// machine: a commit by `git cat-file`, a path or `file:line` under the
+/// repository. What is not a pointer it can resolve is listed apart.
+async fn decision_evidence(ask : @decisions.Ask, text : String) -> @core.Answer {
+  let all = @decisions.rows(text)
+  let rows = if ask.run == "" {
+    all
+  } else {
+    let checked = @decisions.check(text)
+    @decisions.rows_of(all, @decisions.mine(checked.runs, all, ask.run).owned)
+  }
+  let in_git = rows
+    .iter()
+    .any(r => @decisions.pointers(r.evidence).iter().any(p => p.1 is Commit(_))) &&
+    git_out(ask.repo, ["rev-parse", "--git-dir"]) != ""
+  let resolved = []
+  let unresolved = []
+  let by_hand = []
+  let no_evidence = []
+  for r in rows {
+    let ps = @decisions.pointers(r.evidence)
+    if ps.length() == 0 {
+      no_evidence.push(js(r.line))
+    }
+    for p in ps {
+      let (text, pointer) = p
+      let entry = fn(why : String) -> Json {
+        {
+          "line": js(r.line),
+          "pointer": js(text),
+          "kind": js(pointer.kind()),
+          "why": js(why),
+        }
+      }
+      let why = match pointer {
+        Commit(sha) =>
+          if !in_git {
+            Some("`\{ask.repo}` is not a git repository")
+          } else if git(ask.repo, ["cat-file", "-e", "\{sha}^{commit}"]).0 == 0 {
+            None
+          } else {
+            Some("no commit `\{sha}` in `\{ask.repo}`")
+          }
+        Path(path) =>
+          if (@fs.exists(under(ask.repo, path)) catch { _ => false }) {
+            None
+          } else {
+            Some("no file or directory `\{path}` under `\{ask.repo}`")
+          }
+        FileLine(path, n) =>
+          match
+            (Ok(@fs.read_text(under(ask.repo, path))) catch { e => Err(e) }) {
+            Ok(body) =>
+              if @decisions.has_line(body, n) {
+                None
+              } else {
+                Some("`\{path}` has no line \{n}")
+              }
+            Err(_) => Some("no file `\{path}` under `\{ask.repo}`")
+          }
+        Other(_) => {
+          by_hand.push(
+            entry(
+              "not a commit, path or file:line: a PR, URL or phrase only a reader can follow",
+            ),
+          )
+          continue
+        }
+      }
+      match why {
+        None => resolved.push(entry("resolves"))
+        Some(why) => unresolved.push(entry(why))
+      }
+    }
+  }
+  @core.Answer::report({
+    "log": js(ask.log),
+    "repo": js(ask.repo),
+    "rows": js(rows.length()),
+    "resolved": Json::array(resolved),
+    "unresolved": Json::array(unresolved),
+    "by_hand": Json::array(by_hand),
+    "no_evidence": Json::array(no_evidence),
+  })
+}
+
+///|
+/// `path` read from `dir`: itself when absolute.
+fn under(dir : String, path : String) -> String {
+  if path.has_prefix("/") {
+    path
+  } else {
+    "\{dir}/\{path}"
+  }
 }

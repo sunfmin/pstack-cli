@@ -3,6 +3,7 @@ import {
   "pstack-cli/catalog",
   "pstack-cli/clock",
   "pstack-cli/core",
+  "pstack-cli/decisions",
   "pstack-cli/audit",
   "pstack-cli/help",
   "pstack-cli/output",

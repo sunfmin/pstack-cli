@@ -15,13 +15,31 @@ pub fn clean(String) -> String
 
 pub let columns : Int32
 
+pub let default_last : Int32
+
+pub fn has_line(String, Int32) -> Bool
+
 pub let header : String
+
+pub fn last_rows(Array[Row], Int32) -> Array[Row]
 
 pub fn may_cut(String, Int32, String) -> Bool
 
+pub fn mine(FixedArray[Run], Array[Row], String) -> Mine
+
+pub fn pointer(String) -> Pointer
+
+pub fn pointers(String) -> Array[(String, Pointer)]
+
 pub fn row(String, String, String, String, String, String) -> String
 
+pub fn rows(String) -> Array[Row]
+
+pub fn rows_of(Array[Row], Array[Run]) -> Array[Row]
+
 pub fn shell_quote(String) -> String
+
+pub fn start_text(Run) -> String
 
 pub fn tail_id(String) -> String
 
@@ -51,6 +69,9 @@ pub(all) struct Ask {
   size : Int32
   tail : String
   write : Bool
+  run : String
+  last : Int32
+  repo : String
 }
 
 #derive(Eq, @debug.Debug)
@@ -67,12 +88,39 @@ pub(all) struct Finding {
   fix : String
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct Mine {
+  owned : Array[Run]
+  since : Run?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Pointer {
+  Commit(String)
+  FileLine(String, Int32)
+  Path(String)
+  Other(String)
+}
+pub fn Pointer::kind(Self) -> String
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Row {
+  line : Int32
+  ts : String
+  phase : String
+  decision : String
+  why : String
+  evidence : String
+  result : String
+}
+
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Run {
   first_line : Int32
   last_line : Int32
   first_ts : String
   last_ts : String
+  by : String
 }
 
 // Type aliases
