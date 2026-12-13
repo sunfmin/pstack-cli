@@ -5,6 +5,7 @@ import {
   "pstack-cli/decisions",
   "pstack-cli/recall",
   "pstack-cli/benny",
+  "pstack-cli/prs",
   "moonbitlang/core/json",
 }
 

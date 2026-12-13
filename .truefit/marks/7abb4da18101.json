@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "`forge resolve` looks `origin` up on PATH and never runs it.",
+  "source": "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:13",
+  "why": "a fixed bound on what the tool does, kept by a real-binary test"
+}

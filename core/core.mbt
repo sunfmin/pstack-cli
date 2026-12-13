@@ -23,6 +23,26 @@ pub(all) enum Request {
   /// `pstack-cli fix revisions`: a fix's baseline and patched revisions,
   /// from a merged `commit` or a pull request's `base` and `head`.
   FixRevisions(repo~ : String, commit~ : String, base~ : String, head~ : String)
+  /// `pstack-cli pr snapshot`: the gh file, the PR (0 for every one in it),
+  /// the trunk.
+  PrSnapshot(view~ : String, pr~ : Int32, trunk~ : String)
+  /// `pstack-cli pr watch`.
+  PrWatch(@prs.Watch)
+  /// `pstack-cli pr lint`: the title, the body file.
+  PrLint(title~ : String, body~ : String)
+  /// `pstack-cli forge resolve`.
+  ForgeResolve(repo~ : String)
+  /// `pstack-cli branch state`.
+  BranchState(repo~ : String, base~ : String)
+  /// `pstack-cli patch compare`: two revisions, each with the base its
+  /// patch is taken against (empty for its parent).
+  PatchCompare(
+    repo~ : String,
+    a~ : String,
+    b~ : String,
+    a_base~ : String,
+    b_base~ : String,
+  )
 }
 
 ///|

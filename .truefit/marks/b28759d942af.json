@@ -1,0 +1,6 @@
+{
+  "mark": "promise",
+  "sentence": "`pr watch` re-reads that file while the user's loop refreshes it, and answers within its `--limit`.",
+  "source": "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:12",
+  "why": "a fixed bound on what the tool does, kept by a real-binary test"
+}

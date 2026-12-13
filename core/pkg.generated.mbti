@@ -7,6 +7,7 @@ import {
   "pstack-cli/benny",
   "pstack-cli/decisions",
   "pstack-cli/help",
+  "pstack-cli/prs",
   "pstack-cli/recall",
 }
 
@@ -82,6 +83,12 @@ pub(all) enum Request {
   UpstreamDiff(checkout~ : String, rev~ : String)
   Benny(@benny.Ask)
   FixRevisions(repo~ : String, commit~ : String, base~ : String, head~ : String)
+  PrSnapshot(view~ : String, pr~ : Int32, trunk~ : String)
+  PrWatch(@prs.Watch)
+  PrLint(title~ : String, body~ : String)
+  ForgeResolve(repo~ : String)
+  BranchState(repo~ : String, base~ : String)
+  PatchCompare(repo~ : String, a~ : String, b~ : String, a_base~ : String, b_base~ : String)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request
