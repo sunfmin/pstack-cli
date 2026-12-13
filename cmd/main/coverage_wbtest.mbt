@@ -81,6 +81,11 @@ async test "coverage reports every skill's steps, and the audit has no fault" {
     fail(out)
   }
   assert_eq(steps, r + j + p)
+  // the accepted suite is whole: no step left planned
+  assert_eq(p, 0.0)
+  assert_eq(@audit.planned(@audit.audits), [])
+  assert_eq(a.get("planned_commands"), Some(Json::array([])))
+  assert_eq(a.get("complete"), Some(Json::boolean(true)))
   // every skill has steps, and none is stale
   for s in skills {
     guard s is Object(s) && s.get("steps") is Some(Array(st)) else { fail(out) }
@@ -174,4 +179,42 @@ async test "a fault introduced into the inventory is found" {
       "empty:",
     ),
   )
+}
+
+///|
+test "a step left planned is caught though the counts add up and the audit has no fault" {
+  let all = @audit.audits.iter().collect()
+  assert_eq(@audit.planned(FixedArray::from_array(all)), [])
+  let first = all[0]
+  let steps = first.steps.iter().collect()
+  // an injected regression: a fixed step turned back to planned, its reason
+  // long enough, its command one the binary takes
+  let injected = {
+    ..first,
+    steps: FixedArray::from_array(
+      steps +
+      [
+        {
+          step: "an injected planned step",
+          kind: Planned(
+            "pstack-cli bench compare --runs <runs.json>", "A computation no command does yet, injected to show the check finds it.",
+          ),
+        },
+      ],
+    ),
+  }
+  let audits = FixedArray::from_array([injected] + all[1:].to_owned())
+  let m = manual()
+  let faults = @audit.faults(
+    audits,
+    @catalog.skills(),
+    None,
+    words => {
+      m.parse(words.map(w => if w.contains("<") { "x" } else { w }))
+      is Run(_, _)
+    },
+    _ => true,
+  )
+  assert_eq(faults, [])
+  assert_eq(@audit.planned(audits), ["\{first.path}: an injected planned step"])
 }

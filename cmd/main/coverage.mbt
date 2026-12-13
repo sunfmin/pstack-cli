@@ -14,13 +14,13 @@ fn coverage_help() -> @help.CommandHelp {
       #| "skills": [{"path": "skills/recall/SKILL.md", "name": "recall", "tree": "…", "stale": false,
       #|   "steps": [{"step": "Lock the scope …", "kind": "runs", "command": "pstack-cli recall search --workspace . --days 7", "tests": ["recall search reads only …"]},
       #|             {"step": "Classify, then route …", "kind": "judgment", "why": "…"},
-      #|             {"step": "…", "kind": "planned", "command": "pstack-cli benny config check …", "why": "…"}]}],
-      #| "counts": {"skills": 63, "steps": 932, "runs": 132, "judgment": 693, "planned": 107},
-      #| "planned_commands": [{"command": "benny config", "skills": ["skills/poteto-mode/SKILL.md"]}],
+      #|             {"step": "…", "kind": "planned", "command": "pstack-cli …", "why": "…"}]}],
+      #| "counts": {"skills": …, "steps": …, "runs": …, "judgment": …, "planned": …},
+      #| "planned_commands": [{"command": "…", "skills": ["skills/…/SKILL.md"]}],
       #| "complete": false, "faults": []}
       #|```
       #|
-      #|`stale` is true for a skill whose upstream directory changed since its audit (after the pin moved): its steps must be audited again. `faults` names what is wrong in the audit itself: a skill missing or audited twice, a stale or dangling entry, a command line the binary does not parse, a help topic that does not exist, a command with no test, a step with no reason. Whether each named test exists is checked by the build's own gate, which fails on any fault. `complete` is true once no step is planned and there is no fault. A fault is an answer, exit 0.
+      #|`stale` is true for a skill whose upstream directory changed since its audit (after the pin moved): its steps must be audited again. `faults` names what is wrong in the audit itself: a skill missing or audited twice, a stale or dangling entry, a command line the binary does not parse, a help topic that does not exist, a command with no test, a step with no reason. Whether each named test exists is checked by the build's own gate, which fails on any fault. `complete` is true once no step is planned and there is no fault; the build's gate fails while either holds, so a released build answers it true, and a planned step stays here, visible, until a command does it. A fault is an answer, exit 0.
     ),
   )
 }

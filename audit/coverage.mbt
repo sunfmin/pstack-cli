@@ -697,6 +697,22 @@ pub fn faults(
 }
 
 ///|
+/// Each step `audits` still holds planned, as `<path>: <step>`. The suite is
+/// complete only when there is none and no fault: a planned step is no
+/// fault, so `faults` alone passes it.
+pub fn planned(audits : FixedArray[Audit]) -> Array[String] {
+  let out = []
+  for a in audits {
+    for st in a.steps {
+      if st.kind is Planned(_, _) {
+        out.push("\{a.path}: \{st.step}")
+      }
+    }
+  }
+  out
+}
+
+///|
 /// The audit of `path`.
 pub fn audit_of(path : String) -> Audit? {
   for a in audits {
@@ -731,7 +747,7 @@ pub fn planned_commands() -> Array[(String, Array[String])] {
 pub fn report(skills : Array[@catalog.Skill], faults : Array[String]) -> Json {
   let mut runs = 0
   let mut judgment = 0
-  let mut planned = 0
+  let mut planned_n = 0
   let rows : Array[Json] = []
   for s in skills {
     let steps : Array[Json] = []
@@ -763,7 +779,7 @@ pub fn report(skills : Array[@catalog.Skill], faults : Array[String]) -> Json {
                 }
               }
               Planned(line, why) => {
-                planned += 1
+                planned_n += 1
                 {
                   "step": Json::string(st.step),
                   "kind": "planned",
@@ -792,10 +808,10 @@ pub fn report(skills : Array[@catalog.Skill], faults : Array[String]) -> Json {
     "skills": Json::array(rows),
     "counts": {
       "skills": n(skills.length()),
-      "steps": n(runs + judgment + planned),
+      "steps": n(runs + judgment + planned_n),
       "runs": n(runs),
       "judgment": n(judgment),
-      "planned": n(planned),
+      "planned": n(planned_n),
     },
     "planned_commands": Json::array(
       planned_commands().map(p => {
@@ -805,7 +821,9 @@ pub fn report(skills : Array[@catalog.Skill], faults : Array[String]) -> Json {
         })
       }),
     ),
-    "complete": Json::boolean(planned == 0 && faults.length() == 0),
+    "complete": Json::boolean(
+      planned(audits).length() == 0 && faults.length() == 0,
+    ),
     "faults": Json::array(faults.map(Json::string)),
   }
 }
