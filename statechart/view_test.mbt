@@ -5,7 +5,7 @@ fn at(
   start~ : Bool = false,
   breaks~ : Array[String] = [],
 ) -> @statechart.ModelState {
-  { start, shape: { "": [label] }, breaks, }
+  { start, shape: [("", [label])], breaks, }
 }
 
 ///|

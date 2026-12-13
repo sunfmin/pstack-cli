@@ -91,7 +91,7 @@ pub fn Ask::usage(Self) -> Array[String]
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Bug {
   rule : String
-  path : Array[PathState]
+  path : FixedArray[PathState]
   ends_in : String
   counterexample : String
   forever : String
@@ -143,7 +143,7 @@ pub(all) struct ModelPath {
 #derive(Eq, @debug.Debug, @json.FromJson)
 pub(all) struct ModelState {
   start : Bool
-  shape : Map[String, Array[String]]
+  shape : FixedArray[(String, FixedArray[String])]
   breaks : Array[String]
 }
 

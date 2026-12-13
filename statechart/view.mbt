@@ -28,7 +28,7 @@ pub let model_script : String =
   #|    regions: answers.names,
   #|    states: walked.states.map((s, i) => ({
   #|      start: s.start === true,
-  #|      shape: answers.shapes[i],
+  #|      shape: Object.entries(answers.shapes[i]),
   #|      breaks: [...(s.breaks ?? []), ...(s.ends ?? [])].map((r) => r.name),
   #|    })),
   #|    steps: result.graph.steps.map((s, j) => ({
@@ -51,11 +51,12 @@ pub let model_script : String =
 
 ///|
 /// One model state: whether TLC starts there, the chart state the view puts
-/// it in, by region (a path of labels), and the rules it breaks.
+/// it in, by region (a path of labels, as region and labels pairs), and the
+/// rules it breaks.
 #derive(Eq, Debug, FromJson)
 pub(all) struct ModelState {
   start : Bool
-  shape : Map[String, Array[String]]
+  shape : FixedArray[(String, FixedArray[String])]
   breaks : Array[String]
 }
 
@@ -148,7 +149,12 @@ pub fn chart_arrows(chart : String) -> Int32 {
 ///|
 /// The chart state of model state `s` in region `r`, its labels joined.
 fn chart_state(s : ModelState, r : String) -> String {
-  s.shape.get(r).unwrap_or([]).join(" / ")
+  for pair in s.shape {
+    if pair.0 == r {
+      return pair.1.join(" / ")
+    }
+  }
+  ""
 }
 
 ///|

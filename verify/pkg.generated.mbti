@@ -64,9 +64,9 @@ pub(all) struct Commit {
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Coverage {
   sync : String
-  files : Array[String]
-  symbols : Array[String]
-  verification : Array[String]
+  files : FixedArray[String]
+  symbols : FixedArray[String]
+  verification : FixedArray[String]
   blocked : String
 }
 pub fn Coverage::block(Self) -> String

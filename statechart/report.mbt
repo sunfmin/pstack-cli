@@ -20,7 +20,7 @@ pub(all) struct PathState {
 #derive(Eq, Debug, ToJson)
 pub(all) struct Bug {
   rule : String
-  path : Array[PathState]
+  path : FixedArray[PathState]
   ends_in : String
   counterexample : String
   forever : String

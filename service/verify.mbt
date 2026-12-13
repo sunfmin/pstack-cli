@@ -144,7 +144,7 @@ async fn verify_sync_diff(
   let (sync, source) = if recorded != "" {
     (recorded, "recorded")
   } else {
-    let owned = [skill_rel] + cov.verification
+    let owned = [skill_rel] + Array::from_fixed_array(cov.verification)
     let last = git_out(root, ["log", "-1", "--format=%H", to, "--"] + owned)
     (
       last,
@@ -164,9 +164,13 @@ async fn verify_sync_diff(
   }
   let log = git_out(
     root,
-    ["log", "--format=%H%x09%s", "\{sync}..\{to}", "--"] + cov.files,
+    ["log", "--format=%H%x09%s", "\{sync}..\{to}", "--"] +
+    Array::from_fixed_array(cov.files),
   )
-  let (_, diff) = git(root, ["diff", sync, to, "--"] + cov.files)
+  let (_, diff) = git(
+    root,
+    ["diff", sync, to, "--"] + Array::from_fixed_array(cov.files),
+  )
   let out = {
     "skill": js(ask.skill),
     "sync": js(sync),
@@ -178,7 +182,7 @@ async fn verify_sync_diff(
   }
   if ask.follow {
     let names = git_out(root, ["diff", "--name-status", "-M", "-C", sync, to])
-    out["moved"] = js(@verify.moved(names, cov.files))
+    out["moved"] = js(@verify.moved(names, Array::from_fixed_array(cov.files)))
     let found = []
     for symbol in cov.symbols {
       let (_, grep) = git(root, ["grep", "-n", "-w", "-F", symbol, to, "--"])
@@ -187,8 +191,8 @@ async fn verify_sync_diff(
           symbol,
           grep,
           to,
-          cov.files,
-          [skill_rel] + cov.verification,
+          Array::from_fixed_array(cov.files),
+          [skill_rel] + Array::from_fixed_array(cov.verification),
         ),
       )
     }
@@ -217,7 +221,7 @@ async fn verify_scope(
   }
   let owned = [skill_rel] +
     (match old {
-      Some(c) => c.verification
+      Some(c) => Array::from_fixed_array(c.verification)
       None => []
     })
   let changed = names.split("\n").map(n => n.to_owned()).collect()

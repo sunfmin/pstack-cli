@@ -11,9 +11,9 @@ pub let fence : String = "```pstack-cli-coverage"
 #derive(Eq, Debug, ToJson)
 pub(all) struct Coverage {
   sync : String
-  files : Array[String]
-  symbols : Array[String]
-  verification : Array[String]
+  files : FixedArray[String]
+  symbols : FixedArray[String]
+  verification : FixedArray[String]
   blocked : String
 }
 
@@ -47,7 +47,19 @@ fn find(skill_md : String) -> (Coverage, Int32, Int32)? {
       _ => ()
     }
   }
-  Some(({ sync, files, symbols, verification, blocked, }, start, end))
+  Some(
+    (
+      {
+        sync,
+        files: FixedArray::from_array(files),
+        symbols: FixedArray::from_array(symbols),
+        verification: FixedArray::from_array(verification),
+        blocked,
+      },
+      start,
+      end,
+    ),
+  )
 }
 
 ///|
@@ -147,9 +159,9 @@ pub fn record(
     verification: [],
     blocked: "",
   })
-  let pick = fn(given : Array[String], kept : Array[String]) {
+  let pick = fn(given : Array[String], kept : FixedArray[String]) {
     if given.length() > 0 || change.clear {
-      given
+      FixedArray::from_array(given)
     } else {
       kept
     }
