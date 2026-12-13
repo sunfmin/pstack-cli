@@ -157,7 +157,7 @@ async fn main {
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(
-          @coverage.report(@catalog.skills(), coverage_faults(manual, [])),
+          @audit.report(@catalog.skills(), coverage_faults(manual, [])),
         ),
       )
   }

@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "pstack-cli/coverage"
+package "pstack-cli/audit"
 
 import {
   "moonbitlang/core/debug",

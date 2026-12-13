@@ -43,7 +43,7 @@ fn skill_page(skill : @catalog.Skill) -> String {
       }
     }
   }
-  let section = @coverage.section(skill.path())
+  let section = @audit.section(skill.path())
   if section != "" {
     out.write_string("\n")
     out.write_string(section)

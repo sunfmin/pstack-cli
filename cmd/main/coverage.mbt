@@ -42,8 +42,8 @@ fn coverage_faults(
     let filled = words.map(w => if w.contains("<") { "x" } else { w })
     manual.parse(filled) is Run(_, _)
   }
-  let faults = @coverage.faults(
-    @coverage.audits,
+  let faults = @audit.faults(
+    @audit.audits,
     @catalog.skills(),
     tests,
     parses,

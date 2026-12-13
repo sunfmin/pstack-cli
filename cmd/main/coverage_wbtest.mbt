@@ -109,9 +109,9 @@ async test "a fault introduced into the inventory is found" {
   let parses = fn(words : Array[String]) {
     m.parse(words.map(w => if w.contains("<") { "x" } else { w })) is Run(_, _)
   }
-  let base = @coverage.audits
-  let faults = fn(audits : Array[@coverage.Audit], tests : Array[String]) {
-    @coverage.faults(
+  let base = @audit.audits
+  let faults = fn(audits : Array[@audit.Audit], tests : Array[String]) {
+    @audit.faults(
       FixedArray::from_array(audits),
       @catalog.skills(),
       tests,
@@ -122,11 +122,11 @@ async test "a fault introduced into the inventory is found" {
   let all = base.iter().collect()
   assert_eq(faults(all, tests), [])
   let first = all[0]
-  let one = fn(kind : @coverage.Kind) -> @coverage.Audit {
+  let one = fn(kind : @audit.Kind) -> @audit.Audit {
     { ..first, steps: [{ step: "an injected step", kind, }], }
   }
   let found = fn(
-    audits : Array[@coverage.Audit],
+    audits : Array[@audit.Audit],
     tests : Array[String],
     prefix : String,
   ) {
