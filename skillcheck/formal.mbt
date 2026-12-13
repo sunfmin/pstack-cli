@@ -75,10 +75,15 @@ pub fn has_coverage(text : String) -> Bool {
 }
 
 ///|
-/// create-formal-verification-skill's record check: a coverage record, and
-/// a sync commit (`resolves` says whether it names a commit; `None` when it
-/// could not be asked).
-pub fn formal(text : String, resolves : Bool?) -> Array[Finding] {
+/// create-formal-verification-skill's record check of SKILL.md's `text`: a
+/// coverage record, and `sync`, the sync commit `sync_commit` found in it
+/// (`resolves` says whether it names a commit; `None` when it could not be
+/// asked).
+pub fn formal(
+  text : String,
+  sync : String?,
+  resolves : Bool?,
+) -> Array[Finding] {
   let out = []
   if !has_coverage(text) {
     out.push({
@@ -87,7 +92,7 @@ pub fn formal(text : String, resolves : Bool?) -> Array[Finding] {
       fix: "add a coverage section naming them",
     })
   }
-  match sync_commit(text) {
+  match sync {
     None =>
       out.push({
         file: "SKILL.md",
@@ -132,13 +137,7 @@ pub fn evidence(
     }
   }
   for e in expect {
-    let name = fn(path : String) {
-      match path.rev_find("/") {
-        Some(i) => path[i + 1:].to_owned()
-        None => path
-      }
-    }
-    if !files.iter().any(f => glob(e, f.0) || glob(e, name(f.0))) {
+    if !files.iter().any(f => glob(e, f.0) || glob(e, base_name(f.0))) {
       out.push({
         file: e,
         finding: "no file matches `\{e}`",

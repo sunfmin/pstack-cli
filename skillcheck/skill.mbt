@@ -14,7 +14,6 @@ pub(all) struct Finding {
 pub(all) struct Front {
   present : Bool
   fields : FixedArray[(String, String?)]
-  body : String
 }
 
 ///|
@@ -56,14 +55,14 @@ fn unquote(value : String) -> String {
 pub fn front(text : String) -> Front {
   let lines = lines_of(text)
   if lines.length() == 0 || lines[0] != "---" {
-    return { present: false, fields: [], body: text, }
+    return { present: false, fields: [], }
   }
   let mut end = 1
   while end < lines.length() && lines[end] != "---" {
     end += 1
   }
   if end >= lines.length() {
-    return { present: false, fields: [], body: text, }
+    return { present: false, fields: [], }
   }
   let fields : Array[(String, String?)] = []
   let mut i = 1
@@ -94,11 +93,7 @@ pub fn front(text : String) -> Front {
     }
     fields.push((key, scalar))
   }
-  {
-    present: true,
-    fields: FixedArray::from_array(fields),
-    body: lines[end + 1:].to_owned().join("\n"),
-  }
+  { present: true, fields: FixedArray::from_array(fields), }
 }
 
 ///|
@@ -243,14 +238,15 @@ pub fn placeholders(text : String, in_code~ : Bool) -> Array[String] {
 /// What setup checks of a skill's SKILL.md: a frontmatter with a `name` and
 /// a `description` that is one scalar, `disable-model-invocation` set on a
 /// `-mode` skill (automate-me's default), and each relative link that does
-/// not resolve (`exists` answers a link's path relative to the skill).
+/// not resolve: `f` is its frontmatter, `links` its relative links, and `exists`
+/// answers a link's path relative to the skill.
 pub fn check(
   dir_name : String,
-  text : String,
+  f : Front,
+  links : Array[String],
   exists : (String) -> Bool,
 ) -> Array[Finding] {
   let out = []
-  let f = front(text)
   let at = "SKILL.md"
   if !f.present {
     out.push({
@@ -295,7 +291,7 @@ pub fn check(
       }
     }
   }
-  for link in links(text) {
+  for link in links {
     if !exists(link) {
       out.push({
         file: at,
@@ -323,10 +319,7 @@ pub fn is_helper(rel : String, first_line : String) -> Bool {
 pub fn helpers(body : String, found : Array[(String, Bool)]) -> Array[Finding] {
   let out = []
   for h in found {
-    let name = match h.0.rev_find("/") {
-      Some(i) => h.0[i + 1:].to_owned()
-      None => h.0
-    }
+    let name = base_name(h.0)
     if !h.1 {
       out.push({
         file: h.0,
@@ -375,4 +368,13 @@ pub fn glob(pattern : String, name : String) -> Bool {
     pi += 1
   }
   pi == p.length()
+}
+
+///|
+/// The last part of `path`, after its last `/`.
+pub fn base_name(path : String) -> String {
+  match path.rev_find("/") {
+    Some(i) => path[i + 1:].to_owned()
+    None => path
+  }
 }

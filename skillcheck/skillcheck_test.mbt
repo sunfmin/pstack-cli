@@ -53,17 +53,16 @@ test "the Benny template is incomplete, its fictional example is complete" {
 ///|
 test "frontmatter: name, one-scalar description, links and the mode default" {
   let ok = "---\nname: jay-mode\ndescription: >\n  Work in Jay's style.\n  Use for /jay-mode.\ndisable-model-invocation: true\n---\nSee [the ref](references/a.md) and [x](https://x.y).\n"
-  assert_eq(@skillcheck.check("jay-mode", ok, p => p == "references/a.md"), [])
+  assert_eq(checked("jay-mode", ok, p => p == "references/a.md"), [])
   let bad = "---\nname: jay-mode\ndescription:\n  - a\n  - b\n---\n[gone](../other/SKILL.md)\n"
-  let found = @skillcheck.check("jay-mode", bad, _ => false).map(f => f.finding)
+  let found = checked("jay-mode", bad, _ => false).map(f => f.finding)
   assert_eq(found, [
     "`description` is not one YAML scalar", "a `-mode` skill without `disable-model-invocation`",
     "the link `../other/SKILL.md` resolves to nothing",
   ])
-  assert_eq(
-    @skillcheck.check("x", "# no front\n", _ => true).map(f => f.finding),
-    ["no YAML frontmatter: the skill never registers"],
-  )
+  assert_eq(checked("x", "# no front\n", _ => true).map(f => f.finding), [
+    "no YAML frontmatter: the skill never registers",
+  ])
 }
 
 ///|
@@ -90,11 +89,8 @@ test "placeholders, helpers, verifiers, the sync commit and evidence" {
     @skillcheck.sync_commit("## Coverage\n- a.rs\nSync commit: 3a9f1c2d\n"),
     Some("3a9f1c2d"),
   )
-  assert_eq(
-    @skillcheck.formal("Sync commit: 3a9f1c2d\n## Coverage\n", Some(true)),
-    [],
-  )
-  assert_eq(@skillcheck.formal("nothing", None).length(), 2)
+  assert_eq(@skillcheck.formal("## Coverage\n", Some("3a9f1c2d"), Some(true)), [])
+  assert_eq(@skillcheck.formal("nothing", None, None).length(), 2)
   assert_true(@skillcheck.glob("candidate-*", "candidate-2"))
   assert_false(@skillcheck.glob("*.png", "shot.png.txt"))
   assert_eq(
@@ -102,5 +98,20 @@ test "placeholders, helpers, verifiers, the sync commit and evidence" {
       "*.png", "*.mp4",
     ]).map(f => f.file),
     ["log.txt", "*.mp4"],
+  )
+}
+
+///|
+/// `check` of SKILL.md's `text`, its frontmatter and links read from it.
+fn checked(
+  name : String,
+  text : String,
+  exists : (String) -> Bool,
+) -> Array[@skillcheck.Finding] {
+  @skillcheck.check(
+    name,
+    @skillcheck.front(text),
+    @skillcheck.links(text),
+    exists,
   )
 }

@@ -26,20 +26,12 @@ async fn settings(ask : @core.Settings) -> @core.Answer {
       @core.Answer::report(Json::object(head))
     }
     "get" => {
-      guard @settings.default_of(ask.key) is Some(default) else {
+      guard @settings.lookup(current, ask.key) is Some((value, source)) else {
         return @core.Answer::refuse(
           BadInput,
           "no role `\{ask.key}`",
           "pass one of the roles `settings show` lists",
         )
-      }
-      let line = match current {
-        Some(c) => c.lines.iter().filter(l => l.0 == ask.key).last()
-        None => None
-      }
-      let (value, source) = match line {
-        Some(l) => (l.1, "file")
-        None => (default, "default")
       }
       head["key"] = js(ask.key)
       head["value"] = js(value)

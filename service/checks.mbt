@@ -80,7 +80,7 @@ async fn featuremap_check(path : String, shape : String) -> @core.Answer {
           "pass the path `control.feature_map_path` names",
         )
     }
-    @skillcheck.benny_map(base_name(path), text)
+    @skillcheck.benny_map(@skillcheck.base_name(path), text)
   }
   @core.Answer::report({
     "path": js(path),

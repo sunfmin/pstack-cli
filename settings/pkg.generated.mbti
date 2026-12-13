@@ -19,6 +19,8 @@ pub fn is_alias(String) -> Bool
 
 pub let ladder : FixedArray[String]
 
+pub fn lookup(Settings?, String) -> (String, String)?
+
 pub fn lower(Int32, Int32) -> Int32
 
 pub let panel_roles : FixedArray[String]
@@ -82,6 +84,7 @@ pub(all) struct Settings {
   lines : FixedArray[(String, String)]
   malformed : FixedArray[String]
 }
+pub fn Settings::value(Self, String) -> String?
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Slug {

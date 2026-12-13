@@ -7,19 +7,21 @@ import {
 }
 
 // Values
+pub fn base_name(String) -> String
+
 pub fn benny_map(String, String) -> Array[Finding]
 
 pub let benny_sections : FixedArray[String]
 
 pub let brittle : FixedArray[String]
 
-pub fn check(String, String, (String) -> Bool) -> Array[Finding]
+pub fn check(String, Front, Array[String], (String) -> Bool) -> Array[Finding]
 
 pub fn evidence(Array[(String, Int64)], Array[String]) -> Array[Finding]
 
 pub let feature_sections : FixedArray[String]
 
-pub fn formal(String, Bool?) -> Array[Finding]
+pub fn formal(String, String?, Bool?) -> Array[Finding]
 
 pub fn front(String) -> Front
 
@@ -57,7 +59,6 @@ pub(all) struct Finding {
 pub(all) struct Front {
   present : Bool
   fields : FixedArray[(String, String?)]
-  body : String
 }
 pub fn Front::get(Self, String) -> String??
 

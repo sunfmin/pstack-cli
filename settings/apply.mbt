@@ -38,29 +38,6 @@ pub fn Plan::valid(self : Plan) -> Bool {
 }
 
 ///|
-/// The value of `role` in `values`.
-fn get(values : Array[(String, String)], role : String) -> String? {
-  for v in values {
-    if v.0 == role {
-      return Some(v.1)
-    }
-  }
-  None
-}
-
-///|
-/// `values` with `role` set to `value`, in place.
-fn put(values : Array[(String, String)], role : String, value : String) -> Unit {
-  for i, v in values {
-    if v.0 == role {
-      values[i] = (role, value)
-      return
-    }
-  }
-  values.push((role, value))
-}
-
-///|
 /// Whether `entry` is an old Gemini panel default: `gemini-4-neon-high`, or a
 /// Gemini 4 model other than Neon.
 fn old_gemini(entry : String) -> Bool {
@@ -81,24 +58,24 @@ fn count(list : Array[String], prefix : String) -> Int32 {
 /// and whether the budget was `unlimited`.
 fn migrate(
   current : Settings,
-) -> (Array[(String, String)], Array[String], Array[Replaced]) {
-  let values = []
+) -> (Map[String, String], Array[String], Array[Replaced]) {
+  let values : Map[String, String] = Map([])
   let dropped = []
   let replaced = []
   for line in current.lines {
     if default_of(line.0) is Some(_) {
-      put(values, line.0, line.1)
+      values[line.0] = line.1
     } else {
       dropped.push("\{line.0}: \{line.1}")
     }
   }
   let change = fn(role : String, to : String, why : String) {
-    guard get(values, role) is Some(from) && from != to else { return }
+    guard values.get(role) is Some(from) && from != to else { return }
     replaced.push({ role, from, to, why, })
-    put(values, role, to)
+    values[role] = to
   }
   for role in panel_roles {
-    guard get(values, role) is Some(value) else { continue }
+    guard values.get(role) is Some(value) else { continue }
     let list = entries(value).map(e => {
       if old_gemini(e) {
         "gemini-4-neon-xhigh"
@@ -112,7 +89,7 @@ fn migrate(
     return (values, dropped, replaced)
   }
   let pool = "arena cross-judge pool"
-  if get(values, pool) is Some(value) {
+  if values.get(pool) is Some(value) {
     let list = entries(value)
     if list.length() == 3 &&
       count(list, "claude-fable-") == 1 &&
@@ -129,13 +106,13 @@ fn migrate(
     return (values, dropped, replaced)
   }
   for role in code_roles {
-    if get(values, role) is Some(value) &&
+    if values.get(role) is Some(value) &&
       entries(value).iter().any(e => e.has_prefix("grok-")) {
       change(role, default_of(role).unwrap_or(""), "an old `grok-*` slug")
     }
   }
   for role in panel_roles {
-    guard get(values, role) is Some(value) else { continue }
+    guard values.get(role) is Some(value) else { continue }
     let list = entries(value)
     if list.length() == 2 &&
       count(list, "claude-opus-") == 1 &&
@@ -268,7 +245,7 @@ pub fn plan(
   }
   let (values, dropped, replaced) = match current {
     Some(c) => migrate(c)
-    None => ([], [], [])
+    None => (Map([]), [], [])
   }
   let from_file = match current {
     Some({ budget: Some(label), .. }) =>
@@ -292,26 +269,16 @@ pub fn plan(
     Some(b) => b
     None => from_file.unwrap_or(Large)
   }
+  let set : Map[String, String] = Map::from_array(set)
   let rows = []
   for d in defaults {
     let role = d.0
-    let was = match current {
-      Some(c) => get(c.lines.iter().collect(), role)
-      None => None
-    }
-    match get(set, role) {
-      Some(value) =>
-        rows.push({
-          role,
-          value: entries(value).join(", "),
-          was,
-          needs_choice: [],
-        })
+    let (value, needs) = match set.get(role) {
+      Some(value) => (entries(value).join(", "), [])
       None => {
-        let value = get(values, role).unwrap_or(d.1)
         let out = []
         let needs = []
-        for e in entries(value) {
+        for e in entries(values.get(role).unwrap_or(d.1)) {
           if is_alias(e) {
             out.push(e)
             continue
@@ -322,14 +289,15 @@ pub fn plan(
             needs.push(slug)
           }
         }
-        rows.push({
-          role,
-          value: out.join(", "),
-          was,
-          needs_choice: FixedArray::from_array(needs),
-        })
+        (out.join(", "), needs)
       }
     }
+    rows.push({
+      role,
+      value,
+      was: current.bind(c => c.value(role)),
+      needs_choice: FixedArray::from_array(needs),
+    })
   }
   Ok({
     budget,
@@ -375,10 +343,7 @@ pub fn show(current : Settings?) -> Map[String, Json] {
   }
   let roles : Array[Json] = []
   for d in defaults {
-    let (value, source) = match get(lines.iter().collect(), d.0) {
-      Some(v) => (v, "file")
-      None => (d.1, "default")
-    }
+    guard lookup(current, d.0) is Some((value, source)) else { continue }
     roles.push({
       "role": js(d.0),
       "value": js(value),

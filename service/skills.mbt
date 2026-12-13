@@ -11,15 +11,6 @@ async fn skill(ask : @core.SkillAsk) -> @core.Answer {
 }
 
 ///|
-/// The last part of `path`.
-fn base_name(path : String) -> String {
-  match path.rev_find("/") {
-    Some(i) => path[i + 1:].to_owned()
-    None => path
-  }
-}
-
-///|
 /// Every skill directory under `folder`: a directory holding `SKILL.md`,
 /// found down through category directories at most `depth` deep.
 async fn skill_dirs(folder : String, depth : Int32) -> Array[String] {
@@ -63,7 +54,7 @@ async fn skills_find(ask : @core.SkillAsk) -> @core.Answer {
       "present": js(is_dir(f.0)),
     })
     for dir in skill_dirs(f.0, 2) {
-      if !@skillcheck.glob(ask.name, base_name(dir)) {
+      if !@skillcheck.glob(ask.name, @skillcheck.base_name(dir)) {
         continue
       }
       let date = if has_git {
@@ -77,7 +68,7 @@ async fn skills_find(ask : @core.SkillAsk) -> @core.Answer {
         ""
       }
       rows.push({
-        "name": js(base_name(dir)),
+        "name": js(@skillcheck.base_name(dir)),
         "path": js(dir),
         "scope": js(f.1),
         "last_commit": if date == "" {
@@ -144,11 +135,13 @@ async fn skill_lint(ask : @core.SkillAsk) -> @core.Answer {
   let text = @fs.read_text("\{ask.dir}/SKILL.md") catch {
     _ => return no_skill(ask.dir)
   }
+  let f = @skillcheck.front(text)
+  let links = @skillcheck.links(text)
   let resolved : Map[String, Bool] = Map([])
-  for link in @skillcheck.links(text) {
+  for link in links {
     resolved[link] = @fs.exists("\{ask.dir}/\{link}")
   }
-  let findings = @skillcheck.check(base_name(ask.dir), text, l => {
+  let findings = @skillcheck.check(@skillcheck.base_name(ask.dir), f, links, l => {
     resolved.get(l).unwrap_or(false)
   })
   let unchecked = []
@@ -178,7 +171,8 @@ async fn skill_lint(ask : @core.SkillAsk) -> @core.Answer {
       }
       findings.append(@skillcheck.helpers(text, found))
     } else if ask.kind == "formal" {
-      let resolves = match @skillcheck.sync_commit(text) {
+      let sync = @skillcheck.sync_commit(text)
+      let resolves = match sync {
         None => None
         Some(sha) =>
           Some(git(ask.repo, ["cat-file", "-e", "\{sha}^{commit}"]).0 == 0) catch {
@@ -190,10 +184,9 @@ async fn skill_lint(ask : @core.SkillAsk) -> @core.Answer {
             }
           }
       }
-      findings.append(@skillcheck.formal(text, resolves))
+      findings.append(@skillcheck.formal(text, sync, resolves))
     }
   }
-  let f = @skillcheck.front(text)
   let scalar = fn(key : String) {
     match f.get(key) {
       Some(Some(v)) => js(v)
@@ -221,7 +214,7 @@ async fn skill_locate(ask : @core.SkillAsk) -> @core.Answer {
     for f in project {
       for dir in skill_dirs("\{ask.workspace}/\{f}", 0) {
         if ask.kind == "verify" {
-          if !base_name(dir).has_prefix("verify-") {
+          if !@skillcheck.base_name(dir).has_prefix("verify-") {
             continue
           }
           rows.push({
@@ -294,14 +287,14 @@ async fn skill_locate(ask : @core.SkillAsk) -> @core.Answer {
 async fn installed(ask : @core.SkillAsk) -> String? {
   for f in folders(ask) {
     for dir in skill_dirs(f.0, 2) {
-      if base_name(dir) == ask.name {
+      if @skillcheck.base_name(dir) == ask.name {
         return Some(dir)
       }
     }
   }
   for c in @harness.plugin_caches() {
     for dir in skill_dirs("\{ask.home}/\{c}", 6) {
-      if base_name(dir) == ask.name {
+      if @skillcheck.base_name(dir) == ask.name {
         return Some(dir)
       }
     }

@@ -131,3 +131,26 @@ pub fn parse(text : String) -> Settings {
     malformed: FixedArray::from_array(malformed),
   }
 }
+
+///|
+/// The file's value of `role`: its last line, as a reader top-down keeps it.
+pub fn Settings::value(self : Settings, role : String) -> String? {
+  let mut out = None
+  for l in self.lines {
+    if l.0 == role {
+      out = Some(l.1)
+    }
+  }
+  out
+}
+
+///|
+/// The value `role` runs with, and where it comes from: the file's line
+/// (`file`), else its default (`default`); `None` for no role step 5 writes.
+pub fn lookup(current : Settings?, role : String) -> (String, String)? {
+  guard default_of(role) is Some(default) else { return None }
+  match current.bind(c => c.value(role)) {
+    Some(v) => Some((v, "file"))
+    None => Some((default, "default"))
+  }
+}

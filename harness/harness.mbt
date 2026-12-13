@@ -95,13 +95,10 @@ pub fn project_folders() -> Array[String] {
 }
 
 ///|
-/// The user skill folders, relative to home, as poteto-mode's Harness
-/// section and automate-me list them.
+/// The user skill folders, relative to home: each harness's own, then
+/// `~/.agents/skills`, which every other harness shares.
 pub fn user_folders() -> Array[String] {
-  [
-    ".cursor/skills", ".claude/skills", ".pi/agent/skills", ".codex/skills", ".gemini/config/skills",
-    ".config/opencode/skills", ".agents/skills",
-  ]
+  Harness::all().map(h => h.user_skills()) + [".agents/skills"]
 }
 
 ///|
