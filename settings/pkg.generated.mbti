@@ -33,7 +33,7 @@ pub fn render(Budget, Array[Row], Bool) -> String
 
 pub fn rung(String) -> Int32?
 
-pub fn show(Settings?) -> @json.Json
+pub fn show(Settings?) -> Map[String, @json.Json]
 
 pub fn slug_at(String, String, Bool) -> String
 
@@ -54,9 +54,9 @@ pub fn Budget::steps(Self) -> Int32
 #derive(Eq, @debug.Debug)
 pub(all) struct Plan {
   budget : Budget
-  rows : Array[Row]
-  dropped : Array[String]
-  replaced : Array[Replaced]
+  rows : FixedArray[Row]
+  dropped : FixedArray[String]
+  replaced : FixedArray[Replaced]
   text : String
 }
 pub fn Plan::valid(Self) -> Bool
@@ -74,15 +74,15 @@ pub(all) struct Row {
   role : String
   value : String
   was : String?
-  needs_choice : Array[String]
+  needs_choice : FixedArray[String]
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Settings {
   defaults : Int32?
   budget : String?
-  lines : Array[(String, String)]
-  malformed : Array[String]
+  lines : FixedArray[(String, String)]
+  malformed : FixedArray[String]
 }
 
 #derive(Eq, @debug.Debug)

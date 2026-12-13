@@ -56,7 +56,7 @@ pub(all) struct Finding {
 #derive(Eq, @debug.Debug)
 pub(all) struct Front {
   present : Bool
-  fields : Array[(String, String?)]
+  fields : FixedArray[(String, String?)]
   body : String
 }
 pub fn Front::get(Self, String) -> String??

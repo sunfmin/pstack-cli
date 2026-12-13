@@ -79,6 +79,67 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "settings show",
+    [
+      "settings show reads each harness's file, Claude Code's legacy one, and the defaults when there is none",
+    ],
+  ),
+  (
+    "settings get",
+    [
+      "settings show reads each harness's file, Claude Code's legacy one, and the defaults when there is none",
+    ],
+  ),
+  (
+    "settings apply",
+    [
+      "settings apply previews, writes once with --write, and its undo puts the file back",
+      "settings apply refuses a malformed file, an undetected --set and a missing slugs file, writing nothing",
+    ],
+  ),
+  (
+    "skills find",
+    [
+      "skills find searches every project and user skill folder, with git's date or without git",
+    ],
+  ),
+  (
+    "skill check",
+    ["skill check and lint find what a generated skill leaves wrong"],
+  ),
+  (
+    "skill lint",
+    ["skill check and lint find what a generated skill leaves wrong"],
+  ),
+  (
+    "skill locate",
+    [
+      "skill locate picks the folder the repo keeps skills in, and finds verify and formal skills",
+    ],
+  ),
+  (
+    "skill fork",
+    [
+      "skill fork never edits a cached skill in place, copies it with --write and never overwrites",
+    ],
+  ),
+  (
+    "harness detect",
+    ["harness detect names each harness whose paths exist for the workspace"],
+  ),
+  (
+    "featuremap check",
+    [
+      "featuremap check finds a dead entry and a broken feature file; a missing map is not_found",
+    ],
+  ),
+  (
+    "evidence check",
+    [
+      "evidence check finds missing and empty evidence and arena's dropouts; a gone location is not_found",
+    ],
+  ),
+  (
     "coverage",
     [
       "coverage reports every skill's steps, and the audit has no fault", "a fault introduced into the inventory is found",

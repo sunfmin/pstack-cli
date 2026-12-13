@@ -13,3 +13,6 @@
 - **Stale**: an audit whose recorded tree is no longer the skill's.
 - **Drift**: how a supplied upstream checkout differs from the pin, as `upstream diff` answers it.
 - **Workspace**: the directory whose own agent transcripts `recall search` reads, matched exactly.
+- **Harness**: an agent tool pstack runs in (Cursor, Claude Code, Pi, Codex, OpenCode, Antigravity), with its own settings, skill and transcript paths, in `harness/`.
+- **Settings file**: the per-role model file setup-pstack writes for a harness, pstack-models.md (an .mdc rule in Cursor).
+- **Detected slug**: a model slug the harness's subagent tool accepts, listed by the agent; `settings apply` writes no other.

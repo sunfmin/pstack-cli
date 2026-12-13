@@ -13,7 +13,7 @@ pub(all) struct Finding {
 #derive(Eq, Debug)
 pub(all) struct Front {
   present : Bool
-  fields : Array[(String, String?)]
+  fields : FixedArray[(String, String?)]
   body : String
 }
 
@@ -94,7 +94,11 @@ pub fn front(text : String) -> Front {
     }
     fields.push((key, scalar))
   }
-  { present: true, fields, body: lines[end + 1:].to_owned().join("\n"), }
+  {
+    present: true,
+    fields: FixedArray::from_array(fields),
+    body: lines[end + 1:].to_owned().join("\n"),
+  }
 }
 
 ///|

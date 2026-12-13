@@ -67,8 +67,8 @@ pub fn is_alias(entry : String) -> Bool {
 pub(all) struct Settings {
   defaults : Int32?
   budget : String?
-  lines : Array[(String, String)]
-  malformed : Array[String]
+  lines : FixedArray[(String, String)]
+  malformed : FixedArray[String]
 }
 
 ///|
@@ -124,5 +124,10 @@ pub fn parse(text : String) -> Settings {
       _ => malformed.push(line)
     }
   }
-  { defaults, budget, lines, malformed, }
+  {
+    defaults,
+    budget,
+    lines: FixedArray::from_array(lines),
+    malformed: FixedArray::from_array(malformed),
+  }
 }

@@ -18,6 +18,17 @@ pub(all) enum Request {
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   /// `pstack-cli upstream diff`.
   UpstreamDiff(checkout~ : String, rev~ : String)
+  /// `pstack-cli settings show|get|apply`.
+  Settings(Settings)
+  /// `pstack-cli skills find` and `skill check|lint|locate|fork`.
+  Skill(SkillAsk)
+  /// `pstack-cli harness detect`: the workspace and the home it probes.
+  HarnessDetect(workspace~ : String, home~ : String)
+  /// `pstack-cli featuremap check`: a feature map, its shape.
+  FeaturemapCheck(path~ : String, shape~ : String)
+  /// `pstack-cli evidence check`: the location, the globs it must hold, the
+  /// glob of its candidate directories.
+  EvidenceCheck(dir~ : String, expect~ : FixedArray[String], each~ : String)
 }
 
 ///|
@@ -186,4 +197,39 @@ pub fn Answer::exit_code(
       }
     _ => ExitCode::new(0)
   }
+}
+
+///|
+/// What `settings show|get|apply` is asked: the verb, the harness's name, the home
+/// its settings file is under, the role `get` reads, and what `apply`
+/// takes: the budget, the detected slugs' file, each `--set`, `--write`.
+#derive(Eq, Debug, ToJson, @json.FromJson)
+pub(all) struct Settings {
+  verb : String
+  harness : String
+  home : String
+  key : String
+  budget : String
+  detected : String
+  set : FixedArray[(String, String)]
+  write : Bool
+}
+
+///|
+/// What `skills find` or `skill check|lint|locate|fork` is asked: the verb
+/// (`find` for `skills find`), the skill directory or name, the kind or
+/// glob, the workspace and home it searches, the harness's name (empty for none), the repository a
+/// sync commit resolves in, the fork's destination and `--write`.
+#derive(Eq, Debug, ToJson, @json.FromJson)
+pub(all) struct SkillAsk {
+  verb : String
+  dir : String
+  name : String
+  kind : String
+  workspace : String
+  home : String
+  harness : String
+  repo : String
+  to : String
+  write : Bool
 }

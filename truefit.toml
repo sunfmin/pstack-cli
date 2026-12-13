@@ -36,7 +36,7 @@ check = ["test every document the catalog carries is the upstream blob, byte for
 name = "writes-only-with-write-and-answer-undo"
 says = "Writes are local, only with `--write`, and answer their `undo`; else a preview."
 source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:10"
-check = ["test decision log previews, writes once with --write, and its undo takes it back"]
+check = ["test decision log previews, writes once with --write, and its undo takes it back", "test settings apply previews, writes once with --write, and its undo puts the file back", "test skill fork never edits a cached skill in place, copies it with --write and never overwrites"]
 
 [[promise]]
 name = "git-only-reads"

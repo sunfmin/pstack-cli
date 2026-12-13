@@ -13,6 +13,12 @@ enum Command {
   Worktree
   Upstream
   Coverage
+  Settings
+  Skills
+  Skill
+  Harness
+  Featuremap
+  Evidence
 }
 
 ///|
@@ -25,7 +31,7 @@ impl @help.Command for Command with fn help(self) {
         text=(
           #|Says whether this machine can run `pstack-cli`: reads everything, changes nothing.
           #|
-          #|It checks that `git` (which `worktree inventory` and `upstream diff` run) and `du` (sizes) are on `PATH`. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
+          #|It checks that `git` (which `worktree inventory` and `upstream diff` run, and `skills find` and `skill lint --kind formal` read dates and commits with) and `du` (sizes) are on `PATH`. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
         ),
       )
     Help =>
@@ -51,6 +57,12 @@ impl @help.Command for Command with fn help(self) {
     Worktree => worktree_help()
     Upstream => upstream_help()
     Coverage => coverage_help()
+    Settings => settings_help()
+    Skills => skills_help()
+    Skill => skill_help()
+    Harness => harness_help()
+    Featuremap => featuremap_help()
+    Evidence => evidence_help()
   }
 }
 
@@ -77,6 +89,12 @@ fn manual() -> @help.Help[Command] {
       Worktree,
       Upstream,
       Coverage,
+      Settings,
+      Skills,
+      Skill,
+      Harness,
+      Featuremap,
+      Evidence,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -154,6 +172,21 @@ async fn main {
         ),
       )
     Run(Upstream, args) => carry(upstream_request(args))
+    Run(Settings, args) => carry(settings_request(args))
+    Run(Skills, args) => carry(skill_request("skills", args))
+    Run(Skill, args) => carry(skill_request("skill", args))
+    Run(Harness, args) => {
+      let usage = []
+      let home = home_of(args, usage)
+      if usage.length() > 0 {
+        return finish(@core.Answer::usage(usage.join("; ")))
+      }
+      carry(
+        Ok(HarnessDetect(workspace=or_cwd(value(args, "workspace")), home~)),
+      )
+    }
+    Run(Featuremap, args) => carry(featuremap_request(args))
+    Run(Evidence, args) => carry(evidence_request(args))
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(

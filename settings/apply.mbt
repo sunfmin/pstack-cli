@@ -16,7 +16,7 @@ pub(all) struct Row {
   role : String
   value : String
   was : String?
-  needs_choice : Array[String]
+  needs_choice : FixedArray[String]
 }
 
 ///|
@@ -25,9 +25,9 @@ pub(all) struct Row {
 #derive(Eq, Debug)
 pub(all) struct Plan {
   budget : Budget
-  rows : Array[Row]
-  dropped : Array[String]
-  replaced : Array[Replaced]
+  rows : FixedArray[Row]
+  dropped : FixedArray[String]
+  replaced : FixedArray[Replaced]
   text : String
 }
 
@@ -296,7 +296,7 @@ pub fn plan(
   for d in defaults {
     let role = d.0
     let was = match current {
-      Some(c) => get(c.lines, role)
+      Some(c) => get(c.lines.iter().collect(), role)
       None => None
     }
     match get(set, role) {
@@ -322,15 +322,20 @@ pub fn plan(
             needs.push(slug)
           }
         }
-        rows.push({ role, value: out.join(", "), was, needs_choice: needs, })
+        rows.push({
+          role,
+          value: out.join(", "),
+          was,
+          needs_choice: FixedArray::from_array(needs),
+        })
       }
     }
   }
   Ok({
     budget,
-    rows,
-    dropped,
-    replaced,
+    rows: FixedArray::from_array(rows),
+    dropped: FixedArray::from_array(dropped),
+    replaced: FixedArray::from_array(replaced),
     text: render(budget, rows, frontmatter),
   })
 }
@@ -363,14 +368,14 @@ pub fn render(budget : Budget, rows : Array[Row], frontmatter : Bool) -> String 
 /// `settings show`'s roles and state: each role's value from the file or
 /// its default, the budget, whether the file has `# defaults: 3`, and the
 /// lines a current setup would drop.
-pub fn show(current : Settings?) -> Json {
+pub fn show(current : Settings?) -> Map[String, Json] {
   let lines = match current {
     Some(c) => c.lines
     None => []
   }
   let roles : Array[Json] = []
   for d in defaults {
-    let (value, source) = match get(lines, d.0) {
+    let (value, source) = match get(lines.iter().collect(), d.0) {
       Some(v) => (v, "file")
       None => (d.1, "default")
     }
