@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "pstack-cli always sets TLA2TOOLS, JAVA and LEAN_SYSROOT for the engine, so the engine never reaches its own mise install.",
+  "source": "docs/adr/0003-statechart-runs-the-carried-engine-on-the-callers-pinned-programs.md:14"
+}
