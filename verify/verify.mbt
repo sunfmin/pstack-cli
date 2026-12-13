@@ -69,6 +69,19 @@ pub fn read(skill_md : String) -> Coverage? {
 }
 
 ///|
+/// The record's three ordered lists, in the order its block writes them:
+/// each with its block key and the `--record` flag that gives it.
+fn Coverage::lists(
+  self : Coverage,
+) -> FixedArray[(String, String, FixedArray[String])] {
+  [
+    ("file", "--files", self.files),
+    ("symbol", "--symbols", self.symbols),
+    ("verification", "--verification", self.verification),
+  ]
+}
+
+///|
 /// The record as its block: one `<key> <value>` line each.
 pub fn Coverage::block(self : Coverage) -> String {
   let out = StringBuilder()
@@ -76,14 +89,10 @@ pub fn Coverage::block(self : Coverage) -> String {
   if self.sync != "" {
     out.write_string("sync \{self.sync}\n")
   }
-  for f in self.files {
-    out.write_string("file \{f}\n")
-  }
-  for s in self.symbols {
-    out.write_string("symbol \{s}\n")
-  }
-  for v in self.verification {
-    out.write_string("verification \{v}\n")
+  for list in self.lists() {
+    for value in list.2 {
+      out.write_string("\{list.0} \{value}\n")
+    }
   }
   if self.blocked != "" {
     out.write_string("blocked \{self.blocked}\n")
@@ -213,17 +222,11 @@ pub fn undo(binary : String, skill : String, old : Coverage?) -> String {
         "--record",
         "--clear",
       ]
-      for f in c.files {
-        words.push("--files")
-        words.push(q(f))
-      }
-      for s in c.symbols {
-        words.push("--symbols")
-        words.push(q(s))
-      }
-      for v in c.verification {
-        words.push("--verification")
-        words.push(q(v))
+      for list in c.lists() {
+        for value in list.2 {
+          words.push(list.1)
+          words.push(q(value))
+        }
       }
       if c.sync != "" {
         words.push("--commit")

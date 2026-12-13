@@ -146,24 +146,19 @@ pub fn Ask::engine_args(
 ) -> Array[String] {
   let args = [input]
   match mode_of(self.input) {
-    Some(Lean) => {
-      args.push(self.theorem)
-      if self.view != "" {
-        args.push("--view")
-        args.push(self.view)
-      }
-      if self.tactics {
-        args.push("--tactics")
-      }
-    }
+    Some(Lean) => args.push(self.theorem)
     _ => {
       args.push("--config")
       args.push(self.config_file())
-      if self.view != "" {
-        args.push("--view")
-        args.push(self.view)
-      }
     }
+  }
+  if self.view != "" {
+    args.push("--view")
+    args.push(self.view)
+  }
+  // `--tactics` is refused on a `.tla` before a run gets here.
+  if self.tactics {
+    args.push("--tactics")
   }
   args.push("--out")
   args.push(out)

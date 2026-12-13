@@ -140,11 +140,12 @@ async fn verify_sync_diff(
       "pass `--to` a commit the repository holds",
     )
   }
+  let covered = Array::from_fixed_array(cov.files)
+  let owned = [skill_rel] + Array::from_fixed_array(cov.verification)
   let recorded = if cov.sync != "" { commit_of(root, cov.sync) } else { "" }
   let (sync, source) = if recorded != "" {
     (recorded, "recorded")
   } else {
-    let owned = [skill_rel] + Array::from_fixed_array(cov.verification)
     let last = git_out(root, ["log", "-1", "--format=%H", to, "--"] + owned)
     (
       last,
@@ -164,13 +165,9 @@ async fn verify_sync_diff(
   }
   let log = git_out(
     root,
-    ["log", "--format=%H%x09%s", "\{sync}..\{to}", "--"] +
-    Array::from_fixed_array(cov.files),
+    ["log", "--format=%H%x09%s", "\{sync}..\{to}", "--"] + covered,
   )
-  let (_, diff) = git(
-    root,
-    ["diff", sync, to, "--"] + Array::from_fixed_array(cov.files),
-  )
+  let (_, diff) = git(root, ["diff", sync, to, "--"] + covered)
   let out = {
     "skill": js(ask.skill),
     "sync": js(sync),
@@ -182,19 +179,11 @@ async fn verify_sync_diff(
   }
   if ask.follow {
     let names = git_out(root, ["diff", "--name-status", "-M", "-C", sync, to])
-    out["moved"] = js(@verify.moved(names, Array::from_fixed_array(cov.files)))
+    out["moved"] = js(@verify.moved(names, covered))
     let found = []
     for symbol in cov.symbols {
       let (_, grep) = git(root, ["grep", "-n", "-w", "-F", symbol, to, "--"])
-      found.append(
-        @verify.found_outside(
-          symbol,
-          grep,
-          to,
-          Array::from_fixed_array(cov.files),
-          [skill_rel] + Array::from_fixed_array(cov.verification),
-        ),
-      )
+      found.append(@verify.found_outside(symbol, grep, to, covered, owned))
     }
     out["found"] = js(found)
   }

@@ -1,9 +1,4 @@
 ///|
-/// The most model states a TLA+ chart draws whole; past it the engine draws
-/// only the bug paths.
-pub let chart_budget : Int32 = 500
-
-///|
 /// One numbered state of a bug path in `report.md`: `0. <state>`, or
 /// `<n>. <step>: <state>`.
 #derive(Eq, Debug, ToJson)

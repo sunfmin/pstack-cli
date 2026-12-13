@@ -5,25 +5,17 @@ priv suberror Missing {
 }
 
 ///|
-/// What a program printed and how it exited.
-priv struct Exited {
-  code : Int32
-  out : Bytes
-  err : Bytes
-}
-
-///|
-/// Its stdout as text (empty when it is not UTF-8).
-fn Exited::stdout(self : Exited) -> String {
-  @utf8.decode(self.out) catch {
+/// What `ran` printed on stdout, as text (empty when it is not UTF-8).
+fn out_text(ran : @process.ProcessResult) -> String {
+  ran.stdout_text() catch {
     _ => ""
   }
 }
 
 ///|
-/// Its stderr as text (empty when it is not UTF-8).
-fn Exited::stderr(self : Exited) -> String {
-  @utf8.decode(self.err) catch {
+/// What `ran` printed on stderr, as text (empty when it is not UTF-8).
+fn err_text(ran : @process.ProcessResult) -> String {
+  ran.stderr_text() catch {
     _ => ""
   }
 }
@@ -40,7 +32,7 @@ async fn program(
   args : Array[String],
   env~ : Map[String, String] = {},
   cwd~ : String = "",
-) -> Exited raise Missing {
+) -> @process.ProcessResult raise Missing {
   let extra_env : Map[String, String] = {
     "GIT_TERMINAL_PROMPT": "0",
     "GIT_OPTIONAL_LOCKS": "0",
@@ -48,7 +40,7 @@ async fn program(
   for k, v in env {
     extra_env[k] = v
   }
-  let ran = @process.run(
+  @process.run(
     program,
     args,
     extra_env~,
@@ -60,7 +52,6 @@ async fn program(
   ) catch {
     _ => raise Missing(program)
   }
-  { code: ran.exit_code, out: ran.stdout_binary(), err: ran.stderr_binary(), }
 }
 
 ///|
@@ -71,7 +62,7 @@ async fn tool_bytes(
   env~ : Map[String, String] = {},
 ) -> (Int32, Bytes) raise Missing {
   let ran = program(name, args, env~)
-  (ran.code, ran.out)
+  (ran.exit_code, ran.stdout_binary())
 }
 
 ///|
@@ -82,7 +73,7 @@ async fn tool(
   env~ : Map[String, String] = {},
 ) -> (Int32, String) raise Missing {
   let ran = program(name, args, env~)
-  (ran.code, ran.stdout())
+  (ran.exit_code, out_text(ran))
 }
 
 ///|

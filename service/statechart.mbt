@@ -33,7 +33,7 @@ fn line_one(text : String) -> String {
 /// there.
 async fn probe(name : String, args : Array[String]) -> String {
   let ran = program(name, args) catch { _ => return "" }
-  ran.stdout() + ran.stderr()
+  out_text(ran) + err_text(ran)
 }
 
 ///|
@@ -69,7 +69,7 @@ async fn find_engine(ask : @statechart.Ask) -> Engine {
     try program("lean", ["--print-prefix"]) catch {
       _ => ""
     } noraise {
-      { code: 0, .. } as ran => line_one(ran.stdout())
+      ran if ran.exit_code == 0 => line_one(out_text(ran))
       _ => ""
     }
   }
@@ -325,16 +325,9 @@ async fn statechart_run(ask : @statechart.Ask) -> @core.Answer {
     base["undo"] = Json::null()
     return @core.Answer::report(Json::object(base))
   }
-  let scratch = @fs.tmpdir(prefix="pstack-cli-statechart-") catch {
-    e => return write_failed("a temporary folder", e)
-  }
-  let answer = engine_run(ask, mode, runtime, env, scratch, base) catch {
-    e => write_failed(ask.out, e)
-  }
-  @fs.remove(scratch, recursive=true, allow_missing=true) catch {
-    _ => ()
-  }
-  answer
+  in_scratch(Some(ask.out), scratch => {
+    engine_run(ask, mode, runtime, env, scratch, base)
+  })
 }
 
 ///|
@@ -370,18 +363,18 @@ async fn engine_run(
   ) catch {
     _ => return missing(runtime.program())
   }
-  let verdict = @statechart.verdict(mode, ran.code)
+  let verdict = @statechart.verdict(mode, ran.exit_code)
   match verdict {
     Invalid =>
       return @core.Answer::refuse(
         BadInput,
-        "the engine refused the run (exit \{ran.code}): \{ran.stderr().trim(chars=" \n").to_owned()}",
+        "the engine refused the run (exit \{ran.exit_code}): \{err_text(ran).trim(chars=" \n").to_owned()}",
         "fix what it names in the spec, config, view or theorem, then run it again: nothing was written",
       )
     Stopped =>
       return @core.Answer::refuse(
         WriteFailed,
-        "a signal stopped the engine (exit \{ran.code}): it wrote nothing",
+        "a signal stopped the engine (exit \{ran.exit_code}): it wrote nothing",
         "run it again",
       )
     _ => ()
@@ -390,7 +383,7 @@ async fn engine_run(
   @fs.write_text("\{ask.out}/\{run_record}", record.stringify(indent=2) + "\n")
   let files = sorted_names(ask.out)
   base["verdict"] = js(verdict)
-  base["exit"] = js(ran.code)
+  base["exit"] = js(ran.exit_code)
   base["files"] = js(files)
   base["report"] = js(@fs.read_text("\{ask.out}/report.md") catch { _ => "" })
   base["written"] = js(true)
@@ -439,20 +432,51 @@ fn no_run(out : String) -> @core.Answer {
 }
 
 ///|
+/// Runs `body` in a temporary folder it removes after, whatever `body`
+/// answers. A missing program is `missing_tool`; any other failure is a
+/// write that failed at `failed_at` (the folder itself when `None`).
+async fn in_scratch(
+  failed_at : String?,
+  body : async (String) -> @core.Answer,
+) -> @core.Answer {
+  let scratch = @fs.tmpdir(prefix="pstack-cli-statechart-") catch {
+    e => return write_failed("a temporary folder", e)
+  }
+  let answer = body(scratch) catch {
+    Missing(p) => missing(p)
+    e => write_failed(failed_at.unwrap_or(scratch), e)
+  }
+  @fs.remove(scratch, recursive=true, allow_missing=true) catch {
+    _ => ()
+  }
+  answer
+}
+
+///|
+/// What the run in `out` wrote: its mode (Lean when it wrote lemmas.mmd),
+/// every file there, sorted, and its charts.
+async fn run_files(
+  out : String,
+) -> (@statechart.Mode, Array[String], Array[String]) {
+  let present = sorted_names(out)
+  let mode : @statechart.Mode = if present.contains("lemmas.mmd") {
+    Lean
+  } else {
+    Tla
+  }
+  (mode, present, @statechart.charts(mode, present))
+}
+
+///|
 /// `statechart handoff`: reads what a run wrote in `--out` and answers the
 /// hand-off's fixed parts. It writes nothing.
 async fn statechart_handoff(ask : @statechart.Ask) -> @core.Answer {
   let report = @fs.read_text("\{ask.out}/report.md") catch {
     _ => return no_run(ask.out)
   }
-  let present = sorted_names(ask.out)
-  let mode : @statechart.Mode = if present.contains("lemmas.mmd") {
-    Lean
-  } else {
-    Tla
-  }
+  let (mode, present, names) = run_files(ask.out)
   let charts = []
-  for file in @statechart.charts(mode, present) {
+  for file in names {
     let text = @fs.read_text("\{ask.out}/\{file}")
     charts.push(
       Json::object({
@@ -550,10 +574,7 @@ async fn statechart_view_check(ask : @statechart.Ask) -> @core.Answer {
     return engine_missing(lacking)
   }
   let runtime = e.runtime.unwrap_or(Node)
-  let scratch = @fs.tmpdir(prefix="pstack-cli-statechart-") catch {
-    err => return write_failed("a temporary folder", err)
-  }
-  let answer = try {
+  in_scratch(None, scratch => {
     let _ = materialize("\{scratch}/engine")
     let script = "\{scratch}/engine/pstack-cli-model.ts"
     @fs.write_text(script, @statechart.model_script)
@@ -569,10 +590,10 @@ async fn statechart_view_check(ask : @statechart.Ask) -> @core.Answer {
         "TMPDIR": "\{scratch}/tmp",
       },
     )
-    if ran.code != 0 {
+    if ran.exit_code != 0 {
       @core.Answer::refuse(
         BadInput,
-        "the engine could not check the run again (exit \{ran.code}): \{ran.stderr().trim(chars=" \n").to_owned()}",
+        "the engine could not check the run again (exit \{ran.exit_code}): \{err_text(ran).trim(chars=" \n").to_owned()}",
         "fix what it names, or run the spec again with `statechart run`",
       )
     } else {
@@ -592,14 +613,7 @@ async fn statechart_view_check(ask : @statechart.Ask) -> @core.Answer {
         "hidden": js(checked.hidden),
       })
     }
-  } catch {
-    Missing(p) => missing(p)
-    err => write_failed(scratch, err)
-  }
-  @fs.remove(scratch, recursive=true, allow_missing=true) catch {
-    _ => ()
-  }
-  answer
+  })
 }
 
 ///|
@@ -623,23 +637,18 @@ async fn statechart_render(ask : @statechart.Ask) -> @core.Answer {
   if !@fs.exists("\{ask.out}/report.md") {
     return no_run(ask.out)
   }
-  let present = sorted_names(ask.out)
-  let mode : @statechart.Mode = if present.contains("lemmas.mmd") {
-    Lean
-  } else {
-    Tla
-  }
+  let (_, present, all) = run_files(ask.out)
   let names = if ask.file != "" {
     if !present.contains(ask.file) || !ask.file.has_suffix(".mmd") {
       return not_found(
         "chart",
         "\{ask.out}/\{ask.file}",
-        "pass `--file` a `.mmd` the run wrote: \{@statechart.charts(mode, present).join(", ")}",
+        "pass `--file` a `.mmd` the run wrote: \{all.join(", ")}",
       )
     }
     [ask.file]
   } else {
-    @statechart.charts(mode, present)
+    all
   }
   let charts = names.map(n => "\{ask.out}/\{n}")
   let svgs = charts.map(@statechart.svg_of)
@@ -680,10 +689,7 @@ async fn statechart_render(ask : @statechart.Ask) -> @core.Answer {
     })
   }
   let runtime = e.runtime.unwrap_or(Node)
-  let scratch = @fs.tmpdir(prefix="pstack-cli-render-") catch {
-    err => return write_failed("a temporary folder", err)
-  }
-  let answer = try {
+  in_scratch(Some(ask.out), scratch => {
     let script = "\{scratch}/render.mjs"
     let css = "\{scratch}/render.css"
     @fs.write_text(script, @statechart.render_script)
@@ -692,15 +698,15 @@ async fn statechart_render(ask : @statechart.Ask) -> @core.Answer {
       runtime.program(),
       runtime.args(script) + [ask.pele, css] + charts,
     )
-    if ran.code != 0 {
+    if ran.exit_code != 0 {
       write_failed(
         ask.out,
         Failure::Failure(
-          "Pele's render stopped (exit \{ran.code}): \{ran.stderr().trim(chars=" \n").to_owned()}",
+          "Pele's render stopped (exit \{ran.exit_code}): \{err_text(ran).trim(chars=" \n").to_owned()}",
         ),
       )
     } else {
-      let rendered = @json.parse(ran.stdout())
+      let rendered = @json.parse(out_text(ran))
       let written = []
       let refused = []
       if rendered is Array(items) {
@@ -740,12 +746,5 @@ async fn statechart_render(ask : @statechart.Ask) -> @core.Answer {
         },
       })
     }
-  } catch {
-    Missing(p) => missing(p)
-    err => write_failed(ask.out, err)
-  }
-  @fs.remove(scratch, recursive=true, allow_missing=true) catch {
-    _ => ()
-  }
-  answer
+  })
 }

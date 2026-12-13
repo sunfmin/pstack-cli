@@ -161,15 +161,7 @@ fn chart_state(s : ModelState, r : String) -> String {
 /// Model state `s` as the report names it: each region's chart state after
 /// the region's name.
 fn whole(s : ModelState, regions : Array[String]) -> String {
-  regions
-  .map(r => {
-    if r == "" {
-      chart_state(s, r)
-    } else {
-      "\{r} \{chart_state(s, r)}"
-    }
-  })
-  .join(", ")
+  regions.map(r => named(r, chart_state(s, r))).join(", ")
 }
 
 ///|
@@ -197,7 +189,7 @@ pub fn view_check(model : Model, arrows : Int32) -> ViewCheck {
       finding: "the chart draws \{arrows} arrows, past \{arrow_budget}: coarsen the view's state() labels first, then hide steps",
     })
   }
-  let hidden_by : Map[String, HiddenStep] = Map([])
+  let hidden_by : Map[(String, String, String), HiddenStep] = Map([])
   let hidden_order = []
   let counted : Map[Int32, Bool] = Map([])
   for r in model.regions {
@@ -224,7 +216,7 @@ pub fn view_check(model : Model, arrows : Int32) -> ViewCheck {
       }
     }
     let drawn : Map[String, Array[String]] = Map([])
-    let steps_of : Map[String, (Int32, Int32)] = Map([])
+    let steps_of : Map[(String, String), (Int32, Int32)] = Map([])
     let leaves : Map[String, Bool] = Map([])
     for j, step in model.steps {
       guard step.from >= 0 &&
@@ -239,7 +231,7 @@ pub fn view_check(model : Model, arrows : Int32) -> ViewCheck {
         continue
       }
       leaves[from] = true
-      let arrow = "\{from}\n\{to}"
+      let arrow = (from, to)
       let (shown, hid) = steps_of.get(arrow).unwrap_or((0, 0))
       match step.label {
         Some(_) => {
@@ -256,7 +248,7 @@ pub fn view_check(model : Model, arrows : Int32) -> ViewCheck {
             counted[j] = true
             let f = whole(model.states[step.from], model.regions)
             let t = whole(model.states[step.to], model.regions)
-            let group = "\{step.action}\n\{f}\n\{t}"
+            let group = (step.action, f, t)
             match hidden_by.get(group) {
               Some(h) => hidden_by[group] = { ..h, steps: h.steps + 1, }
               None => {
@@ -313,12 +305,11 @@ pub fn view_check(model : Model, arrows : Int32) -> ViewCheck {
       }
     }
     for arrow, counts in steps_of {
-      let (shown, hid) = counts
+      let ((from, to), (shown, hid)) = (arrow, counts)
       if shown > 0 && hid > 0 {
-        let parts = arrow.split("\n").map(p => p.to_owned()).collect()
         findings.push({
           check: "all_or_none",
-          finding: "the arrow `\{named(r, parts[0])}` → `\{named(r, parts[1])}` hides \{hid} of its \{shown + hid} steps: hide all of them or none, so its condition is not narrowed",
+          finding: "the arrow `\{named(r, from)}` → `\{named(r, to)}` hides \{hid} of its \{shown + hid} steps: hide all of them or none, so its condition is not narrowed",
         })
       }
     }

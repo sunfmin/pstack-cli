@@ -11,8 +11,6 @@ pub let arrow_budget : Int32
 
 pub fn chart_arrows(String) -> Int32
 
-pub let chart_budget : Int32
-
 pub fn chart_marks(String) -> (Array[Marked], Array[(String, String)])
 
 pub fn charts(Mode, Array[String]) -> Array[String]
