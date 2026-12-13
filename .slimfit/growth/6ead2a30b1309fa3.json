@@ -1,0 +1,10 @@
+{
+  "tree": "a8ab1fe4fc4924d5a3b5ff5a3c24011203fd4991+d1fba762150c532c",
+  "lines": 200,
+  "serves": "pstack-cli#10",
+  "considered": "bench's spread and compare (reused for the sides; no rank test to extend), MoonBit core's math (no erfc, so erfc is written here), the worktree inventory's existing remote/pr/last_chat code (reused: only origin's headRef was missing), coverage.report's own planned count (its complete now reads the one planned() check)",
+  "reviewer": "codex:01a26e6c-d874-75a0-a1c4-ddfc8e64f047:default",
+  "author": "claude-code:f376aacd-01d2-5659-911c-208af1e3f9e2:opus",
+  "cut": "In bench/ranksum.mbt, compute the exact flag and p-value before constructing RankSum once, use min for the U selection and p-value caps, and accumulate the tie count and variance correction during the equal-value scan to remove the groups array and both folds. In worktrees/worktrees_test.mbt, add the headRef/status case to the existing PR fixture and reuse its parse.",
+  "answer": "Made both: RankSum built once with exact and p computed first, min for U and the cap, ties and the tie sum accumulated in the scan (groups array and both folds gone); the headRef/status case joins the existing PR fixture. 22 source lines fewer."
+}
