@@ -1,0 +1,98 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/settings"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub let current_defaults : Int32
+
+pub fn default_of(String) -> String?
+
+pub let defaults : FixedArray[(String, String)]
+
+pub fn entries(String) -> Array[String]
+
+pub fn is_alias(String) -> Bool
+
+pub let ladder : FixedArray[String]
+
+pub fn lower(Int32, Int32) -> Int32
+
+pub let panel_roles : FixedArray[String]
+
+pub fn parse(String) -> Settings
+
+pub fn plan(Settings?, Budget?, Array[String], Array[(String, String)], Bool) -> Result[Plan, Array[String]]
+
+pub fn refused(String, Array[String]) -> Array[String]
+
+pub fn render(Budget, Array[Row], Bool) -> String
+
+pub fn rung(String) -> Int32?
+
+pub fn show(Settings?) -> @json.Json
+
+pub fn slug_at(String, String, Bool) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Budget {
+  Large
+  Medium
+  Small
+}
+pub fn Budget::effort(Self) -> String
+pub fn Budget::label(Self) -> String
+pub fn Budget::parse(String) -> Self?
+pub fn Budget::steps(Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Plan {
+  budget : Budget
+  rows : Array[Row]
+  dropped : Array[String]
+  replaced : Array[Replaced]
+  text : String
+}
+pub fn Plan::valid(Self) -> Bool
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Replaced {
+  role : String
+  from : String
+  to : String
+  why : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Row {
+  role : String
+  value : String
+  was : String?
+  needs_choice : Array[String]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Settings {
+  defaults : Int32?
+  budget : String?
+  lines : Array[(String, String)]
+  malformed : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Slug {
+  family : String
+  effort : String?
+  fast : Bool
+}
+pub fn Slug::parse(String) -> Self
+
+// Type aliases
+
+// Traits

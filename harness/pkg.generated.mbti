@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/harness"
+
+import {
+  "moonbitlang/core/debug",
+  "pstack-cli/recall",
+}
+
+// Values
+pub fn in_plugin_cache(String) -> Bool
+
+pub fn legacy_settings(String) -> String
+
+pub fn names() -> String
+
+pub fn plugin_caches() -> Array[String]
+
+pub fn project_folders() -> Array[String]
+
+pub fn user_folders() -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Harness {
+  Cursor
+  ClaudeCode
+  Pi
+  Codex
+  OpenCode
+  Antigravity
+}
+pub fn Harness::all() -> Array[Self]
+pub fn Harness::name(Self) -> String
+pub fn Harness::parse(String) -> Self?
+pub fn Harness::project_skills(Self) -> String
+pub fn Harness::recall(Self) -> @recall.Harness?
+pub fn Harness::rule_frontmatter(Self) -> Bool
+pub fn Harness::settings(Self, String) -> String
+pub fn Harness::transcripts(Self, String, String) -> Array[String]
+pub fn Harness::user_skills(Self) -> String
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,8 @@
+// Where each agent harness keeps its settings file, its skill folders and
+// its transcripts, pure: the table `harness detect`, `settings`, `skills
+// find` and `skill locate|fork` read. The service probes the paths.
+import {
+  "pstack-cli/recall",
+}
+
+proof_enabled = true

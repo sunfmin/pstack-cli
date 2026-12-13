@@ -1,0 +1,66 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/skillcheck"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn benny_map(String, String) -> Array[Finding]
+
+pub let benny_sections : FixedArray[String]
+
+pub let brittle : FixedArray[String]
+
+pub fn check(String, String, (String) -> Bool) -> Array[Finding]
+
+pub fn evidence(Array[(String, Int64)], Array[String]) -> Array[Finding]
+
+pub let feature_sections : FixedArray[String]
+
+pub fn formal(String, Bool?) -> Array[Finding]
+
+pub fn front(String) -> Front
+
+pub fn glob(String, String) -> Bool
+
+pub fn has_coverage(String) -> Bool
+
+pub fn helpers(String, Array[(String, Bool)]) -> Array[Finding]
+
+pub fn is_helper(String, String) -> Bool
+
+pub fn links(String) -> Array[String]
+
+pub fn placeholders(String, in_code~ : Bool) -> Array[String]
+
+pub fn sync_commit(String) -> String?
+
+pub let verifiers : FixedArray[String]
+
+pub fn verifiers_in(String) -> Array[String]
+
+pub fn verify_map(String, Array[(String, String)]) -> Array[Finding]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Finding {
+  file : String
+  finding : String
+  fix : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Front {
+  present : Bool
+  fields : Array[(String, String?)]
+  body : String
+}
+pub fn Front::get(Self, String) -> String??
+
+// Type aliases
+
+// Traits
