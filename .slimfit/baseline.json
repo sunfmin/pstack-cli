@@ -36,6 +36,14 @@
       "end": 699,
       "hash": "9fd5264bbbba42c5",
       "reason": "run through the built program by cmd/main/benny_wbtest.mbt (benny config, coords, marker, verdict, pack sync, settings, prompt, committed, artifacts, fix revisions): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/skills.mbt",
+      "start": 5,
+      "end": 374,
+      "hash": "190c2b2fcd1ba835",
+      "reason": "run through the built program by cmd/main/agents_wbtest.mbt (skills find, skill check, lint, locate, fork): service is the effect layer only the binary runs"
     }
   ],
   "measured": {
