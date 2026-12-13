@@ -28,6 +28,14 @@
       "commits_90d": 23,
       "commits_total": 23,
       "reason": "data, not a shallow module: the one audits table, an entry per upstream skill's steps, read through coverage.mbt's few functions; its size and churn are that table growing as each command lands"
+    },
+    {
+      "suite": "moonbit",
+      "file": "audit/coverage.mbt",
+      "prod_lines": 810,
+      "commits_90d": 25,
+      "commits_total": 25,
+      "reason": "deep already: command_tests ties each command to the tests that hold it, behind command_of, tests_of, faults, planned and report; churn is one row per command landed"
     }
   ],
   "kept_spans": [
