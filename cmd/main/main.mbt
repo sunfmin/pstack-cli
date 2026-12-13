@@ -17,6 +17,8 @@ enum Command {
   Branch
   Patch
   Coverage
+  Benny
+  Fix
 }
 
 ///|
@@ -29,7 +31,7 @@ impl @help.Command for Command with fn help(self) {
         text=(
           #|Says whether this machine can run `pstack-cli`: reads everything, changes nothing.
           #|
-          #|It checks that `git` (which `worktree inventory`, `upstream diff`, `forge resolve`, `branch state` and `patch compare` run) and `du` (sizes) are on `PATH`. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
+          #|It checks that `git` (which `worktree inventory`, `upstream diff`, `forge resolve`, `branch state`, `patch compare`, `benny committed`, `benny artifacts check` and `fix revisions` run) and `du` (sizes) are on `PATH`. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
         ),
       )
     Help =>
@@ -59,6 +61,8 @@ impl @help.Command for Command with fn help(self) {
     Branch => branch_help()
     Patch => patch_help()
     Coverage => coverage_help()
+    Benny => benny_help()
+    Fix => fix_help()
   }
 }
 
@@ -89,6 +93,8 @@ fn manual() -> @help.Help[Command] {
       Branch,
       Patch,
       Coverage,
+      Benny,
+      Fix,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -168,6 +174,8 @@ async fn main {
         ),
       )
     Run(Upstream, args) => carry(upstream_request(args))
+    Run(Benny, args) => carry(benny_request(args))
+    Run(Fix, args) => carry(fix_request(args))
     Run(Pr, args) => carry(pr_request(args))
     Run(Forge, args) =>
       carry(Ok(ForgeResolve(repo=or_cwd(value(args, "repo")))))

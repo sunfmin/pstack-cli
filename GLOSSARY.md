@@ -13,6 +13,9 @@
 - **Stale**: an audit whose recorded tree is no longer the skill's.
 - **Drift**: how a supplied upstream checkout differs from the pin, as `upstream diff` answers it.
 - **Workspace**: the directory whose own agent transcripts `recall search` reads, matched exactly.
+- **Benny pack**: upstream's `automations/benny/` directory, which setup merges into a target repository at `.cursor/automations/benny/`; `benny pack sync` compares and copies it.
+- **Source coordinates**: a Benny run's frozen `SOURCE_CHANNEL_ID` and `SOURCE_THREAD_TS`, from its trigger and configuration (`benny coords`).
+- **Marker**: the configured string that ends Benny's triage verdict, `[benny:bug]`, `[benny:performance]` or `[benny:other]`, with `tracker=<url>` on the first two; `benny marker` renders it, `benny verdict` trusts it only from the triage identity under the source thread.
 - **PR file**: the JSON the user's own `gh pr view|list --json` wrote, the only place the `pr` commands read pull requests from.
 - **Verdict**: watch-pr's word on a pull request (`READY`, `WAITING`, `BLOCKER`, `MERGED`) or a stack (`WAITING`, `ADVANCE`, `BLOCKER`, `COMPLETE`); a posted verdict is a verifier's `PASS`, `PASS+NOTES` or `FAIL` comment.
 - **Stack**: pull requests each based on the one below's branch; a queued stack is the frozen bottom-to-top list shipping lands.
