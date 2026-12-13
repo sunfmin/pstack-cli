@@ -93,3 +93,25 @@ async test "a command there is not is refused: usage, exit 2" {
 test "the manual is whole" {
   @help.check(manual())
 }
+
+///|
+async test "every command refuses an option it does not take, exit 2" {
+  let home = @fs.tmpdir(prefix="pstack-usage-")
+  for
+    words in [
+      ["doctor"],
+      ["coverage"],
+      ["help"],
+      ["recall", "search"],
+      ["decision", "log"],
+      ["decision", "check"],
+      ["decision", "unlog"],
+      ["bench", "compare"],
+      ["worktree", "inventory"],
+      ["upstream", "diff"],
+    ] {
+    let (code, out, _) = run_isolated(words + ["--no-such-option"], home)
+    assert_eq(code, 2, msg=words.join(" "))
+    assert_true(out.contains("\"code\":\"usage\""), msg=out)
+  }
+}
