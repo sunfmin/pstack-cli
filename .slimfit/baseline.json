@@ -28,6 +28,14 @@
       "end": 745,
       "hash": "cc84e0d085a20dc8",
       "reason": "run through the built program by cmd/main/statechart_wbtest.mbt (statechart doctor, run, handoff, view-check, render): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/benny.mbt",
+      "start": 6,
+      "end": 699,
+      "hash": "9fd5264bbbba42c5",
+      "reason": "run through the built program by cmd/main/benny_wbtest.mbt (benny config, coords, marker, verdict, pack sync, settings, prompt, committed, artifacts, fix revisions): service is the effect layer only the binary runs"
     }
   ],
   "measured": {
