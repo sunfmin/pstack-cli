@@ -63,6 +63,7 @@ pub(all) enum Refusal {
   Conflict
   WriteFailed
   NotFound
+  MissingTool
 }
 pub fn Refusal::all() -> Array[Self]
 pub fn Refusal::exit_code(Self) -> ExitCode
@@ -76,6 +77,8 @@ pub(all) enum Request {
   RecallSearch(@recall.Query)
   Decision(@decisions.Ask)
   BenchCompare(runs~ : String)
+  WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
+  UpstreamDiff(checkout~ : String, rev~ : String)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request

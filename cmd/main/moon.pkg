@@ -7,12 +7,14 @@ import {
   "pstack-cli/output",
   "pstack-cli/recall",
   "pstack-cli/service",
+  "pstack-cli/worktrees",
   "moonbitlang/core/argparse",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
 }
 
 import {
+  "pstack-cli/digest",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/process",

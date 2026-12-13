@@ -64,3 +64,30 @@ test "page moves each heading one down, past #### a bold line, fences kept" {
     "## T\ntext\n### S\n```\n# code\n```\n#### U\n**V**\n#hashtag",
   )
 }
+
+///|
+test "drift: the pinned tree against itself is none; additions, edits and removals named with their skills" {
+  let same = @catalog.files().iter().map(f => (f.path(), f.blob())).collect()
+  let none = @catalog.drift(same)
+  assert_eq(
+    (none.added.length(), none.edited.length(), none.removed.length()),
+    (0, 0, 0),
+  )
+  let changed = same
+    .filter(p => p.0 != "skills/bro/SKILL.md")
+    .map(p => {
+      if p.0 == "skills/recall/SKILL.md" {
+        (p.0, "0000000000000000000000000000000000000000")
+      } else {
+        p
+      }
+    })
+  changed.push(
+    ("skills/newone/SKILL.md", "1111111111111111111111111111111111111111"),
+  )
+  let d = @catalog.drift(changed)
+  assert_eq(d.added.length(), 1)
+  assert_eq(d.edited[0].0, "skills/recall/SKILL.md")
+  assert_eq(d.removed[0].0, "skills/bro/SKILL.md")
+  assert_eq(d.skills.iter().collect(), ["bro", "newone", "recall"])
+}

@@ -9,6 +9,21 @@ pub impl ToJson for Request with fn to_json(self) {
     Decision(ask) => with_command("decision", ask.verb, ToJson::to_json(ask))
     BenchCompare(runs~) =>
       { "command": "bench", "verb": "compare", "runs": ToJson::to_json(runs) }
+    WorktreeInventory(repo~, base~, prs~) =>
+      {
+        "command": "worktree",
+        "verb": "inventory",
+        "repo": ToJson::to_json(repo),
+        "base": ToJson::to_json(base),
+        "prs": ToJson::to_json(prs),
+      }
+    UpstreamDiff(checkout~, rev~) =>
+      {
+        "command": "upstream",
+        "verb": "diff",
+        "checkout": ToJson::to_json(checkout),
+        "rev": ToJson::to_json(rev),
+      }
   }
 }
 
@@ -24,6 +39,12 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
         @json.from_json(Json::object(without_command(object)), path~),
       )
     "bench" if object.get("runs") is Some(String(runs)) => BenchCompare(runs~)
+    "worktree" if object.get("repo") is Some(String(repo)) &&
+      object.get("base") is Some(String(base)) &&
+      object.get("prs") is Some(String(prs)) =>
+      WorktreeInventory(repo~, base~, prs~)
+    "upstream" if object.get("checkout") is Some(String(checkout)) &&
+      object.get("rev") is Some(String(rev)) => UpstreamDiff(checkout~, rev~)
     "decision" => {
       let fields = without_command(object)
       if object.get("verb") is Some(verb) {

@@ -14,6 +14,10 @@ pub(all) enum Request {
   Decision(@decisions.Ask)
   /// `pstack-cli bench compare`: the runs file's path.
   BenchCompare(runs~ : String)
+  /// `pstack-cli worktree inventory`.
+  WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
+  /// `pstack-cli upstream diff`.
+  UpstreamDiff(checkout~ : String, rev~ : String)
 }
 
 ///|
@@ -38,12 +42,14 @@ pub(all) enum Refusal {
   WriteFailed
   /// A file or directory the command reads is not there.
   NotFound
+  /// A program the command runs is not on `PATH`.
+  MissingTool
 }
 
 ///|
 /// Every refusal, in the order the manual lists them.
 pub fn Refusal::all() -> Array[Refusal] {
-  [Usage, BadInput, Conflict, WriteFailed, NotFound]
+  [Usage, BadInput, Conflict, WriteFailed, NotFound, MissingTool]
 }
 
 ///|
@@ -54,6 +60,7 @@ pub impl @help.Table for Refusal with fn code(self) {
     Conflict => "conflict"
     WriteFailed => "write_failed"
     NotFound => "not_found"
+    MissingTool => "missing_tool"
   }
 }
 
@@ -70,6 +77,8 @@ pub impl @help.Table for Refusal with fn help(self) {
       "The machine refused a write (a directory missing or read-only): nothing was changed, and the message names the path."
     NotFound =>
       "A file, directory or repository the command reads is not there: the message names it."
+    MissingTool =>
+      "A program the command runs (`git`) is not on `PATH`: the message names it; nothing was read or changed."
   }
 }
 
@@ -134,6 +143,7 @@ pub fn Refusal::exit_code(
     Conflict => ExitCode::new(4)
     WriteFailed => ExitCode::new(5)
     NotFound => ExitCode::new(6)
+    MissingTool => ExitCode::new(7)
   }
 }
 

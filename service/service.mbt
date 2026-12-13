@@ -8,6 +8,8 @@ pub async fn handle(request : @core.Request) -> @core.Answer {
     RecallSearch(query) => @core.Answer::report(recall_search(query))
     Decision(ask) => decision(ask)
     BenchCompare(runs~) => bench_compare(runs)
+    WorktreeInventory(repo~, base~, prs~) => worktree_inventory(repo, base, prs)
+    UpstreamDiff(checkout~, rev~) => upstream_diff(checkout, rev)
   }
 }
 

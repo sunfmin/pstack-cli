@@ -1,7 +1,13 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "pstack-cli/catalog"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
+pub fn drift(Array[(String, String)]) -> Drift
+
 pub fn file(String) -> UpstreamFile?
 
 pub fn files() -> FixedArray[UpstreamFile]
@@ -21,6 +27,14 @@ pub fn skills() -> Array[Skill]
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Drift {
+  added : FixedArray[(String, String)]
+  edited : FixedArray[(String, String, String)]
+  removed : FixedArray[(String, String)]
+  skills : FixedArray[String]
+}
+
 pub struct Skill {
   name : String
   path : String

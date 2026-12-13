@@ -214,3 +214,85 @@ fn unescape_double(s : StringView) -> String {
   }
   out.to_string()
 }
+
+///|
+/// How a supplied upstream tree differs from the pinned one: paths it adds,
+/// paths whose blob differs, paths it lacks, and the skills they fall under.
+#derive(Eq, Debug)
+pub(all) struct Drift {
+  added : FixedArray[(String, String)]
+  edited : FixedArray[(String, String, String)]
+  removed : FixedArray[(String, String)]
+  skills : FixedArray[String]
+}
+
+///|
+/// Compares `theirs`, each tracked path with its blob as `git ls-tree -r`
+/// lists them, against the pinned tree.
+pub fn drift(theirs : Array[(String, String)]) -> Drift {
+  let pinned : Map[String, String] = Map([])
+  for f in upstream_files {
+    pinned[f.path] = f.blob
+  }
+  let seen : Map[String, String] = Map([])
+  let added = []
+  let edited = []
+  for pair in theirs {
+    let (path, blob) = pair
+    seen[path] = blob
+    match pinned.get(path) {
+      None => added.push((path, blob))
+      Some(old) if old != blob => edited.push((path, old, blob))
+      _ => ()
+    }
+  }
+  let removed = []
+  for f in upstream_files {
+    if !seen.contains(f.path) {
+      removed.push((f.path, f.blob))
+    }
+  }
+  let skills = []
+  let touched = added.map(p => p.0) +
+    edited.map(p => p.0) +
+    removed.map(p => p.0)
+  for path in touched {
+    let name = skill_of(path, theirs)
+    if name != "" && !skills.contains(name) {
+      skills.push(name)
+    }
+  }
+  skills.sort()
+  {
+    added: FixedArray::from_array(added),
+    edited: FixedArray::from_array(edited),
+    removed: FixedArray::from_array(removed),
+    skills: FixedArray::from_array(skills),
+  }
+}
+
+///|
+/// The skill whose directory holds `path`: the pinned skill's name, or for a
+/// new skill the name of the directory holding its `SKILL.md`; empty for a
+/// path under no skill.
+fn skill_of(path : String, theirs : Array[(String, String)]) -> String {
+  for s in skills() {
+    if path.has_prefix(s.dir()) {
+      return s.name
+    }
+  }
+  for pair in theirs {
+    let p = pair.0
+    if p.has_suffix("/SKILL.md") {
+      let dir = p[:p.length() - "SKILL.md".length()].to_owned()
+      if path.has_prefix(dir) {
+        let parent = dir[:dir.length() - 1].to_owned()
+        return match parent.rev_find("/") {
+          Some(i) => parent[i + 1:].to_owned()
+          None => parent
+        }
+      }
+    }
+  }
+  ""
+}

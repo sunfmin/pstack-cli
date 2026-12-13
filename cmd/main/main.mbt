@@ -10,6 +10,8 @@ enum Command {
   Recall
   Decision
   Bench
+  Worktree
+  Upstream
 }
 
 ///|
@@ -45,6 +47,8 @@ impl @help.Command for Command with fn help(self) {
     Recall => recall_help()
     Decision => decision_help()
     Bench => bench_help()
+    Worktree => worktree_help()
+    Upstream => upstream_help()
   }
 }
 
@@ -62,7 +66,7 @@ fn manual() -> @help.Help[Command] {
       #|
       #|Run `pstack-cli doctor` first on a new host.
     ),
-    commands=[Doctor, Help, Recall, Decision, Bench],
+    commands=[Doctor, Help, Recall, Decision, Bench, Worktree, Upstream],
   )
   .table("refusal", @core.Refusal::all())
   .constant("snippet_width", @recall.snippet_width)
@@ -70,6 +74,7 @@ fn manual() -> @help.Help[Command] {
   .constant("max_days", @recall.max_days)
   .constant("default_limit", @recall.default_limit)
   .constant("min_runs", @bench.min_runs)
+  .constant("recent_chat_days", @worktrees.recent_chat_days)
   |> skill_topics
 }
 
@@ -127,6 +132,17 @@ async fn main {
     Run(Recall, args) => carry(recall_request(args))
     Run(Decision, args) => carry(decision_request(args))
     Run(Bench, args) => carry(bench_request(args))
+    Run(Worktree, args) =>
+      carry(
+        Ok(
+          WorktreeInventory(
+            repo=or_cwd(value(args, "repo")),
+            base=value(args, "base"),
+            prs=value(args, "prs"),
+          ),
+        ),
+      )
+    Run(Upstream, args) => carry(upstream_request(args))
   }
 }
 
