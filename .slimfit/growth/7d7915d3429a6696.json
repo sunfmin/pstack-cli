@@ -1,0 +1,10 @@
+{
+  "tree": "5efefed2f2ee138e1999d91bd2e7b9a987168cf6+d1fba762150c532c",
+  "lines": 4506,
+  "serves": "pstack-cli#6",
+  "considered": "Reused the existing git runner (tool/git, now with env), write_whole and write_failed from decision log, the Missing refusal in handle, changes.refs for the exceptions grep, and one not_a_repo/merge_base/working_diff for all five git commands; weighed folding the 14 commands into fewer, rejected because each answers a different audited step with its own refusals; weighed reading the word lists from the pinned skill text, rejected as fragile parsing of prose (the lists live once, in prose's rule tables).",
+  "reviewer": "codex:01a26e2c-13b2-74a2-90e1-04c116b0ba82:default",
+  "author": "claude-code:5c4cfcda-e294-5f5d-8a77-c593b76081fd:opus",
+  "cut": "In the supplied diff, reuse `changes/history.mbt`’s `log_format` and `commits` in `service/runs.mbt` to fetch hashes and subjects in one `git log` call. In `core/json.mbt`, give `fields` a single list of JSON values and delete `with_flags`, `with_lists`, and `with_number`. In `prose/lint.mbt` and `codescan/rules.mbt`, share the backtick-span extractor and keep the path filters and deduplication in `path_candidates`. In `prose/lint.mbt`, put the repeated `stems`, `phrases`, and `marks` calls in ordered rule tables, keeping stateful checks inline. In `runs/runs.mbt`, derive `ToJson` for `TreeDiff` and delete `diff_json` from `service/runs.mbt`.",
+  "answer": "Made all five: commits check reads hashes and subjects with one git log through changes.log_format and changes.commits; core/json.mbt's fields takes one list of JSON values and with_flags, with_lists and with_number are deleted; prose.code_spans is the one span reader, used by path_candidates and codescan's rule table; unslop's, teach's and technical-writing's word, phrase and mark checks are ordered rule tables applied by one function, the stateful checks inline; TreeDiff derives ToJson and diff_json is deleted. The rest is 14 new commands with their help, as the issue asks."
+}
