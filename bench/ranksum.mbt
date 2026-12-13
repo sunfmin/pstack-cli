@@ -47,62 +47,45 @@ pub fn rank_sum(a : Array[Double], b : Array[Double]) -> RankSum? {
   }
   let pairs = (n_a * n_b).to_double()
   let u_b = pairs - u_a
-  // the sizes of the groups of equal values
+  // over each group of equal values: how many values tie, and Σ(t³ - t)
   let all = a + b
   all.sort_by((x, y) => x.compare(y))
-  let groups = []
+  let mut ties = 0
+  let mut tie_sum = 0.0
   let mut i = 0
   while i < all.length() {
     let mut j = i + 1
     while j < all.length() && all[j] == all[i] {
       j += 1
     }
-    groups.push(j - i)
+    if j - i > 1 {
+      ties += j - i
+      let t = (j - i).to_double()
+      tie_sum += t * t * t - t
+    }
     i = j
   }
-  let ties = groups.fold(init=0, (acc, t) => if t > 1 { acc + t } else { acc })
-  let n = n_a + n_b
-  let u = if u_a < u_b { u_a } else { u_b }
-  if ties == 0 && n <= exact_max_runs {
+  let nn = (n_a + n_b).to_double()
+  let u = u_a.min(u_b)
+  let exact = ties == 0 && n_a + n_b <= exact_max_runs
+  let p = if exact {
     let counts = u_counts(n_a, n_b)
-    let total = counts.fold(init=0.0, (s, c) => s + c)
     let mut below = 0.0
     for k in 0..<=u.to_int() {
       below += counts[k]
     }
-    let p = 2.0 * below / total
-    return Some({
-      n_a,
-      n_b,
-      u_a,
-      u_b,
-      ties,
-      exact: true,
-      p: if p > 1.0 {
-        1.0
-      } else {
-        p
-      },
-    })
-  }
-  let nn = n.to_double()
-  let tie_sum = groups.fold(init=0.0, (s, t) => {
-    let t = t.to_double()
-    s + (t * t * t - t)
-  })
-  let variance = pairs / 12.0 * (nn + 1.0 - tie_sum / (nn * (nn - 1.0)))
-  let p = if variance <= 0.0 {
-    1.0
+    2.0 * below / counts.fold(init=0.0, (s, c) => s + c)
   } else {
+    let variance = pairs / 12.0 * (nn + 1.0 - tie_sum / (nn * (nn - 1.0)))
     let z = (pairs / 2.0 - u - 0.5) / variance.sqrt()
-    let p = if z <= 0.0 { 1.0 } else { erfc(z / 2.0.sqrt()) }
-    if p > 1.0 {
+    // no variance (every value equal), or U within 0.5 of its mean: p is 1
+    if variance <= 0.0 || z <= 0.0 {
       1.0
     } else {
-      p
+      erfc(z / 2.0.sqrt())
     }
   }
-  Some({ n_a, n_b, u_a, u_b, ties, exact: false, p, })
+  Some({ n_a, n_b, u_a, u_b, ties, exact, p: p.min(1.0), })
 }
 
 ///|

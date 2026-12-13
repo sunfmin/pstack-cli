@@ -62,19 +62,14 @@ test "dirty and remote" {
 ///|
 test "pr_of reads gh's answer and origin's; names_worktree never matches a longer sibling" {
   let prs = @json.parse(
-    "[{\"number\":7,\"state\":\"OPEN\",\"headRefName\":\"b\"},{\"number\":8,\"status\":\"merged\",\"head\":\"c\"}]",
+    "[{\"number\":7,\"state\":\"OPEN\",\"headRefName\":\"b\"},{\"number\":8,\"status\":\"merged\",\"head\":\"c\"},{\"number\":9,\"status\":\"draft\",\"headRef\":\"e\"}]",
   ) catch {
     _ => Json::null()
   }
   assert_eq(@worktrees.pr_of(prs, "b"), "#7/open")
   assert_eq(@worktrees.pr_of(prs, "c"), "#8/merged")
   assert_eq(@worktrees.pr_of(prs, "d"), "-")
-  let origin = @json.parse(
-    "[{\"number\":9,\"status\":\"draft\",\"headRef\":\"e\"}]",
-  ) catch {
-    _ => Json::null()
-  }
-  assert_eq(@worktrees.pr_of(origin, "e"), "#9/draft")
+  assert_eq(@worktrees.pr_of(prs, "e"), "#9/draft")
   assert_true(@worktrees.names_worktree("cd \"/r/glint-482\"", "/r/glint-482"))
   assert_false(
     @worktrees.names_worktree("cd /r/glint-482-r37/x", "/r/glint-482"),
