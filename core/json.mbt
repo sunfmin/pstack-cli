@@ -60,8 +60,13 @@ pub impl ToJson for Request with fn to_json(self) {
         "brief": ToJson::to_json(brief),
         "result": ToJson::to_json(result),
       }
-    BenchCompare(runs~) =>
-      { "command": "bench", "verb": "compare", "runs": ToJson::to_json(runs) }
+    BenchCompare(runs~, rank_sum~) =>
+      {
+        "command": "bench",
+        "verb": "compare",
+        "runs": ToJson::to_json(runs),
+        "rank_sum": ToJson::to_json(rank_sum),
+      }
     WorktreeInventory(repo~, base~, prs~) =>
       {
         "command": "worktree",
@@ -311,7 +316,8 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
     "bench" if object.get("verb") is Some(String("host")) => BenchHost
     "bench" if object.get("verb") is Some(String("bound")) =>
       BenchBound(@json.from_json(with_verb(object), path~))
-    "bench" if object.get("runs") is Some(String(runs)) => BenchCompare(runs~)
+    "bench" if object.get("runs") is Some(String(runs)) =>
+      BenchCompare(runs~, rank_sum=object.get("rank_sum") is Some(True))
     "models" if object.get("role") is Some(String(role)) &&
       object.get("harness") is Some(String(harness)) &&
       object.get("parent") is Some(String(parent)) =>

@@ -12,8 +12,9 @@ pub(all) enum Request {
   RecallSearch(@recall.Query)
   /// `pstack-cli decision log|check|unlog`.
   Decision(@decisions.Ask)
-  /// `pstack-cli bench compare`: the runs file's path.
-  BenchCompare(runs~ : String)
+  /// `pstack-cli bench compare`: the runs file's path, and whether the
+  /// rank-sum test is asked for (`--test rank-sum`).
+  BenchCompare(runs~ : String, rank_sum~ : Bool)
   /// `pstack-cli worktree inventory`.
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   /// `pstack-cli upstream diff`.

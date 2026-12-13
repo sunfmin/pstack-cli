@@ -85,7 +85,7 @@ pub(all) enum Request {
   Doctor
   RecallSearch(@recall.Query)
   Decision(@decisions.Ask)
-  BenchCompare(runs~ : String)
+  BenchCompare(runs~ : String, rank_sum~ : Bool)
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   UpstreamDiff(checkout~ : String, rev~ : String)
   Statechart(@statechart.Ask)

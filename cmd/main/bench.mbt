@@ -26,6 +26,14 @@ fn bench_help() -> @help.CommandHelp {
       #|
       #|`verdict` is `insufficient` when the evidence falls short, each reason in `gaps`: a side under {const:min_runs} runs, sides that did not alternate, any error in any run (the run is kept, never dropped), a run with no `work` or runs with different work, a value that is not a number. Else it is `no_measurable_difference` when the two ranges overlap (the gap is within run-to-run variation), else `a_better` or `b_better`. `limiter` is always null: timing alone never names a bottleneck; name it from a profile run you do not report. It refuses `not_found` for a missing file and `bad_input` for one that is not the shape above. Whether the sides were tuned, and whether it matters end to end stay with the agent.
       #|
+      #|`--test rank-sum` adds, for a close call, a two-sided Mann-Whitney U test of A's values against B's to the same answer, which is otherwise unchanged; `verdict` and `gaps` are still judged as above, and the test never changes them:
+      #|
+      #|```json
+      #|"rank_sum": {"test": "mann-whitney-u", "alternative": "two-sided", "method": "exact", "n_a": 5, "n_b": 5, "u_a": 25, "u_b": 0, "ties": 0, "p": 0.0079}
+      #|```
+      #|
+      #|`u_a` counts the pairs (one run of A, one of B) where A's value is larger, a tie counting half, and `u_b` the rest; `u_a` above `u_b` means A's values tend larger. Every run of each side is ranked, an errored one too; a value that is not a finite number is left out, and `n_a` and `n_b` say how many were ranked. `ties` is how many values share their value with another. With no tie and at most {const:exact_max_runs} runs in all, `method` is `exact`: `p` is twice the share of all orderings of the runs whose smaller U is at most this one, capped at 1. With any tie, or more runs, it is `normal`: the normal approximation, its variance corrected for the ties and |U - n_a·n_b/2| lessened by 0.5; when every value is equal it is 1. These are scipy's `mannwhitneyu` results (exact, else asymptotic with the continuity correction). `rank_sum` is null when a side has no finite value. A small `p` says only that the two sides' values are unlikely to come from one distribution; it is no verdict when `gaps` is not empty, it says nothing of how large the difference is or whether it matters, and with {const:min_runs} runs a side the exact test never goes below 2/252, about 0.0079, so it cannot tell a small effect apart. Runs that drift, warm up or share a busy host break its assumption of independent runs. Which threshold to read `p` against, the limiter and whether the difference matters stay with the agent. Any other `--test` is `bad_input`.
+      #|
       #|`bench host` reads the load average and the core count (Linux's `/proc/loadavg` and `nproc`; elsewhere `sysctl -n vm.loadavg hw.ncpu`) and the five busiest processes (`ps -Ao pcpu=,comm=`), before you run: `{"load": [1m, 5m, 15m], "cores", "load_per_core", "busy_above": {const:busy_load_per_core}, "busy", "top": [{"cpu", "command"}], "advice", "unchecked"}`. `busy` is true past {const:busy_load_per_core} load per core: quiet the host, or interleave the sides and say so. Without `ps`, `top` is null and `unchecked` says so; without `sysctl` (and no `/proc`) it refuses `missing_tool`.
       #|
       #|`bench bound` does the arithmetic of "did it break limits?" on numbers you give it: with `--share` (the changed piece's fraction of the whole run, 0 to 1), Amdahl's `ceiling`, `1 / (1 - share)`, and with `--speedup` whether the claimed speedup of the whole breaks it; with `--rate` and `--limit` (a measured rate and the hardware limit, in one unit), `of_limit`, their ratio, and whether it breaks 1. It answers `{"share", "ceiling", "speedup", "breaks_ceiling", "rate", "limit", "of_limit", "breaks_limit", "findings"}`, null for what was not given; a broken limit is a finding, not a refusal. It refuses `usage` with neither `--share` nor `--rate` and `--limit`, and `bad_input` for a share outside 0 to 1, a value that is not a number or one under 0, or a limit of 0. Which share and limit apply stay with the agent.
@@ -41,6 +49,10 @@ fn bench_help() -> @help.CommandHelp {
       @help.Arg::option(
         "runs",
         help="For `compare`: the runs file, as above; `-` for stdin.",
+      ),
+      @help.Arg::option(
+        "test",
+        help="For `compare`: `rank-sum` adds the two-sided Mann-Whitney U test.",
       ),
       @help.Arg::option(
         "share",
@@ -73,7 +85,14 @@ fn bench_request(
   if runs == "" {
     return Err(@core.Answer::usage("`bench compare` takes `--runs <file>`"))
   }
-  Ok(BenchCompare(runs~))
+  match value(args, "test") {
+    "" => Ok(BenchCompare(runs~, rank_sum=false))
+    "rank-sum" => Ok(BenchCompare(runs~, rank_sum=true))
+    other =>
+      Err(
+        bad_input(["`--test \{other}` is no test: the one test is `rank-sum`"]),
+      )
+  }
 }
 
 ///|

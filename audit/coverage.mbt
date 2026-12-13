@@ -103,6 +103,7 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     [
       "bench compare answers a verdict from a runs file, and insufficient with its gaps",
       "bench compare refuses a missing file (not_found, 6) and a bad one (bad_input, 3)",
+      "bench compare --test rank-sum adds the Mann-Whitney U test, the rest unchanged; another test is bad_input",
     ],
   ),
   (

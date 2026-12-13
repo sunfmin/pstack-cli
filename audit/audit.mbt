@@ -881,8 +881,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "When the call is close, use a rank-sum test or the harness's own statistics.",
-        kind: Planned(
-          "pstack-cli bench compare --a a.json --b b.json --test rank-sum", "A Mann-Whitney U test over the two sample sets; pure statistics.",
+        kind: Runs(
+          "pstack-cli bench compare --runs <runs.json> --test rank-sum",
         ),
       },
       {

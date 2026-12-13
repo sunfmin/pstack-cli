@@ -1,6 +1,7 @@
 ///|
-/// `bench compare`: reads the runs file and asks the bench package.
-async fn bench_compare(path : String) -> @core.Answer {
+/// `bench compare`: reads the runs file and asks the bench package, adding
+/// the rank-sum test when it is asked for.
+async fn bench_compare(path : String, rank_sum~ : Bool) -> @core.Answer {
   let text = @fs.read_text(if path == "-" { "/dev/stdin" } else { path }) catch {
     _ =>
       return @core.Answer::refuse(
@@ -18,7 +19,13 @@ async fn bench_compare(path : String) -> @core.Answer {
       )
   }
   match @bench.Runs::from_json(json) {
-    Ok(runs) => @core.Answer::report(@bench.compare(runs).to_json(runs))
+    Ok(runs) => {
+      let answer = @bench.compare(runs).to_json(runs)
+      if rank_sum && answer is Object(o) {
+        o["rank_sum"] = @bench.rank_sum_json(runs.rank_sum())
+      }
+      @core.Answer::report(answer)
+    }
     Err(why) =>
       @core.Answer::refuse(
         BadInput,

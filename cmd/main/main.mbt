@@ -196,6 +196,7 @@ fn manual() -> @help.Help[Command] {
   .constant("max_days", @recall.max_days)
   .constant("default_limit", @recall.default_limit)
   .constant("min_runs", @bench.min_runs)
+  .constant("exact_max_runs", @bench.exact_max_runs)
   .constant("busy_load_per_core", @bench.busy_load_per_core)
   .constant("default_last", @decisions.default_last)
   .constant("banned", "`" + @evals.banned.join("`, `") + "`")
