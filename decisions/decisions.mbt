@@ -121,8 +121,8 @@ pub(all) struct Run {
 #derive(Eq, Debug)
 pub(all) struct Checked {
   rows : Int32
-  findings : Array[Finding]
-  runs : Array[Run]
+  findings : FixedArray[Finding]
+  runs : FixedArray[Run]
 }
 
 ///|
@@ -137,7 +137,7 @@ pub fn check(text : String) -> Checked {
     lines.pop() |> ignore
   }
   if lines.length() == 0 {
-    return { rows: 0, findings, runs, }
+    return { rows: 0, findings: [], runs: [], }
   }
   if lines[0] != header {
     findings.push({
@@ -216,7 +216,11 @@ pub fn check(text : String) -> Checked {
   if current is Some(run) {
     runs.push(run)
   }
-  { rows, findings, runs, }
+  {
+    rows,
+    findings: FixedArray::from_array(findings),
+    runs: FixedArray::from_array(runs),
+  }
 }
 
 ///|

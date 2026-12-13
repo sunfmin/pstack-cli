@@ -44,7 +44,7 @@ test "check finds what log.sh would never write, and splits runs at start rows" 
     "\n"
   let checked = @decisions.check(log)
   assert_eq(checked.rows, 6)
-  assert_eq(checked.findings.map(f => f.line), [3, 4, 5, 6])
+  assert_eq(checked.findings.iter().map(f => f.line).collect(), [3, 4, 5, 6])
   assert_eq(checked.runs.length(), 2)
   assert_eq(checked.runs[1], {
     first_line: 6,

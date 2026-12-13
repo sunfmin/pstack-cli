@@ -10,23 +10,29 @@ async fn decision(ask : @decisions.Ask) -> @core.Answer {
         "log": js(ask.log),
         "rows": js(checked.rows),
         "findings": Json::array(
-          checked.findings.map(f => {
+          checked.findings
+          .iter()
+          .map(f => {
             Json::object({
               "line": js(f.line),
               "finding": js(f.finding),
               "fix": js(f.fix),
             })
-          }),
+          })
+          .collect(),
         ),
         "runs": Json::array(
-          checked.runs.map(r => {
+          checked.runs
+          .iter()
+          .map(r => {
             Json::object({
               "first_line": js(r.first_line),
               "last_line": js(r.last_line),
               "first_ts": js(r.first_ts),
               "last_ts": js(r.last_ts),
             })
-          }),
+          })
+          .collect(),
         ),
       })
     }

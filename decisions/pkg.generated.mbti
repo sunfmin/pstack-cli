@@ -56,8 +56,8 @@ pub(all) struct Ask {
 #derive(Eq, @debug.Debug)
 pub(all) struct Checked {
   rows : Int32
-  findings : Array[Finding]
-  runs : Array[Run]
+  findings : FixedArray[Finding]
+  runs : FixedArray[Run]
 }
 
 #derive(Eq, @debug.Debug)
