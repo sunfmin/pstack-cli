@@ -56,9 +56,11 @@ async test "doctor answers its findings, exit 0" {
   assert_eq(code, 0)
   let answer : @core.Answer = @json.from_json(@json.parse(out))
   guard answer is Doctor(findings~) else { fail(out) }
-  assert_eq(findings.length(), 3)
-  assert_true(findings[0].finding.contains("git"))
-  assert_true(findings[2].finding.contains("`sh`"))
+  let named = findings.map(f => f.finding)
+  assert_true(named.length() >= 8, msg=named.join("; "))
+  assert_true(named[0].contains("`git`"))
+  assert_true(named.iter().any(f => f.contains("`ffmpeg`")))
+  assert_true(named.iter().any(f => f.contains("`sh`")))
 }
 
 ///|
@@ -107,8 +109,26 @@ async test "every command refuses an option it does not take, exit 2" {
       ["decision", "log"],
       ["decision", "check"],
       ["decision", "unlog"],
+      ["decision", "runs"],
+      ["decision", "evidence"],
+      ["transcript", "actions"],
+      ["eval", "opens"],
+      ["eval", "blind"],
+      ["eval", "blind-check"],
+      ["eval", "scorecard"],
       ["bench", "compare"],
+      ["bench", "host"],
+      ["bench", "bound"],
+      ["models", "resolve"],
+      ["swarm", "check"],
       ["worktree", "inventory"],
+      ["worktree", "alloc"],
+      ["disk", "snapshot"],
+      ["trace", "load"],
+      ["trace", "diff"],
+      ["image", "diff"],
+      ["video", "render"],
+      ["video", "check"],
       ["upstream", "diff"],
       ["settings", "show"],
       ["settings", "get"],

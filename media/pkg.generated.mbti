@@ -1,0 +1,72 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/media"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn added(Slide?, Slide) -> Int32
+
+pub fn deck(@json.Json, String) -> Result[Deck, String]
+
+pub fn diff_image(Bytes, Bytes, Int32) -> Bytes
+
+pub fn differing(Bytes, Bytes, Int32) -> Int32
+
+pub fn holds(FixedArray[Slide]) -> Array[(Int32, Double, Double)]
+
+pub fn match_frames(Bytes, Array[Bytes]) -> Array[Int32]
+
+pub let match_height : Int32
+
+pub let match_width : Int32
+
+pub fn min_hold(Int32) -> Double
+
+pub fn render_args(Deck, Array[Double], Array[String], String) -> Array[String]
+
+pub fn runs(Array[Int32], Int32) -> Array[(Int32, Int32)]
+
+pub let same_frame : Double
+
+pub fn segments(Array[Double], Double) -> Array[Double]
+
+pub fn words(String) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Ask {
+  verb : String
+  slides : String
+  out : String
+  video : String
+  frames : String
+  write : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Deck {
+  width : Int32
+  height : Int32
+  strip : Int32
+  fade : Double
+  fps : Int32
+  font : String
+  slides : FixedArray[Slide]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Slide {
+  image : String
+  subtitle : String
+  labels : FixedArray[String]
+  hold : Double
+}
+
+// Type aliases
+
+// Traits

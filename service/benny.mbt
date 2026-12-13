@@ -97,9 +97,9 @@ fn refuse_run(why : String) -> @core.Answer {
 
 ///|
 /// The text of the file at `path`, refused `not_found` when it is not
-/// there, `what` naming it.
+/// there, `what` naming it; `-` is stdin.
 async fn read_file(path : String, what : String) -> String raise Refuse {
-  @fs.read_text(path) catch {
+  @fs.read_text(if path == "-" { "/dev/stdin" } else { path }) catch {
     _ =>
       raise Refuse(
         @core.Answer::refuse(

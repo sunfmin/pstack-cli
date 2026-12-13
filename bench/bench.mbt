@@ -151,18 +151,37 @@ fn alternated(samples : FixedArray[Sample]) -> Bool {
 ///|
 /// A side's summary from its values.
 fn side(name : String, values : Array[Double], errors : Int32) -> Side {
+  let s = spread(values)
+  { name, runs: s.n, errors, median: s.median, min: s.min, max: s.max, }
+}
+
+///|
+/// How many values, their median, and their range; all 0 when there are
+/// none.
+#derive(Eq, Debug)
+pub(all) struct Spread {
+  n : Int32
+  median : Double
+  min : Double
+  max : Double
+}
+
+///|
+/// The spread of `values`: the median of an even count is the mean of the
+/// middle two.
+pub fn spread(values : Array[Double]) -> Spread {
   let sorted = values.copy()
   sorted.sort_by((x, y) => x.compare(y))
   let n = sorted.length()
   if n == 0 {
-    return { name, runs: 0, errors, median: 0.0, min: 0.0, max: 0.0, }
+    return { n: 0, median: 0.0, min: 0.0, max: 0.0, }
   }
   let median = if n % 2 == 1 {
     sorted[n / 2]
   } else {
     (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0
   }
-  { name, runs: n, errors, median, min: sorted[0], max: sorted[n - 1], }
+  { n, median, min: sorted[0], max: sorted[n - 1], }
 }
 
 ///|

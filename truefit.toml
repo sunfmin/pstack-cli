@@ -57,6 +57,12 @@ source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:1
 check = ["test recall search reads only the workspace's own transcripts, newest first"]
 
 [[promise]]
+name = "optional-programs-named-never-downloaded"
+says = "An optional program a command runs (git, sqlite3, ffmpeg) is named by `doctor` and never downloaded."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:9"
+check = ["test doctor answers its findings, exit 0", "test image diff counts differing pixels and writes the diff image; without ffmpeg it is missing_tool"]
+
+[[promise]]
 name = "prune-previews-and-refuses-the-repository"
 says = "`benny artifacts prune --write` removes captures past their retention, and a removal has no undo: its preview names every entry, and it refuses a directory that is the root, the home directory or the repository, or holds or lies inside it."
 source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:20"

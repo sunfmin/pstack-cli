@@ -3,6 +3,7 @@
 import {
   "pstack-cli/clock",
   "pstack-cli/digest",
+  "moonbitlang/core/string",
 }
 
 proof_enabled = true

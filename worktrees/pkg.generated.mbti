@@ -15,6 +15,8 @@ pub fn dirty(FixedArray[String]) -> String
 
 pub fn listed(String) -> Array[String]
 
+pub let max_count : Int32
+
 pub fn names_worktree(String, String) -> Bool
 
 pub fn pr_of(@json.Json, String) -> String
@@ -24,6 +26,12 @@ pub let recent_chat_days : Int32
 pub fn remote(Seen) -> String
 
 pub fn row(Seen, Int64) -> @json.Json
+
+pub fn slots(String, Int32, String?, String) -> Array[Slot]
+
+pub fn valid_name(String) -> Bool
+
+pub fn volume(String) -> Volume?
 
 // Errors
 
@@ -41,6 +49,21 @@ pub(all) struct Seen {
   ahead : Int32
   last_chat_ms : Int64
   pr : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Slot {
+  path : String
+  branch : String?
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Volume {
+  filesystem : String
+  mount : String
+  total_bytes : Int64
+  used_bytes : Int64
+  free_bytes : Int64
 }
 
 // Type aliases

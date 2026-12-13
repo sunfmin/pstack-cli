@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "An optional program a command runs (git, sqlite3, ffmpeg) is named by `doctor` and never downloaded.",
+  "source": "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:9"
+}

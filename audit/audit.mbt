@@ -161,9 +161,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "verify-existing-fix: use an isolated worktree or clean checkout so user changes are not overwritten.",
-        kind: Planned(
-          "pstack-cli worktree alloc --name benny-verify --count 2", "Same allocation as arena and swarm: one worktree each for baseline and patched; deterministic.",
-        ),
+        kind: Runs("pstack-cli worktree alloc --name benny-verify --count 2"),
       },
       {
         step: "verify-existing-fix: record baseline revision (PR base, or the revision before a merged fix), patched revision and URL.",
@@ -635,9 +633,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Pick the runners from the `arena runners` line of the pstack settings file per harness, with defaults, auto/inherit-parent and family fallback.",
-        kind: Planned(
-          "pstack-cli models resolve --role arena-runners --harness <h> [--parent <slug>]",
-          "Reads the harness's settings path, parses the line, applies the defaults and the longest-prefix family rule after dropping `cursor-`; deterministic.",
+        kind: Runs(
+          "pstack-cli models resolve --role arena-runners --harness <h> --parent <slug>",
         ),
       },
       {
@@ -658,9 +655,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Give each candidate its own output location: a git worktree where possible, else `/tmp/arena-<slug>/candidate-<n>/`.",
-        kind: Planned(
-          "pstack-cli worktree alloc --name arena-<slug> --count <n>", "Creates or answers N distinct output paths (worktrees when in a git repo, else the tmp layout); a fixed allocation.",
-        ),
+        kind: Runs("pstack-cli worktree alloc --name arena-<slug> --count <n>"),
       },
       {
         step: "Spawn all N subagents in one message in the background, each with the task, shared grounding, own output path, and a rationale request.",
@@ -676,9 +671,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Pick the cross-judge from the `arena cross-judge pool`: first entry from a vendor other than the parent's (Fable counts as Claude).",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli models resolve --role arena-cross-judge --harness <h> --parent <slug>",
-          "Parses the pool and applies the vendor-exclusion rule; answers that the vendor check did not run when the parent is unknown; deterministic.",
         ),
       },
       {
@@ -845,9 +839,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check the load average with `uptime` and the core count with `nproc` before running.",
-        kind: Planned(
-          "pstack-cli bench host", "Reads load average, core count and the top CPU processes and answers whether the host is busy against a fixed threshold; deterministic.",
-        ),
+        kind: Runs("pstack-cli bench host"),
       },
       {
         step: "If the machine is busy and cannot be quieted, interleave the sides and say so in the report.",
@@ -869,8 +861,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Q3 Did it break limits? Do the arithmetic against bandwidth, cores and the share of the run the changed piece took.",
-        kind: Planned(
-          "pstack-cli bench bound --share <fraction> | --rate <x> --limit <y>", "Computes the Amdahl ceiling 1/(1-share) and the ratio of a measured rate to a stated hardware limit; arithmetic on inputs the agent supplies.",
+        kind: Runs(
+          "pstack-cli bench bound --share <fraction> --speedup <x> --rate <r> --limit <y>",
         ),
       },
       {
@@ -1676,14 +1668,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Render one silent landscape video with a fixed-height subtitle strip burned under each slide.",
-        kind: Planned(
-          "pstack-cli video render --slides <slides.json> --out <video.mp4>", "Renders slide images and subtitles into frames with a constant strip, holding each slide at least one second per three words it adds, then encodes the mp4.",
+        kind: Runs(
+          "pstack-cli video render --slides <slides.json> --out <video.mp4> --write",
         ),
       },
       {
         step: "Hold each slide at least one second per three words it adds (subtitle plus new or changed labels).",
-        kind: Planned(
-          "pstack-cli video render --slides <slides.json> --out <video.mp4>", "Counts each slide's added words against the previous slide's text and sets its minimum hold from that count.",
+        kind: Runs(
+          "pstack-cli video render --slides <slides.json> --out <video.mp4> --write",
         ),
       },
       {
@@ -1694,14 +1686,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Extract one frame per slide at chat size from the rendered file for inspection.",
-        kind: Planned(
-          "pstack-cli video check --video <video.mp4> --slides <slides.json>", "Matches the file's frames to each slide image and writes one representative frame per slide, scaled to chat size.",
+        kind: Runs(
+          "pstack-cli video check --video <video.mp4> --slides <slides.json> --frames <dir> --write",
         ),
       },
       {
         step: "Measure each hold by matching frames to the slide, not a still-frame detector, and count words against it.",
-        kind: Planned(
-          "pstack-cli video check --video <video.mp4> --slides <slides.json>", "Matches frames to slides to measure each slide's full-on-screen hold and reports any slide whose hold is under one second per three added words.",
+        kind: Runs(
+          "pstack-cli video check --video <video.mp4> --slides <slides.json> --frames <dir> --write",
         ),
       },
       {
@@ -2363,23 +2355,19 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Audit every run's raw transcript for actual file opens, separate from files merely in the system prompt.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli eval opens --transcripts <dir> --inventory <inventory.json>",
-          "Parses each run's transcript tool calls and answers which inventory files each run actually opened.",
         ),
       },
       {
         step: "Flag any cross-condition read of git history, sibling branches, or other runs.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli eval opens --transcripts <dir> --inventory <inventory.json>",
-          "Scans each transcript's tool calls for git log/show, other branches' refs and other runs' paths and lists each hit as a leak.",
         ),
       },
       {
         step: "Strip branch names, commit SHAs, and agent notes from diffs and artifacts before grading.",
-        kind: Planned(
-          "pstack-cli eval blind --runs <dir> --out <blinded-dir>", "Rewrites each run's diff and artifacts with branch names, SHAs and agent notes removed under shuffled ids, keeping the key separately.",
-        ),
+        kind: Runs("pstack-cli eval blind --runs <dir> --out <blinded-dir>"),
       },
       {
         step: "Grade blinded diffs with automated probe tests plus a separate judge model from another vendor, counterbalancing order.",
@@ -2389,9 +2377,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Report the scorecard across A, B, C: medians, replicate spreads, probe pass rates, and byte sizes before and after.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli eval scorecard --scores <scores.json> --rule <rule.json>",
-          "Computes per-condition median, spread and probe pass rate from the recorded scores and attaches the inventory byte sizes.",
         ),
       },
       {
@@ -2402,9 +2389,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Delete every doc, rule, or skill that fails the pre-registered prune rule, without rationalizing.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli eval scorecard --scores <scores.json> --rule <rule.json>",
-          "Applies the pre-registered numeric rule to the medians and probe results and names each text set that fails it; the deletion is the agent's edit.",
         ),
       },
       {
@@ -2957,9 +2943,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "eval: blinding: no eval, test, judge, rubric, benchmark, arena etc. in any dir, file or prompt the candidate sees.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli eval blind-check --dir <candidate-dir> --prompt prompt.md",
-          "Scans directory names, file names and contents and the prompt for the listed banned words and reports each hit; a fixed lexical check.",
         ),
       },
       {
@@ -3006,9 +2991,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "eval: from each candidate's transcript, confirm treatment opened the variant and control never read siblings, git history or other runs.",
-        kind: Planned(
-          "pstack-cli transcript actions --path <candidate.jsonl>", "Lists every tool call, file read and command run from one transcript in order, so the files each candidate opened are a fixed extraction.",
-        ),
+        kind: Runs("pstack-cli transcript actions --path <candidate.jsonl>"),
       },
       {
         step: "eval: report intention-to-treat totals over all assigned runs before any per-protocol slice.",
@@ -3214,9 +3197,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "perf-issue: parse and compare the before and after artifacts (JSON to sqlite, diff).",
-        kind: Planned(
-          "pstack-cli trace diff --a before.db --b after.db", "Loads both trace artifacts into sqlite and diffs total and per-frame time; deterministic over two files.",
-        ),
+        kind: Runs("pstack-cli trace diff --a before.db --b after.db"),
       },
       {
         step: "perf-issue: flag inconclusive or wrong-surface; cite the measurement in the PR; reply baseline, post-fix, delta, artifact path.",
@@ -3312,9 +3293,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "session-pickup: read the metadata overview and last messages first, then scan back for decision points, in a subagent for long ones.",
-        kind: Planned(
-          "pstack-cli transcript actions --path <prior.jsonl>", "Extracts the session's metadata and its ordered tool calls and messages so the last ones are readable without loading the whole file; spotting decisions stays judgment.",
-        ),
+        kind: Runs("pstack-cli transcript actions --path <prior.jsonl>"),
       },
       {
         step: "session-pickup: reconstruct operational state: branch, worktree, what landed (`git log`, `git diff` against the base).",
@@ -3394,14 +3373,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "trace-forensics: identify the artifact format and load it with the right tool, parsing large ones in a subagent.",
-        kind: Planned(
-          "pstack-cli trace load --artifact <file> --db trace.db", "Detects cpuprofile, trace `.json.gz` or heapsnapshot by content and loads it; deterministic.",
+        kind: Runs(
+          "pstack-cli trace load --artifact <file> --db trace.db --write",
         ),
       },
       {
         step: "trace-forensics: dump the trace or heap snapshot into sqlite, one row per sample, frame or node.",
-        kind: Planned(
-          "pstack-cli trace load --artifact <file> --db trace.db", "Writes one row per sample, frame or node into a sqlite file; a fixed transformation.",
+        kind: Runs(
+          "pstack-cli trace load --artifact <file> --db trace.db --write",
         ),
       },
       {
@@ -3418,9 +3397,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "trace-forensics: diff paired before and after captures to confirm, else mark the strongest hypothesis.",
-        kind: Planned(
-          "pstack-cli trace diff --a before.db --b after.db", "Same before/after diff as perf-issue; per-frame time deltas between two loaded captures.",
-        ),
+        kind: Runs("pstack-cli trace diff --a before.db --b after.db"),
       },
       {
         step: "trace-forensics: hand back a cited diagnosis, no fix, with throughput checkpoint `n/a, read-only forensics`.",
@@ -3444,9 +3421,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "visual-parity: verify each component by image diff against its baseline; nonzero diff fails, loop until zero.",
-        kind: Planned(
-          "pstack-cli image diff --a baseline.png --b current.png", "Compares two screenshots pixel by pixel and answers the count of differing pixels and a diff image; deterministic.",
-        ),
+        kind: Runs("pstack-cli image diff --a baseline.png --b current.png"),
       },
       {
         step: "visual-parity: investigate a nonzero pixel delta, then run Opening a PR per component or safe batch.",
@@ -3454,9 +3429,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "worktree-cleanup: record `df -h /` before the audit and after pruning, reporting space reclaimed.",
-        kind: Planned(
-          "pstack-cli disk snapshot --path / --save before.json", "Records used and free bytes for the volume and, given a saved snapshot, prints the space reclaimed; deterministic.",
-        ),
+        kind: Runs("pstack-cli disk snapshot --path / --save before.json"),
       },
       {
         step: "worktree-cleanup: run the worktree audit with `-b <pr-base-ref>` reading paths from `git worktree list`.",
@@ -4498,9 +4471,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "When the answer hinges on what an agent did, read its full transcript (tools run, files read, errors hit).",
-        kind: Planned(
-          "pstack-cli transcript actions --path <session.jsonl>", "Same extraction as poteto-mode's eval step: ordered tool calls, files read, commands and errors from one transcript.",
-        ),
+        kind: Runs("pstack-cli transcript actions --path <session.jsonl>"),
       },
       {
         step: "Write the brief: Capsule (at most 5 bullets), Threads, Problems (at most 5), Next move, grouped by thread.",
@@ -4804,14 +4775,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "When a run adds to a log with rows, first read its last rows to see whether another run wrote since.",
-        kind: Planned(
-          "pstack-cli decision runs --log decisions.tsv", "Splits the log at its `start` rows into runs, prints each run's ts range and the last rows; deterministic over the TSV.",
+        kind: Runs(
+          "pstack-cli decision runs --log decisions.tsv --run <agent-id>",
         ),
       },
       {
         step: "Write a `start` row naming the ts range of the prior rows this run did not write, with this run's agent id as evidence.",
-        kind: Planned(
-          "pstack-cli decision runs --log decisions.tsv", "Computes the ts range of rows since this run's last row for the `start` row's text; the row is then written with `decision log`.",
+        kind: Runs(
+          "pstack-cli decision runs --log decisions.tsv --run <agent-id>",
         ),
       },
       {
@@ -4840,8 +4811,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Audit: find this run's stretches of rows, from each of its `start` rows (or the first row) to the next run's `start`.",
-        kind: Planned(
-          "pstack-cli decision runs --log decisions.tsv", "Same run split as above, answering the row ranges a given run owns.",
+        kind: Runs(
+          "pstack-cli decision runs --log decisions.tsv --run <agent-id>",
         ),
       },
       {
@@ -4852,8 +4823,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Audit: check each row's evidence resolves (commit SHA exists, path exists) and shows what the row claims.",
-        kind: Planned(
-          "pstack-cli decision evidence --log decisions.tsv", "Resolves each evidence pointer that is a commit SHA, file:line or path and lists the ones that do not resolve; whether it shows the claim stays judgment.",
+        kind: Runs(
+          "pstack-cli decision evidence --log decisions.tsv --run <agent-id>",
         ),
       },
       {
@@ -5088,8 +5059,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Pick the worker model from the `swarm workers` line of the pstack settings file, defaulting to `claude-opus-5-5-high-fast`, auto/inherit-parent omitting `model`.",
-        kind: Planned(
-          "pstack-cli models resolve --role swarm-workers --harness <h>", "Same settings-file parse as arena's runners, with the swarm default; deterministic.",
+        kind: Runs(
+          "pstack-cli models resolve --role swarm-workers --harness <h>",
         ),
       },
       {
@@ -5104,9 +5075,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Give each writing worker its own writable output.",
-        kind: Planned(
-          "pstack-cli worktree alloc --name swarm-<slug> --count <n>", "Same allocation as arena: N distinct worktrees or output paths.",
-        ),
+        kind: Runs("pstack-cli worktree alloc --name swarm-<slug> --count <n>"),
       },
       {
         step: "For workers that verify or measure commits, name the exact SHAs and, for measurement, the method (sample count, one sample, order).",
@@ -5134,15 +5103,13 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Drop a result that does not record the SHAs and method its brief names, respawn once, and record a gap after a second miss.",
-        kind: Planned(
-          "pstack-cli swarm check --brief <brief.md> --result <result.md>", "Checks that the result names each SHA and the method fields from its brief and carries one of PASS/ISSUES/BLOCKED; string matching. Respawning stays with the agent.",
+        kind: Runs(
+          "pstack-cli swarm check --brief <brief.md> --result <result.md>",
         ),
       },
       {
         step: "For coverage, require a result for every required slice; a gap does not count as a pass.",
-        kind: Planned(
-          "pstack-cli swarm check --brief-dir <briefs> --result-dir <results>", "Pairs briefs with results and answers covered slices and gaps; deterministic.",
-        ),
+        kind: Runs("pstack-cli swarm check --brief <briefs> --result <results>"),
       },
       {
         step: "For a race, apply the selection rule declared up front.",

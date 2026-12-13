@@ -7,6 +7,56 @@ pub impl ToJson for Request with fn to_json(self) {
     RecallSearch(query) =>
       with_command("recall", "search", ToJson::to_json(query))
     Decision(ask) => with_command("decision", ask.verb, ToJson::to_json(ask))
+    Transcript(ask) =>
+      with_command("transcript", ask.verb, ToJson::to_json(ask))
+    Eval(ask) => with_command("eval", ask.verb, ToJson::to_json(ask))
+    BenchHost => { "command": "bench", "verb": "host" }
+    BenchBound(b) => with_command("bench", "bound", ToJson::to_json(b))
+    ModelsResolve(role~, harness~, parent~) =>
+      {
+        "command": "models",
+        "verb": "resolve",
+        "role": ToJson::to_json(role),
+        "harness": ToJson::to_json(harness),
+        "parent": ToJson::to_json(parent),
+      }
+    WorktreeAlloc(repo~, name~, count~, write~) =>
+      {
+        "command": "worktree",
+        "verb": "alloc",
+        "repo": ToJson::to_json(repo),
+        "name": ToJson::to_json(name),
+        "count": ToJson::to_json(count),
+        "write": ToJson::to_json(write),
+      }
+    DiskSnapshot(path~, save~, against~, write~) =>
+      {
+        "command": "disk",
+        "verb": "snapshot",
+        "path": ToJson::to_json(path),
+        "save": ToJson::to_json(save),
+        "against": ToJson::to_json(against),
+        "write": ToJson::to_json(write),
+      }
+    Trace(ask) => with_command("trace", ask.verb, ToJson::to_json(ask))
+    Video(ask) => with_command("video", ask.verb, ToJson::to_json(ask))
+    ImageDiff(a~, b~, out~, tolerance~, write~) =>
+      {
+        "command": "image",
+        "verb": "diff",
+        "a": ToJson::to_json(a),
+        "b": ToJson::to_json(b),
+        "out": ToJson::to_json(out),
+        "tolerance": ToJson::to_json(tolerance),
+        "write": ToJson::to_json(write),
+      }
+    SwarmCheck(brief~, result~) =>
+      {
+        "command": "swarm",
+        "verb": "check",
+        "brief": ToJson::to_json(brief),
+        "result": ToJson::to_json(result),
+      }
     BenchCompare(runs~) =>
       { "command": "bench", "verb": "compare", "runs": ToJson::to_json(runs) }
     WorktreeInventory(repo~, base~, prs~) =>
@@ -255,13 +305,44 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       RecallSearch(
         @json.from_json(Json::object(without_command(object)), path~),
       )
+    "bench" if object.get("verb") is Some(String("host")) => BenchHost
+    "bench" if object.get("verb") is Some(String("bound")) =>
+      BenchBound(@json.from_json(with_verb(object), path~))
     "bench" if object.get("runs") is Some(String(runs)) => BenchCompare(runs~)
+    "models" if object.get("role") is Some(String(role)) &&
+      object.get("harness") is Some(String(harness)) &&
+      object.get("parent") is Some(String(parent)) =>
+      ModelsResolve(role~, harness~, parent~)
+    "swarm" if object.get("brief") is Some(String(brief)) &&
+      object.get("result") is Some(String(result)) =>
+      SwarmCheck(brief~, result~)
+    "worktree" if object.get("verb") is Some(String("alloc")) &&
+      object.get("repo") is Some(String(repo)) &&
+      object.get("name") is Some(String(name)) &&
+      object.get("count") is Some(Number(count, ..)) &&
+      object.get("write") is Some(True | False as write) =>
+      WorktreeAlloc(repo~, name~, count=count.to_int(), write=write is True)
+    "disk" if object.get("path") is Some(String(p)) &&
+      object.get("save") is Some(String(save)) &&
+      object.get("against") is Some(String(against)) &&
+      object.get("write") is Some(True | False as write) =>
+      DiskSnapshot(path=p, save~, against~, write=write is True)
     "worktree" if object.get("repo") is Some(String(repo)) &&
       object.get("base") is Some(String(base)) &&
       object.get("prs") is Some(String(prs)) =>
       WorktreeInventory(repo~, base~, prs~)
     "upstream" if object.get("checkout") is Some(String(checkout)) &&
       object.get("rev") is Some(String(rev)) => UpstreamDiff(checkout~, rev~)
+    "trace" => Trace(@json.from_json(with_verb(object), path~))
+    "video" => Video(@json.from_json(with_verb(object), path~))
+    "image" if object.get("a") is Some(String(a)) &&
+      object.get("b") is Some(String(b)) &&
+      object.get("out") is Some(String(out)) &&
+      object.get("tolerance") is Some(Number(tolerance, ..)) &&
+      object.get("write") is Some(True | False as write) =>
+      ImageDiff(a~, b~, out~, tolerance=tolerance.to_int(), write=write is True)
+    "transcript" => Transcript(@json.from_json(with_verb(object), path~))
+    "eval" => Eval(@json.from_json(with_verb(object), path~))
     "decision" => Decision(@json.from_json(with_verb(object), path~))
     "settings" => Settings(@json.from_json(with_verb(object), path~))
     "skills" | "skill" => Skill(@json.from_json(with_verb(object), path~))

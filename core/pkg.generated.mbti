@@ -4,11 +4,16 @@ package "pstack-cli/core"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "pstack-cli/bench",
   "pstack-cli/benny",
   "pstack-cli/decisions",
+  "pstack-cli/evals",
   "pstack-cli/help",
+  "pstack-cli/media",
   "pstack-cli/prs",
   "pstack-cli/recall",
+  "pstack-cli/traces",
+  "pstack-cli/transcripts",
 }
 
 // Values
@@ -113,6 +118,17 @@ pub(all) enum Request {
   CommitsCheck(repo~ : String, base~ : String, run~ : String, timeout~ : Int32)
   IdempotenceCheck(run~ : String, state~ : String, timeout~ : Int32)
   FindingsRerun(file~ : String, timeout~ : Int32)
+  Transcript(@transcripts.Ask)
+  Eval(@evals.Ask)
+  BenchHost
+  BenchBound(@bench.Bound)
+  ModelsResolve(role~ : String, harness~ : String, parent~ : String)
+  SwarmCheck(brief~ : String, result~ : String)
+  WorktreeAlloc(repo~ : String, name~ : String, count~ : Int32, write~ : Bool)
+  DiskSnapshot(path~ : String, save~ : String, against~ : String, write~ : Bool)
+  Trace(@traces.Ask)
+  ImageDiff(a~ : String, b~ : String, out~ : String, tolerance~ : Int32, write~ : Bool)
+  Video(@media.Ask)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request

@@ -113,6 +113,34 @@ pub(all) enum Request {
   /// `pstack-cli findings rerun`: the findings file, each run's timeout in
   /// seconds.
   FindingsRerun(file~ : String, timeout~ : Int32)
+  /// `pstack-cli transcript actions`.
+  Transcript(@transcripts.Ask)
+  /// `pstack-cli eval opens|blind|blind-check|scorecard`.
+  Eval(@evals.Ask)
+  /// `pstack-cli bench host`.
+  BenchHost
+  /// `pstack-cli bench bound`.
+  BenchBound(@bench.Bound)
+  /// `pstack-cli models resolve`: the role, the harness, the parent's slug.
+  ModelsResolve(role~ : String, harness~ : String, parent~ : String)
+  /// `pstack-cli swarm check`: one brief and result, or a directory of each.
+  SwarmCheck(brief~ : String, result~ : String)
+  /// `pstack-cli worktree alloc`.
+  WorktreeAlloc(repo~ : String, name~ : String, count~ : Int32, write~ : Bool)
+  /// `pstack-cli disk snapshot`.
+  DiskSnapshot(path~ : String, save~ : String, against~ : String, write~ : Bool)
+  /// `pstack-cli trace load|diff`.
+  Trace(@traces.Ask)
+  /// `pstack-cli image diff`.
+  ImageDiff(
+    a~ : String,
+    b~ : String,
+    out~ : String,
+    tolerance~ : Int32,
+    write~ : Bool,
+  )
+  /// `pstack-cli video render|check`.
+  Video(@media.Ask)
 }
 
 ///|

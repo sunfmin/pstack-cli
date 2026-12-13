@@ -1,0 +1,15 @@
+// The fixed parts of a blinded eval (poteto-mode's eval playbook, no-prose),
+// pure: which files each run opened and what leaked across runs, the
+// blinding of what a grader sees, the banned words a candidate must not see,
+// and the scorecard under a pre-registered rule. The service reads the files.
+import {
+  "pstack-cli/transcripts",
+  "pstack-cli/bench",
+  "pstack-cli/digest",
+}
+
+import {
+  "moonbitlang/core/json",
+} for "test"
+
+proof_enabled = true

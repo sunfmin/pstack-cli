@@ -60,6 +60,45 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "decision runs",
+    [
+      "decision runs splits a log into runs, and answers this run's rows and the rows since",
+    ],
+  ),
+  (
+    "decision evidence",
+    [
+      "decision evidence resolves commits, paths and file:line, and names the rest",
+    ],
+  ),
+  (
+    "transcript actions",
+    [
+      "transcript actions lists one workspace transcript's calls, errors and messages in order",
+      "transcript actions refuses another workspace's transcript unread: bad_input, exit 3",
+    ],
+  ),
+  (
+    "eval opens",
+    [
+      "eval opens names the files each run opened and its leaks, and skips other workspaces",
+    ],
+  ),
+  (
+    "eval blind",
+    [
+      "eval blind previews, then copies each run blinded under a shuffled label, the key apart",
+    ],
+  ),
+  (
+    "eval blind-check",
+    ["eval blind-check finds banned words in paths, contents and the prompt"],
+  ),
+  (
+    "eval scorecard",
+    ["eval scorecard sums up each condition and prunes what fails the rule"],
+  ),
+  (
     "bench compare",
     [
       "bench compare answers a verdict from a runs file, and insufficient with its gaps",
@@ -67,9 +106,76 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "bench host",
+    [
+      "bench host reads the load and cores and names the busiest processes; without ps it says so",
+    ],
+  ),
+  (
+    "bench bound",
+    [
+      "bench bound answers Amdahl's ceiling and a rate's share of its limit, and refuses bad values",
+    ],
+  ),
+  (
+    "models resolve",
+    [
+      "models resolve reads the role's line or its default, and picks a cross-judge from another vendor",
+    ],
+  ),
+  (
+    "swarm check",
+    [
+      "swarm check counts a result only with its brief's SHAs, method and one status; a missing result is a gap",
+    ],
+  ),
+  (
     "worktree inventory",
     [
       "worktree inventory classifies each worktree from git, never fetching", "worktree inventory: an open PR holds, no du says so, no git is missing_tool",
+    ],
+  ),
+  (
+    "worktree alloc",
+    [
+      "worktree alloc previews, makes one worktree per writer with --write, and its undo takes them back",
+      "worktree alloc outside a repository or without git makes directories, and refuses a bad name",
+    ],
+  ),
+  (
+    "disk snapshot",
+    [
+      "disk snapshot reads the volume, saves it with --write, and answers the space reclaimed",
+    ],
+  ),
+  (
+    "trace load",
+    [
+      "trace load tells a capture by content and writes one row per node and sample, then trace diff compares two",
+    ],
+  ),
+  (
+    "trace diff",
+    [
+      "trace load tells a capture by content and writes one row per node and sample, then trace diff compares two",
+    ],
+  ),
+  (
+    "image diff",
+    [
+      "image diff counts differing pixels and writes the diff image; without ffmpeg it is missing_tool",
+    ],
+  ),
+  (
+    "video render",
+    [
+      "video render holds each slide for its words, and video check measures each hold from the frames",
+    ],
+  ),
+  (
+    "video check",
+    [
+      "video render holds each slide for its words, and video check measures each hold from the frames",
     ],
   ),
   (

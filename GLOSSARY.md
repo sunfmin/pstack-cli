@@ -26,3 +26,6 @@
 - **Routine**: a webhook routine of the bot platform: a POST to its URL wakes the bot with the JSON body. Its folder slug is the secret's connector.
 - **Sender key**: the routine's secret the UI's server sends; read only from the connector's credential file, written only to the UI's config.
 - **Node**: this machine on the tailnet, as `tailscale status --json` says it is.
+- **Run** (of a decision log, not a step's **Runs**): one agent conversation's stretch of a decision log, from its `start` row (or the first row) to the next run's.
+- **Capture**: a trace artifact `trace load` reads: a cpuprofile, a Chrome trace or a heap snapshot.
+- **Hold**: how long a video slide is fully on screen, the fades aside: at least a second per three words it adds.

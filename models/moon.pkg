@@ -1,0 +1,4 @@
+// The pstack model settings, pure: where each harness keeps the file, a
+// role's line in it or its default, each entry's family and vendor, and the
+// cross-judge picked from another vendor than the parent's.
+proof_enabled = true

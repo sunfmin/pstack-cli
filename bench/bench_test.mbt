@@ -71,3 +71,19 @@ test "higher is better flips the verdict" {
   assert_eq(@bench.compare({ ..runs, better: "higher", }).verdict, "b_better")
   assert_eq(@bench.compare(runs).verdict, "a_better")
 }
+
+///|
+test "load_average reads /proc's and sysctl's shapes; busiest sorts by cpu" {
+  assert_eq(
+    @bench.load_average("0.52 0.48 0.40 1/123 4567\n"),
+    Some((0.52, 0.48, 0.40)),
+  )
+  assert_eq(@bench.load_average("{ 2.5 1.0 0.5 }\n"), Some((2.5, 1.0, 0.5)))
+  assert_eq(@bench.load_average("nope"), None)
+  let top = @bench.busiest(" 1.0 a\n 50.5 /usr/bin/b c\nbad\n", 1)
+  assert_eq(top, [{ cpu: 50.5, command: "/usr/bin/b c", }])
+  assert_true(@bench.busy(5.0, 8))
+  assert_false(@bench.busy(1.0, 8))
+  assert_eq(@bench.ceiling(0.75), Some(4.0))
+  assert_eq(@bench.ceiling(1.0), None)
+}
