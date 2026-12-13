@@ -12,6 +12,7 @@ import {
   "pstack-cli/service",
   "pstack-cli/worktrees",
   "pstack-cli/prs",
+  "pstack-cli/botui",
   "moonbitlang/core/argparse",
   "moonbitlang/core/env",
   "moonbitlang/core/string",

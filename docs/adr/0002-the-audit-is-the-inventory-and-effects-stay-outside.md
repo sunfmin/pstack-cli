@@ -11,6 +11,8 @@ The gate fails on a skill missing, an audit or step twice, a stale tree, a comma
 - The tool never fetches, pushes, posts, merges or removes. PR state comes from a file the user's own `gh` wrote.
 - `pr watch` re-reads that file while the user's loop refreshes it, and answers within its `--limit`.
 - `forge resolve` looks `origin` up on PATH and never runs it.
+- `botui config` writes the sender key only into the UI's config, private to the user, and never into an answer.
+- `tailnet urls` reads `tailscale status --json`; its `--probe` is one GET of this node's own tailnet address, by the user's `curl`, and nothing else is fetched.
 - `recall search` reads only the workspace's transcripts: a Codex file only when its first record's `payload.cwd` is exactly the workspace. Others are counted, never named.
 
 ## Benny

@@ -47,13 +47,13 @@ check = ["test the binary runs git only to read: no fetch, push, pull or write"]
 [[promise]]
 name = "recall-reads-only-the-workspace"
 says = "`recall search` reads only the workspace's transcripts: a Codex file only when its first record's `payload.cwd` is exactly the workspace."
-source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:14"
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:16"
 check = ["test recall search reads only the workspace's own transcripts, newest first"]
 
 [[promise]]
 name = "recall-never-names-another-workspace"
 says = "Others are counted, never named."
-source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:14"
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:16"
 check = ["test recall search reads only the workspace's own transcripts, newest first"]
 
 [[promise]]
@@ -73,3 +73,15 @@ name = "forge-resolve-never-runs-origin"
 says = "`forge resolve` looks `origin` up on PATH and never runs it."
 source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:13"
 check = ["test forge resolve answers origin with it on PATH and gh without, never running it"]
+
+[[promise]]
+name = "botui-config-never-answers-the-key"
+says = "`botui config` writes the sender key only into the UI's config, private to the user, and never into an answer."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:14"
+check = ["test botui config previews, writes the key private once with --write, never echoing it, and its undo removes it", "test botui config refuses a bad URL, a missing key file and another config: bad_input, not_found, conflict"]
+
+[[promise]]
+name = "tailnet-probe-gets-only-the-node"
+says = "`tailnet urls` reads `tailscale status --json`; its `--probe` is one GET of this node's own tailnet address, by the user's `curl`, and nothing else is fetched."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:15"
+check = ["test tailnet urls --probe GETs the node's own address with curl, unchecked without it"]

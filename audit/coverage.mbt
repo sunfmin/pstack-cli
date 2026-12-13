@@ -245,6 +245,38 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ["patch compare: a restack keeps the patch id, an edit names its file"],
   ),
   (
+    "botui slug",
+    [
+      "botui slug and check-url answer the slug and the URL's faults, nothing fetched",
+    ],
+  ),
+  (
+    "botui check-url",
+    [
+      "botui slug and check-url answer the slug and the URL's faults, nothing fetched",
+    ],
+  ),
+  (
+    "botui config",
+    [
+      "botui config previews, writes the key private once with --write, never echoing it, and its undo removes it",
+      "botui config refuses a bad URL, a missing key file and another config: bad_input, not_found, conflict",
+    ],
+  ),
+  (
+    "botui wake",
+    [
+      "botui wake answers the body's fields from a webhook_event block, refusing a body that is not an object",
+    ],
+  ),
+  (
+    "tailnet urls",
+    [
+      "tailnet urls reads tailscale status --json, and says so without tailscale",
+      "tailnet urls --probe GETs the node's own address with curl, unchecked without it",
+    ],
+  ),
+  (
     "coverage",
     [
       "coverage reports every skill's steps, and the audit has no fault", "a fault introduced into the inventory is found",

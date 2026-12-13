@@ -94,6 +94,24 @@ pub impl ToJson for Request with fn to_json(self) {
         "a_base": ToJson::to_json(a_base),
         "b_base": ToJson::to_json(b_base),
       })
+    BotuiSlug(name~) =>
+      with_command("botui", "slug", { "name": ToJson::to_json(name) })
+    BotuiCheckUrl(url~) =>
+      with_command("botui", "check-url", { "url": ToJson::to_json(url) })
+    BotuiConfig(dir~, url~, key_file~, write~) =>
+      with_command("botui", "config", {
+        "dir": ToJson::to_json(dir),
+        "url": ToJson::to_json(url),
+        "key_file": ToJson::to_json(key_file),
+        "write": ToJson::to_json(write),
+      })
+    BotuiWake(event~) =>
+      with_command("botui", "wake", { "event": ToJson::to_json(event) })
+    TailnetUrls(port~, probe~) =>
+      with_command("tailnet", "urls", {
+        "port": ToJson::to_json(port),
+        "probe": ToJson::to_json(probe),
+      })
   }
 }
 
@@ -160,6 +178,24 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
         b=field(object, "b", path),
         a_base=field(object, "a_base", path),
         b_base=field(object, "b_base", path),
+      )
+    "botui" if object.get("verb") is Some(String("slug")) =>
+      BotuiSlug(name=field(object, "name", path))
+    "botui" if object.get("verb") is Some(String("check-url")) =>
+      BotuiCheckUrl(url=field(object, "url", path))
+    "botui" if object.get("verb") is Some(String("config")) =>
+      BotuiConfig(
+        dir=field(object, "dir", path),
+        url=field(object, "url", path),
+        key_file=field(object, "key_file", path),
+        write=object.get("write") is Some(True),
+      )
+    "botui" if object.get("verb") is Some(String("wake")) =>
+      BotuiWake(event=field(object, "event", path))
+    "tailnet" =>
+      TailnetUrls(
+        port=@json.from_json(object.get("port").unwrap_or(Json::null()), path~),
+        probe=object.get("probe") is Some(True),
       )
     _ => raise path.error("no command `\{command}`")
   }
