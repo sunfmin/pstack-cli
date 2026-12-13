@@ -71,11 +71,8 @@ async fn base_of(
   repo : String,
   base : String,
 ) -> Result[(String, Array[String]), @core.Answer] raise Missing {
-  let exists = async fn(r : String) raise Missing {
-    git_out(repo, ["rev-parse", "--verify", "--quiet", "\{r}^{commit}"]) != ""
-  }
   if base != "" {
-    if !exists(base) {
+    if commit(repo, base) == "" {
       return Err(
         @core.Answer::refuse(
           NotFound,
@@ -91,7 +88,7 @@ async fn base_of(
   ])
   let found = []
   for c in [origin_head, "origin/main", "origin/master"] {
-    if c != "" && exists(c) {
+    if c != "" && commit(repo, c) != "" {
       found.push(c)
     }
   }
@@ -190,22 +187,12 @@ async fn patch_of(
   rev : String,
   base : String,
 ) -> Result[(String, String, String), String] raise Missing {
-  let sha = git_out(repo, [
-    "rev-parse",
-    "--verify",
-    "--quiet",
-    "\{rev}^{commit}",
-  ])
+  let sha = commit(repo, rev)
   if sha == "" {
     return Err(rev)
   }
   let from = if base != "" {
-    let b = git_out(repo, [
-      "rev-parse",
-      "--verify",
-      "--quiet",
-      "\{base}^{commit}",
-    ])
+    let b = commit(repo, base)
     if b == "" {
       return Err(base)
     }
@@ -251,9 +238,6 @@ async fn patch_compare(
   if git_out(repo, ["rev-parse", "--git-dir"]) == "" {
     return not_a_repo(repo)
   }
-  let side = async fn(rev : String, base : String) raise Missing {
-    patch_of(repo, rev, base)
-  }
   let lacks = fn(r : String) {
     @core.Answer::refuse(
       NotFound,
@@ -261,11 +245,11 @@ async fn patch_compare(
       "pass a commit the repository holds; this tool never fetches, so fetch it yourself first",
     )
   }
-  let (sha_a, id_a, diff_a) = match side(a, a_base) {
+  let (sha_a, id_a, diff_a) = match patch_of(repo, a, a_base) {
     Ok(found) => found
     Err(r) => return lacks(r)
   }
-  let (sha_b, id_b, diff_b) = match side(b, b_base) {
+  let (sha_b, id_b, diff_b) = match patch_of(repo, b, b_base) {
     Ok(found) => found
     Err(r) => return lacks(r)
   }
@@ -279,4 +263,10 @@ async fn patch_compare(
     "match": js(id_a == id_b),
     "files": Json::array(files.map(js)),
   })
+}
+
+///|
+/// The commit `rev` names in `repo`; empty when it names none.
+async fn commit(repo : String, rev : String) -> String raise Missing {
+  git_out(repo, ["rev-parse", "--verify", "--quiet", "\{rev}^{commit}"])
 }

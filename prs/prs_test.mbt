@@ -169,7 +169,7 @@ test "a queued stack: waiting, advance by merges, blocker, complete, and its ver
       ]),
     ),
   ]
-  let q = @prs.queue(stack, "main")
+  let q = @prs.queue(stack, "main").2
   assert_eq(at(q, "verdict"), Some(Json::string("WAITING")))
   assert_eq(at(q, "lowest_unmerged"), Some(Json::number(2.0)))
   assert_eq(
@@ -182,11 +182,11 @@ test "a queued stack: waiting, advance by merges, blocker, complete, and its ver
     pr(gh(number=2, checks=[pass], decision="CHANGES_REQUESTED")),
   ]
   assert_eq(
-    at(@prs.queue(blocked, "main"), "verdict"),
+    at(@prs.queue(blocked, "main").2, "verdict"),
     Some(Json::string("BLOCKER")),
   )
   let done = [stack[0], pr(gh(number=2, state="MERGED"))]
-  let q = @prs.queue(done, "main")
+  let q = @prs.queue(done, "main").2
   assert_eq(at(q, "verdict"), Some(Json::string("COMPLETE")))
   assert_eq(at(q, "merged"), Some(Json::number(2.0)))
 }

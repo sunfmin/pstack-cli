@@ -112,20 +112,12 @@ fn observe(
         }
         stack.push(p)
       }
-      let q = @prs.queue(stack, trunk)
-      let word = match q {
-        Object(o) =>
-          match o.get("verdict") {
-            Some(String(w)) => w
-            _ => ""
-          }
-        _ => ""
-      }
+      let (word, merged, q) = @prs.queue(stack, trunk)
       Ok({
         status: q,
         word,
         settled: word == "COMPLETE" || word == "BLOCKER",
-        merged: stack.filter(p => p.state is Merged).length(),
+        merged,
       })
     }
   }

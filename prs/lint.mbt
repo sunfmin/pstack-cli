@@ -44,6 +44,12 @@ pub fn title_faults(title : String) -> Array[String] {
 /// `headings` or out of their order or twice, an empty section, or no
 /// heading at all. Empty when right.
 pub fn body_faults(body : String) -> Array[String] {
+  faults_of(lines_of(body))
+}
+
+///|
+/// A body's lines, each without its `\r`, the blank ones at its end dropped.
+fn lines_of(body : String) -> Array[String] {
   let lines = body
     .split("\n")
     .map(l => l.trim_end(chars="\r").to_owned())
@@ -51,6 +57,12 @@ pub fn body_faults(body : String) -> Array[String] {
   while lines.last() is Some("") {
     lines.pop() |> ignore
   }
+  lines
+}
+
+///|
+/// `body_faults` of a body's lines.
+fn faults_of(lines : Array[String]) -> Array[String] {
   let out = []
   if !within_cap(lines.length()) {
     out.push(
@@ -105,11 +117,8 @@ pub fn body_faults(body : String) -> Array[String] {
 /// `pr lint`'s answer.
 pub fn lint(title : String, body : String) -> Json {
   let t = title_faults(title)
-  let b = body_faults(body)
-  let lines = body.split("\n").map(l => l.to_owned()).collect()
-  while lines.last() is Some("") {
-    lines.pop() |> ignore
-  }
+  let lines = lines_of(body)
+  let b = faults_of(lines)
   {
     "ok": Json::boolean(t.length() == 0 && b.length() == 0),
     "title": Json::array(t.map(Json::string)),

@@ -21,7 +21,7 @@ pub let max_body_lines : Int32
 
 pub fn posted_verdict(Pr) -> Comment?
 
-pub fn queue(Array[Pr], String) -> @json.Json
+pub fn queue(Array[Pr], String) -> (String, Int32, @json.Json)
 
 pub fn read(@json.Json) -> Pr?
 

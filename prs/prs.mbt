@@ -375,6 +375,12 @@ pub fn posted_verdict(pr : Pr) -> Comment? {
 /// The status of one pull request, as `pr watch` and `pr snapshot` answer
 /// it.
 pub fn status(pr : Pr, trunk : String) -> Json {
+  Json::object(fields(pr, trunk))
+}
+
+///|
+/// `status`'s fields, which `snapshot` extends.
+fn fields(pr : Pr, trunk : String) -> Map[String, Json] {
   let (v, why) = verdict(pr)
   {
     "number": Json::number(pr.number.to_double()),
@@ -413,7 +419,7 @@ pub fn status(pr : Pr, trunk : String) -> Json {
 /// The whole record `pr snapshot` answers: the status, then the title,
 /// body, commits and comments.
 pub fn snapshot(pr : Pr, trunk : String) -> Json {
-  guard status(pr, trunk) is Object(o) else { return Json::null() }
+  let o = fields(pr, trunk)
   o["title"] = Json::string(pr.title)
   o["body"] = Json::string(pr.body)
   o["commits"] = Json::array(
@@ -477,8 +483,9 @@ pub fn stack_of(prs : Array[Pr], start : Pr) -> (Array[Int32], Array[String]) {
 /// all merged; else, on the lowest unmerged, `BLOCKER` when it is blocked
 /// or closed, else `WAITING`. `ADVANCE` is a watch's: more merged than at
 /// its start. The run is the contiguous `PASS`/`PASS+NOTES` from the lowest
-/// unmerged, its ceiling the top of it.
-pub fn queue(stack : Array[Pr], trunk : String) -> Json {
+/// unmerged, its ceiling the top of it. Answers the verdict, how many
+/// merged, and the stack's answer.
+pub fn queue(stack : Array[Pr], trunk : String) -> (String, Int32, Json) {
   let mut lowest : Pr? = None
   let mut merged = 0
   for p in stack {
@@ -508,7 +515,7 @@ pub fn queue(stack : Array[Pr], trunk : String) -> Json {
       _ => break
     }
   }
-  {
+  let json : Json = {
     "verdict": Json::string(word),
     "why": Json::array(why.map(Json::string)),
     "merged": Json::number(merged.to_double()),
@@ -523,6 +530,7 @@ pub fn queue(stack : Array[Pr], trunk : String) -> Json {
     },
     "prs": Json::array(stack.map(p => status(p, trunk))),
   }
+  (word, merged, json)
 }
 
 ///|
