@@ -44,6 +44,14 @@
       "end": 374,
       "hash": "190c2b2fcd1ba835",
       "reason": "run through the built program by cmd/main/agents_wbtest.mbt (skills find, skill check, lint, locate, fork): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/changes.mbt",
+      "start": 13,
+      "end": 402,
+      "hash": "3cb869abdf03dd83",
+      "reason": "run through the built program by cmd/main/changes_wbtest.mbt (diff stat, scope diff, comments scan, refs count, history log and their refusals): service is the effect layer only the binary runs"
     }
   ],
   "measured": {
