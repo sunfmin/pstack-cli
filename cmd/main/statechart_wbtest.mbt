@@ -487,3 +487,115 @@ async test "statechart handoff answers a run's charts, bugs, marks and the comma
   )
   assert_eq(code, 2)
 }
+
+///|
+async test "statechart view-check finds what a hiding view breaks and lists the steps it hides" {
+  let dir = @fs.tmpdir(prefix="pstack-sc-view-")
+  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let exe = binary()
+  let (bin, env) = host_engine()
+  let _ = fixtures("corpus", dir)
+  let spec = "\{dir}/MediaPlayer/MediaPlayer.tla"
+  // upstream's view hides nothing: every check passes
+  let plain = "\{dir}/plain"
+  let (code, said, _) = run_engine(
+    exe,
+    [
+      "statechart",
+      "run",
+      spec,
+      "--view",
+      "\{dir}/MediaPlayer/view.mjs",
+      "--out",
+      plain,
+      "--write",
+    ],
+    home,
+    bin,
+    env,
+  )
+  assert_eq(code, 0, msg=said)
+  let (code, said, err) = run_engine(
+    exe,
+    ["statechart", "view-check", "--out", plain],
+    home,
+    bin,
+    env,
+  )
+  assert_eq((code, err), (0, ""), msg=said)
+  let a = answer_of(said)
+  assert_eq(a.get("arrows"), Some(Json::number(13.0)))
+  assert_eq(a.get("findings"), Some(Json::array([])))
+  assert_eq(a.get("hidden"), Some(Json::array([])))
+  // a view that hides pressing play and stop
+  put(
+    "\{dir}/hide.mjs",
+    "export const state = (v) => ({ Playback: v.playback, Volume: v.volume });\nexport const step = (a) => (a === \"YouPressStop\" || a === \"YouPressPlay\" ? null : a);\n",
+  )
+  let hiding = "\{dir}/hiding"
+  let (code, said, _) = run_engine(
+    exe,
+    [
+      "statechart",
+      "run",
+      spec,
+      "--view",
+      "\{dir}/hide.mjs",
+      "--out",
+      hiding,
+      "--write",
+    ],
+    home,
+    bin,
+    env,
+  )
+  assert_eq(code, 0, msg=said)
+  let (code, said, err) = run_engine(
+    exe,
+    ["statechart", "view-check", "--out", hiding],
+    home,
+    bin,
+    env,
+  )
+  assert_eq((code, err), (0, ""), msg=said)
+  let a = answer_of(said)
+  guard a.get("findings") is Some(Array(findings)) &&
+    a.get("hidden") is Some(Array(hidden)) else {
+    fail(said)
+  }
+  let checks = findings.map(f => f.stringify())
+  for check in ["\"reachable\"", "\"outgoing\"", "\"all_or_none\""] {
+    assert_true(checks.iter().any(c => c.contains(check)), msg=said)
+  }
+  let mut steps = 0
+  for h in hidden {
+    guard h is Object(h) && h.get("steps") is Some(Number(n, ..)) else {
+      fail(said)
+    }
+    steps += n.to_int()
+  }
+  // as many as the report says the view hides
+  assert_true(
+    text_or_empty("\{hiding}/report.md").contains(
+      "The view hides \{steps} steps",
+    ),
+    msg="\{steps}",
+  )
+  // the engine absent, and a folder no run wrote
+  let (code, _, _) = run_engine(
+    exe,
+    ["statechart", "view-check", "--out", hiding],
+    home,
+    "/nonexistent",
+    {},
+  )
+  assert_eq(code, 7)
+  let (code, _, _) = run_engine(
+    exe,
+    ["statechart", "view-check", "--out", "\{dir}/none"],
+    home,
+    bin,
+    env,
+  )
+  assert_eq(code, 6)
+}

@@ -63,6 +63,7 @@ async fn statechart(ask : @statechart.Ask) -> @core.Answer {
   match ask.verb {
     "doctor" => statechart_doctor(ask)
     "handoff" => statechart_handoff(ask)
+    "view-check" => statechart_view_check(ask)
     _ => statechart_run(ask)
   }
 }

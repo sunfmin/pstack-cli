@@ -316,14 +316,9 @@ async fn statechart_run(ask : @statechart.Ask) -> @core.Answer {
   }
   let mode = @statechart.mode_of(ask.input).unwrap_or(Tla)
   let e = find_engine(ask)
-  let missing = engine_findings(e, Some(mode))
-  if missing.length() > 0 {
-    return @core.Answer::Refused(
-      error="the engine is missing: \{missing.map(f => f.finding).join("; ")}",
-      faults=FixedArray::from_array(
-        missing.map(f => { code: MissingTool, message: f.finding, fix: f.fix, }),
-      ),
-    )
+  let lacking = engine_findings(e, Some(mode))
+  if lacking.length() > 0 {
+    return engine_missing(lacking)
   }
   let runtime = e.runtime.unwrap_or(Node)
   let env = match mode {
@@ -525,4 +520,96 @@ async fn statechart_handoff(ask : @statechart.Ask) -> @core.Answer {
   }
   out["regenerate"] = regenerate
   @core.Answer::report(Json::object(out))
+}
+
+///|
+/// The refusal of a run whose engine is missing a program, each named.
+fn engine_missing(missing : Array[@core.Finding]) -> @core.Answer {
+  @core.Answer::Refused(
+    error="the engine is missing: \{missing.map(f => f.finding).join("; ")}",
+    faults=FixedArray::from_array(
+      missing.map(f => { code: MissingTool, message: f.finding, fix: f.fix, }),
+    ),
+  )
+}
+
+///|
+/// `statechart view-check`: checks the TLA+ run in `--out` again through
+/// the carried engine's own `check` and the run's view, and asks the
+/// statechart package what the view hides and breaks. It writes nothing
+/// but a temporary folder it removes.
+async fn statechart_view_check(ask : @statechart.Ask) -> @core.Answer {
+  if !@fs.exists("\{ask.out}/report.md") {
+    return no_run(ask.out)
+  }
+  guard recorded_run(ask.out) is Some(run) else {
+    return not_found(
+      "run record",
+      "\{ask.out}/\{run_record}",
+      "run the spec with `pstack-cli statechart run … --write`, which records what view-check reruns",
+    )
+  }
+  if @statechart.mode_of(run.input) is Some(Lean) {
+    return @core.Answer::refuse(
+      BadInput,
+      "`\{ask.out}` holds a Lean run: view-check checks a TLA+ view",
+      "a Lean view's soundness rules are checked by `statechart run` itself",
+    )
+  }
+  let e = find_engine(ask)
+  let lacking = engine_findings(e, Some(Tla))
+  if lacking.length() > 0 {
+    return engine_missing(lacking)
+  }
+  let runtime = e.runtime.unwrap_or(Node)
+  let scratch = @fs.tmpdir(prefix="pstack-cli-statechart-") catch {
+    err => return write_failed("a temporary folder", err)
+  }
+  let answer = try {
+    let _ = materialize("\{scratch}/engine")
+    let script = "\{scratch}/engine/pstack-cli-model.ts"
+    @fs.write_text(script, @statechart.model_script)
+    @fs.mkdir("\{scratch}/tmp")
+    let model_file = "\{scratch}/model.json"
+    let ran = program(
+      runtime.program(),
+      runtime.args(script) +
+      [run.input, run.config_file(), run.view, model_file],
+      env={
+        "TLA2TOOLS": ask.tlc_jar,
+        "JAVA": e.java,
+        "TMPDIR": "\{scratch}/tmp",
+      },
+    )
+    if ran.code != 0 {
+      @core.Answer::refuse(
+        BadInput,
+        "the engine could not check the run again (exit \{ran.code}): \{ran.err.trim(chars=" \n").to_owned()}",
+        "fix what it names, or run the spec again with `statechart run`",
+      )
+    } else {
+      let model : @statechart.Model = @json.from_json(
+        @json.parse(@fs.read_text(model_file)),
+      )
+      let chart = @fs.read_text("\{ask.out}/chart.mmd") catch { _ => "" }
+      let checked = @statechart.view_check(
+        model,
+        @statechart.chart_arrows(chart),
+      )
+      @core.Answer::report({
+        "out": js(ask.out),
+        "view": js(run.view),
+        "arrows": js(checked.arrows),
+        "findings": js(checked.findings),
+        "hidden": js(checked.hidden),
+      })
+    }
+  } catch {
+    Missing(p) => missing(p)
+    err => write_failed(scratch, err)
+  }
+  @fs.remove(scratch, recursive=true, allow_missing=true) catch {
+    _ => ()
+  }
+  answer
 }

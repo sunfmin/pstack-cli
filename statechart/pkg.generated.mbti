@@ -9,6 +9,8 @@ import {
 // Values
 pub let arrow_budget : Int32
 
+pub fn chart_arrows(String) -> Int32
+
 pub let chart_budget : Int32
 
 pub fn chart_marks(String) -> (Array[Marked], Array[(String, String)])
@@ -33,6 +35,8 @@ pub fn mermaid_block(String) -> String
 
 pub fn mode_of(String) -> Mode?
 
+pub let model_script : String
+
 pub fn tla_report(String) -> TlaReport
 
 pub fn tlc_fits(String) -> Bool
@@ -48,6 +52,8 @@ pub fn tlc_verdict(Int32) -> Verdict
 pub fn verdict(Mode, Int32) -> Verdict
 
 pub fn version_of(String) -> (Int32, Int32, Int32)?
+
+pub fn view_check(Model, Int32) -> ViewCheck
 
 // Errors
 
@@ -84,6 +90,14 @@ pub(all) struct Bug {
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct HiddenStep {
+  action : String
+  from : String
+  to : String
+  steps : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct LeanReport {
   target : String
   verdict : String
@@ -103,6 +117,36 @@ pub(all) enum Mode {
   Lean
 }
 pub impl @json.ToJson for Mode
+
+#derive(Eq, @debug.Debug, @json.FromJson)
+pub(all) struct Model {
+  regions : Array[String]
+  states : Array[ModelState]
+  steps : Array[ModelStep]
+  paths : Array[ModelPath]
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson)
+pub(all) struct ModelPath {
+  rule : String
+  states : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson)
+pub(all) struct ModelState {
+  start : Bool
+  shape : Map[String, Array[String]]
+  breaks : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ModelStep {
+  from : Int32
+  to : Int32
+  action : String
+  label : String?
+}
+pub impl @json.FromJson for ModelStep
 
 #derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct PathState {
@@ -146,6 +190,19 @@ pub(all) enum Verdict {
   Stopped
 }
 pub impl @json.ToJson for Verdict
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ViewCheck {
+  arrows : Int32
+  findings : Array[ViewFinding]
+  hidden : Array[HiddenStep]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct ViewFinding {
+  check : String
+  finding : String
+}
 
 // Type aliases
 

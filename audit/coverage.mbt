@@ -101,6 +101,12 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "statechart view-check",
+    [
+      "statechart view-check finds what a hiding view breaks and lists the steps it hides",
+    ],
+  ),
+  (
     "coverage",
     [
       "coverage reports every skill's steps, and the audit has no fault", "a fault introduced into the inventory is found",

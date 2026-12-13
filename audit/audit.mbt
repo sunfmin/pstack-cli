@@ -5117,15 +5117,11 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Check a hiding view: every chart state reachable from a start, each steppable state keeps an outgoing arrow, an arrow's steps hidden all or none, bug-path states and marks kept.",
-        kind: Planned(
-          "pstack-cli statechart view-check --out DIR", "Computes arrow count, reachability, outgoing arrows, partially hidden arrows and dropped bug-path/marked states from graph.dot and the chart; graph checks with no judgment.",
-        ),
+        kind: Runs("pstack-cli statechart view-check --out DIR"),
       },
       {
         step: "List the steps hidden by the view for the hand-off.",
-        kind: Planned(
-          "pstack-cli statechart view-check --out DIR", "The hidden steps are the TLC transitions whose `step()` returned null, a set difference between graph.dot and the chart; deterministic.",
-        ),
+        kind: Runs("pstack-cli statechart view-check --out DIR"),
       },
       {
         step: "Read marks in report.md: `breaks` vs `mayBreak` per state, the Legend's merged rules, and which state breaks which rule.",
