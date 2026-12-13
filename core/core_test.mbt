@@ -67,3 +67,17 @@ test "an optional field is its value or null, never MoonBit's array" {
   assert_eq(ToJson::to_json(unset).stringify(), "{\"text\":\"t\",\"id\":null}")
   assert_eq(round_trip(unset), unset)
 }
+
+///|
+test "make-bot-ui's requests read back as written" {
+  for
+    request in [
+      @core.Request::BotuiSlug(name="Kitchen Lights"),
+      BotuiCheckUrl(url="https://x"),
+      BotuiConfig(dir="ui", url="https://x", key_file="k", write=true),
+      BotuiWake(event="e.txt"),
+      TailnetUrls(port=8080, probe=false),
+    ] {
+    assert_eq(round_trip(request), request)
+  }
+}

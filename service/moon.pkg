@@ -8,6 +8,7 @@ import {
   "pstack-cli/recall",
   "pstack-cli/worktrees",
   "pstack-cli/prs",
+  "pstack-cli/botui",
   "pstack-cli/patches",
   "pstack-cli/catalog",
   "moonbitlang/core/async",

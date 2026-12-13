@@ -17,3 +17,6 @@
 - **Verdict**: watch-pr's word on a pull request (`READY`, `WAITING`, `BLOCKER`, `MERGED`) or a stack (`WAITING`, `ADVANCE`, `BLOCKER`, `COMPLETE`); a posted verdict is a verifier's `PASS`, `PASS+NOTES` or `FAIL` comment.
 - **Stack**: pull requests each based on the one below's branch; a queued stack is the frozen bottom-to-top list shipping lands.
 - **Patch id**: `git patch-id --stable` of a patch: equal ids mean a restack left the change as the verdict saw it.
+- **Routine**: a webhook routine of the bot platform: a POST to its URL wakes the bot with the JSON body. Its folder slug is the secret's connector.
+- **Sender key**: the routine's secret the UI's server sends; read only from the connector's credential file, written only to the UI's config.
+- **Node**: this machine on the tailnet, as `tailscale status --json` says it is.

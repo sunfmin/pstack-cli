@@ -38,6 +38,17 @@ pub(all) enum Request {
     a_base~ : String,
     b_base~ : String,
   )
+  /// `pstack-cli botui slug`: the routine's name.
+  BotuiSlug(name~ : String)
+  /// `pstack-cli botui check-url`: the pasted webhook URL.
+  BotuiCheckUrl(url~ : String)
+  /// `pstack-cli botui config`: the UI's directory, the webhook URL, the
+  /// connector's credential file, and whether to write.
+  BotuiConfig(dir~ : String, url~ : String, key_file~ : String, write~ : Bool)
+  /// `pstack-cli botui wake`: the file holding the wake's event.
+  BotuiWake(event~ : String)
+  /// `pstack-cli tailnet urls`: the page's port, and whether to probe it.
+  TailnetUrls(port~ : Int32, probe~ : Bool)
 }
 
 ///|

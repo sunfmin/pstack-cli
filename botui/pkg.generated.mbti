@@ -1,0 +1,47 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/botui"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+pub let config_file : String
+
+pub fn config_text(String, String) -> String
+
+pub fn http_status(String) -> Int32?
+
+pub fn key_of(String) -> Result[String, String]
+
+pub fn node(@json.Json) -> Result[Node, String]
+
+pub fn slug(String) -> String
+
+pub fn undo_config(String) -> String
+
+pub fn url_faults(String) -> Array[String]
+
+pub fn valid_port(Int32) -> Bool
+
+pub fn wake(String) -> Result[@json.Json, String]
+
+pub fn webhook_id(String) -> String?
+
+pub let webhook_prefix : String
+
+// Errors
+
+// Types and methods
+pub(all) struct Node {
+  backend_state : String
+  host_name : String
+  dns_name : String
+  ipv4 : String
+}
+pub fn Node::online(Self) -> Bool
+pub fn Node::urls(Self, Int32) -> Array[String]
+
+// Type aliases
+
+// Traits

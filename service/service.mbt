@@ -27,6 +27,12 @@ async fn answer(request : @core.Request) -> @core.Answer {
     BranchState(repo~, base~) => branch_state(repo, base)
     PatchCompare(repo~, a~, b~, a_base~, b_base~) =>
       patch_compare(repo, a, b, a_base, b_base)
+    BotuiSlug(name~) => botui_slug(name)
+    BotuiCheckUrl(url~) => botui_check_url(url)
+    BotuiConfig(dir~, url~, key_file~, write~) =>
+      botui_config(dir, url, key_file, write)
+    BotuiWake(event~) => botui_wake(event)
+    TailnetUrls(port~, probe~) => tailnet_urls(port, probe)
   }
 }
 

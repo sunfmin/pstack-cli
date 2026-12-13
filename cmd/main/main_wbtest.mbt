@@ -115,6 +115,11 @@ async test "every command refuses an option it does not take, exit 2" {
       ["forge", "resolve"],
       ["branch", "state"],
       ["patch", "compare"],
+      ["botui", "slug"],
+      ["botui", "check-url"],
+      ["botui", "config"],
+      ["botui", "wake"],
+      ["tailnet", "urls"],
     ] {
     let (code, out, _) = run_isolated(words + ["--no-such-option"], home)
     assert_eq(code, 2, msg=words.join(" "))

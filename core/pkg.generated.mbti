@@ -86,6 +86,11 @@ pub(all) enum Request {
   ForgeResolve(repo~ : String)
   BranchState(repo~ : String, base~ : String)
   PatchCompare(repo~ : String, a~ : String, b~ : String, a_base~ : String, b_base~ : String)
+  BotuiSlug(name~ : String)
+  BotuiCheckUrl(url~ : String)
+  BotuiConfig(dir~ : String, url~ : String, key_file~ : String, write~ : Bool)
+  BotuiWake(event~ : String)
+  TailnetUrls(port~ : Int32, probe~ : Bool)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request

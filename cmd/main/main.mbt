@@ -16,6 +16,8 @@ enum Command {
   Forge
   Branch
   Patch
+  Botui
+  Tailnet
   Coverage
 }
 
@@ -29,7 +31,7 @@ impl @help.Command for Command with fn help(self) {
         text=(
           #|Says whether this machine can run `pstack-cli`: reads everything, changes nothing.
           #|
-          #|It checks that `git` (which `worktree inventory`, `upstream diff`, `forge resolve`, `branch state` and `patch compare` run) and `du` (sizes) are on `PATH`. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
+          #|It checks that `git` (which `worktree inventory`, `upstream diff`, `forge resolve`, `branch state` and `patch compare` run) and `du` (sizes) are on `PATH`. `tailnet urls` reads `tailscale` and probes with `curl`, and answers for itself when either is missing. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
         ),
       )
     Help =>
@@ -58,6 +60,8 @@ impl @help.Command for Command with fn help(self) {
     Forge => forge_help()
     Branch => branch_help()
     Patch => patch_help()
+    Botui => botui_help()
+    Tailnet => tailnet_help()
     Coverage => coverage_help()
   }
 }
@@ -88,6 +92,8 @@ fn manual() -> @help.Help[Command] {
       Forge,
       Branch,
       Patch,
+      Botui,
+      Tailnet,
       Coverage,
     ],
   )
@@ -100,6 +106,7 @@ fn manual() -> @help.Help[Command] {
   .constant("recent_chat_days", @worktrees.recent_chat_days)
   .constant("gh_fields", @prs.gh_fields)
   .constant("max_body_lines", @prs.max_body_lines)
+  .constant("config_file", @botui.config_file)
   |> skill_topics
 }
 
@@ -181,6 +188,8 @@ async fn main {
         ),
       )
     Run(Patch, args) => carry(patch_request(args))
+    Run(Botui, args) => carry(botui_request(args))
+    Run(Tailnet, args) => carry(tailnet_request(args))
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(
