@@ -41,6 +41,29 @@ async fn answer(request : @core.Request) -> @core.Answer {
       botui_config(dir, url, key_file, write)
     BotuiWake(event~) => botui_wake(event)
     TailnetUrls(port~, probe~) => tailnet_urls(port, probe)
+    DiffStat(repo~, base~) => diff_stat(repo, base)
+    ScopeDiff(repo~, base~, symbols~, patch~, write~) =>
+      if patch == "" {
+        scope_diff(repo, base, symbols)
+      } else {
+        scope_patch(repo, patch, write)
+      }
+    CommentsScan(repo~, base~, since~) => comments_scan(repo, base, since)
+    RefsCount(repo~, symbol~) => refs_count(repo, symbol)
+    HistoryLog(repo~, since~, reverts~, path~, symbol~) =>
+      history_log(repo, since, reverts, path, symbol)
+    ProseLint(file~, rules~, root~) => prose_lint(file, rules, root)
+    ProseInventory(root~, against~, paths~) =>
+      prose_inventory(root, against, paths)
+    TextRepeats(root~, files~) => text_repeats(root, files)
+    TsScan(root~, paths~, exhaustive~) => ts_scan(root, paths, exhaustive)
+    RulesCheck(file~, root~, exceptions~) => rules_check(file, root, exceptions)
+    DepsPin(root~, name~) => deps_pin(root, name)
+    CommitsCheck(repo~, base~, run~, timeout~) =>
+      commits_check(repo, base, run, timeout)
+    IdempotenceCheck(run~, state~, timeout~) =>
+      idempotence_check(run, state, timeout)
+    FindingsRerun(file~, timeout~) => findings_rerun(file, timeout)
   }
 }
 
@@ -61,7 +84,7 @@ async fn doctor() -> @core.Answer {
     findings.push(
       (
         {
-          finding: "`git` is not on PATH: `worktree inventory`, `upstream diff`, `forge resolve`, `branch state`, `patch compare`, `benny committed`, `benny artifacts check`, `fix revisions` and `pr watch --stack` without `--pr` refuse `missing_tool`; `skills find` answers `last_commit` null and `skill lint --kind formal` leaves the sync commit unchecked",
+          finding: "`git` is not on PATH: `worktree inventory`, `upstream diff`, `forge resolve`, `branch state`, `patch compare`, `benny committed`, `benny artifacts check`, `fix revisions`, `diff stat`, `scope diff`, `comments scan`, `refs count`, `history log`, `commits check`, `rules check --exceptions` and `pr watch --stack` without `--pr` refuse `missing_tool`; `rules check` leaves names unchecked; `skills find` answers `last_commit` null and `skill lint --kind formal` leaves the sync commit unchecked",
           fix: "install git (on macOS `xcode-select --install`) or put it on PATH",
         } : @core.Finding),
     )
@@ -72,6 +95,14 @@ async fn doctor() -> @core.Answer {
     findings.push({
       finding: "`du` is not on PATH: `worktree inventory` answers `size_kb` null",
       fix: "put the system's `du` on PATH",
+    })
+  }
+  let has_sh = (Some(tool("sh", ["-c", "true"])) catch { _ => None })
+    is Some((0, _))
+  if !has_sh {
+    findings.push({
+      finding: "`sh` is not on PATH: `commits check`, `idempotence check` and `findings rerun`, which run your command with it, refuse `missing_tool`",
+      fix: "put the system's `/bin/sh` on PATH",
     })
   }
   Doctor(findings=FixedArray::from_array(findings))

@@ -56,8 +56,9 @@ async test "doctor answers its findings, exit 0" {
   assert_eq(code, 0)
   let answer : @core.Answer = @json.from_json(@json.parse(out))
   guard answer is Doctor(findings~) else { fail(out) }
-  assert_eq(findings.length(), 2)
+  assert_eq(findings.length(), 3)
   assert_true(findings[0].finding.contains("git"))
+  assert_true(findings[2].finding.contains("`sh`"))
 }
 
 ///|
@@ -143,6 +144,20 @@ async test "every command refuses an option it does not take, exit 2" {
       ["botui", "config"],
       ["botui", "wake"],
       ["tailnet", "urls"],
+      ["diff", "stat"],
+      ["scope", "diff"],
+      ["comments", "scan"],
+      ["refs", "count"],
+      ["history", "log"],
+      ["prose", "lint"],
+      ["prose", "inventory"],
+      ["text", "repeats"],
+      ["ts", "scan"],
+      ["rules", "check"],
+      ["deps", "pin"],
+      ["commits", "check"],
+      ["idempotence", "check"],
+      ["findings", "rerun"],
     ] {
     let (code, out, _) = run_isolated(words + ["--no-such-option"], home)
     assert_eq(code, 2, msg=words.join(" "))

@@ -85,3 +85,9 @@ name = "tailnet-probe-gets-only-the-node"
 says = "`tailnet urls` reads `tailscale status --json`; its `--probe` is one GET of this node's own tailnet address, by the user's `curl`, and nothing else is fetched."
 source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:15"
 check = ["test tailnet urls --probe GETs the node's own address with curl, unchecked without it"]
+
+[[promise]]
+name = "runs-touch-only-scratch-copies"
+says = "`commits check` and `idempotence check` run the caller's command in a scratch copy they remove after; the repository and the state directory are never written."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:13"
+check = ["test commits check runs the check at each commit in a scratch copy and names the first red", "test idempotence check names each file the second run changed, and never writes the state"]

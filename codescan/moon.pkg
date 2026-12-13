@@ -1,0 +1,10 @@
+// Code read as text, pure: the TypeScript tells and the switches without an
+// exhaustive default; an instruction file's rule table and the inline
+// exceptions; a package's pinned versions and patches. The service reads
+// the files and passes in their text.
+import {
+  "pstack-cli/prose",
+  "moonbitlang/core/json",
+}
+
+proof_enabled = true

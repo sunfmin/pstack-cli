@@ -65,6 +65,54 @@ pub(all) enum Request {
   BotuiWake(event~ : String)
   /// `pstack-cli tailnet urls`: the page's port, and whether to probe it.
   TailnetUrls(port~ : Int32, probe~ : Bool)
+  /// `pstack-cli diff stat`.
+  DiffStat(repo~ : String, base~ : String)
+  /// `pstack-cli scope diff`: the change from the merge base, or with
+  /// `patch` the uncommitted changes written as one patch file.
+  ScopeDiff(
+    repo~ : String,
+    base~ : String,
+    symbols~ : Bool,
+    patch~ : String,
+    write~ : Bool,
+  )
+  /// `pstack-cli comments scan`.
+  CommentsScan(repo~ : String, base~ : String, since~ : String)
+  /// `pstack-cli refs count`.
+  RefsCount(repo~ : String, symbol~ : String)
+  /// `pstack-cli history log`.
+  HistoryLog(
+    repo~ : String,
+    since~ : String,
+    reverts~ : Bool,
+    path~ : String,
+    symbol~ : String,
+  )
+  /// `pstack-cli prose lint`: the file, the rule sets, the root its paths
+  /// are checked under (empty: unchecked).
+  ProseLint(file~ : String, rules~ : FixedArray[String], root~ : String)
+  /// `pstack-cli prose inventory`: the root, an earlier answer to compare
+  /// with (empty: none), and globs of more files to measure.
+  ProseInventory(root~ : String, against~ : String, paths~ : FixedArray[String])
+  /// `pstack-cli text repeats`: the root and the globs of the files.
+  TextRepeats(root~ : String, files~ : FixedArray[String])
+  /// `pstack-cli ts scan`: the root, the globs of the files, and whether to
+  /// list the switches without an exhaustive default.
+  TsScan(root~ : String, paths~ : FixedArray[String], exhaustive~ : Bool)
+  /// `pstack-cli rules check`: the instruction file, the root its enforcers
+  /// are found under, and whether to list the inline exceptions instead.
+  RulesCheck(file~ : String, root~ : String, exceptions~ : Bool)
+  /// `pstack-cli deps pin`: the root and the package's name.
+  DepsPin(root~ : String, name~ : String)
+  /// `pstack-cli commits check`: the repository, the base of the range, the
+  /// check to run at each commit, its timeout in seconds.
+  CommitsCheck(repo~ : String, base~ : String, run~ : String, timeout~ : Int32)
+  /// `pstack-cli idempotence check`: the command, the state directory it
+  /// runs on (a copy of), its timeout in seconds.
+  IdempotenceCheck(run~ : String, state~ : String, timeout~ : Int32)
+  /// `pstack-cli findings rerun`: the findings file, each run's timeout in
+  /// seconds.
+  FindingsRerun(file~ : String, timeout~ : Int32)
 }
 
 ///|

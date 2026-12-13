@@ -27,6 +27,19 @@ enum Command {
   Evidence
   Benny
   Fix
+  Diff
+  Scope
+  Comments
+  Refs
+  History
+  Prose
+  Text
+  Ts
+  Rules
+  Deps
+  Commits
+  Idempotence
+  Findings
 }
 
 ///|
@@ -39,7 +52,7 @@ impl @help.Command for Command with fn help(self) {
         text=(
           #|Says whether this machine can run `pstack-cli`: reads everything, changes nothing.
           #|
-          #|It checks that `git` (which `worktree inventory`, `upstream diff`, `forge resolve`, `branch state`, `patch compare`, `benny committed`, `benny artifacts check` and `fix revisions` run, and `skills find` and `skill lint --kind formal` read dates and commits with) and `du` (sizes) are on `PATH`. `tailnet urls` reads `tailscale` and probes with `curl`, and answers for itself when either is missing. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
+          #|It checks that `git` (which `worktree inventory`, `upstream diff`, `forge resolve`, `branch state`, `patch compare`, `benny committed`, `benny artifacts check` and `fix revisions` run, every command that reads a change or its history runs, and `skills find` and `skill lint --kind formal` read dates and commits with), `du` (sizes) and `sh` (which runs your command for `commits check`, `idempotence check` and `findings rerun`) are on `PATH`. `tailnet urls` reads `tailscale` and probes with `curl`, and answers for itself when either is missing. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
         ),
       )
     Help =>
@@ -79,6 +92,19 @@ impl @help.Command for Command with fn help(self) {
     Evidence => evidence_help()
     Benny => benny_help()
     Fix => fix_help()
+    Diff => diff_help()
+    Scope => scope_help()
+    Comments => comments_help()
+    Refs => refs_help()
+    History => history_help()
+    Prose => prose_help()
+    Text => text_help()
+    Ts => ts_help()
+    Rules => rules_help()
+    Deps => deps_help()
+    Commits => commits_help()
+    Idempotence => idempotence_help()
+    Findings => findings_help()
   }
 }
 
@@ -119,6 +145,19 @@ fn manual() -> @help.Help[Command] {
       Evidence,
       Benny,
       Fix,
+      Diff,
+      Scope,
+      Comments,
+      Refs,
+      History,
+      Prose,
+      Text,
+      Ts,
+      Rules,
+      Deps,
+      Commits,
+      Idempotence,
+      Findings,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -131,6 +170,16 @@ fn manual() -> @help.Help[Command] {
   .constant("gh_fields", @prs.gh_fields)
   .constant("max_body_lines", @prs.max_body_lines)
   .constant("config_file", @botui.config_file)
+  .constant("max_commas", @prose.max_commas)
+  .constant("instruction_words", @prose.instruction_words)
+  .constant("sentence_words", @prose.sentence_words)
+  .constant("what_happened_words", @prose.what_happened_words)
+  .constant("item_words", @prose.item_words)
+  .constant("diagram_boxes", @prose.diagram_boxes)
+  .constant("label_words", @prose.label_words)
+  .constant("min_repeat_chars", @prose.min_repeat_chars)
+  .constant("default_timeout", @runs.default_timeout)
+  .constant("max_output", @runs.max_output)
   |> skill_topics
 }
 
@@ -231,6 +280,12 @@ async fn main {
     Run(Patch, args) => carry(patch_request(args))
     Run(Botui, args) => carry(botui_request(args))
     Run(Tailnet, args) => carry(tailnet_request(args))
+    Run(Diff | Scope | Comments | Refs | History as c, args) =>
+      carry(changes_request(c, args))
+    Run(Prose | Text as c, args) => carry(prose_request(c, args))
+    Run(Ts | Rules | Deps as c, args) => carry(code_request(c, args))
+    Run(Commits | Idempotence | Findings as c, args) =>
+      carry(runs_request(c, args))
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(

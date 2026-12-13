@@ -282,6 +282,101 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
       "coverage reports every skill's steps, and the audit has no fault", "a fault introduced into the inventory is found",
     ],
   ),
+  (
+    "diff stat",
+    [
+      "diff stat counts a branch's lines, files and branches, per commit, through the working tree",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "scope diff",
+    [
+      "scope diff lists files, hunks and symbols, and writes the uncommitted patch only with --write",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "comments scan",
+    [
+      "comments scan tags the comments a change adds and counts those removed since a ref",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "refs count",
+    [
+      "refs count lists a symbol's whole-word occurrences by kind", "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "history log",
+    [
+      "history log pairs reverts and fixups, and follows a path's symbol oldest first",
+      "the commands that read a change refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "prose lint",
+    [
+      "prose lint answers each tell by rule id and line, its paths checked under --root",
+      "the prose commands refuse: usage, bad_input, not_found",
+    ],
+  ),
+  (
+    "prose inventory",
+    [
+      "prose inventory measures agent-facing files and compares with an earlier answer",
+      "the prose commands refuse: usage, bad_input, not_found",
+    ],
+  ),
+  (
+    "text repeats",
+    [
+      "text repeats finds texts said twice and files with nothing new", "the prose commands refuse: usage, bad_input, not_found",
+    ],
+  ),
+  (
+    "ts scan",
+    [
+      "ts scan lists the tells and the switches without a never default", "the code scans refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "rules check",
+    [
+      "rules check finds unenforced and missing enforcers, by path and by git grep",
+      "rules check --exceptions names what each inline exception lacks", "the code scans refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "deps pin",
+    [
+      "deps pin reads each lockfile's pin and the patches that touch the package",
+      "the code scans refuse: usage, not_found, missing_tool",
+    ],
+  ),
+  (
+    "commits check",
+    [
+      "commits check runs the check at each commit in a scratch copy and names the first red",
+      "the commands that run a check refuse: usage, bad_input, not_found, missing_tool",
+    ],
+  ),
+  (
+    "idempotence check",
+    [
+      "idempotence check names each file the second run changed, and never writes the state",
+      "the commands that run a check refuse: usage, bad_input, not_found, missing_tool",
+    ],
+  ),
+  (
+    "findings rerun",
+    [
+      "findings rerun answers each finding's fresh output beside the reported one",
+      "the commands that run a check refuse: usage, bad_input, not_found, missing_tool",
+    ],
+  ),
 ]
 
 ///|

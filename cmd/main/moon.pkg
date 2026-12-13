@@ -8,6 +8,8 @@ import {
   "pstack-cli/help",
   "pstack-cli/harness",
   "pstack-cli/output",
+  "pstack-cli/prose",
+  "pstack-cli/runs",
   "pstack-cli/recall",
   "pstack-cli/service",
   "pstack-cli/worktrees",
