@@ -32,6 +32,8 @@ pub fn note_line(String) -> Bool
 
 pub fn opened(FixedArray[@transcripts.Action], Array[String]) -> Array[String]
 
+pub fn pieces(String) -> Array[(Bool, String)]
+
 pub fn rules(@json.Json) -> Result[Array[Rule], String]
 
 pub fn scorecard(Array[Graded], Map[String, (Int64, Int64)]) -> Array[Line]

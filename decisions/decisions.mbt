@@ -119,12 +119,15 @@ pub(all) struct Run {
 }
 
 ///|
-/// What a log holds: its rows, what is wrong in it, and its runs.
+/// What a log holds: how many rows, what is wrong in it, its runs, and its
+/// rows of six cells, in order (the header, a stray header and a row of
+/// other than six cells, which `findings` names, left out).
 #derive(Eq, Debug)
 pub(all) struct Checked {
   rows : Int32
   findings : FixedArray[Finding]
   runs : FixedArray[Run]
+  valid : FixedArray[Row]
 }
 
 ///|
@@ -134,12 +137,13 @@ pub(all) struct Checked {
 pub fn check(text : String) -> Checked {
   let findings = []
   let runs = []
+  let valid = []
   let lines = text.split("\n").map(l => l.to_owned()).collect()
   if lines.length() > 0 && lines[lines.length() - 1] == "" {
     lines.pop() |> ignore
   }
   if lines.length() == 0 {
-    return { rows: 0, findings: [], runs: [], }
+    return { rows: 0, findings: [], runs: [], valid: [], }
   }
   if lines[0] != header {
     findings.push({
@@ -171,6 +175,15 @@ pub fn check(text : String) -> Checked {
       })
       continue
     }
+    valid.push({
+      line: n,
+      ts: cells[0],
+      phase: cells[1],
+      decision: cells[2],
+      why: cells[3],
+      evidence: cells[4],
+      result: cells[5],
+    })
     if !@clock.is_iso(cells[0]) {
       findings.push({
         line: n,
@@ -222,6 +235,7 @@ pub fn check(text : String) -> Checked {
     rows,
     findings: FixedArray::from_array(findings),
     runs: FixedArray::from_array(runs),
+    valid: FixedArray::from_array(valid),
   }
 }
 

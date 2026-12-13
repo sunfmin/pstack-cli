@@ -12,34 +12,6 @@ pub(all) struct Row {
 }
 
 ///|
-/// The rows of a log's text that have six cells, in order; the header, a
-/// stray header and a row of other than six cells (`check` names it) left
-/// out.
-pub fn rows(text : String) -> Array[Row] {
-  let out = []
-  for i, line in text.split("\n").collect() {
-    let line = line.to_owned()
-    if i == 0 || line == header || line == "" {
-      continue
-    }
-    let c = line.split("\t").map(c => c.to_owned()).collect()
-    if c.length() != columns {
-      continue
-    }
-    out.push({
-      line: i + 1,
-      ts: c[0],
-      phase: c[1],
-      decision: c[2],
-      why: c[3],
-      evidence: c[4],
-      result: c[5],
-    })
-  }
-  out
-}
-
-///|
 /// The rows from line `first` to line `last`, the ends kept.
 fn between(rows : Array[Row], first : Int32, last : Int32) -> Array[Row] {
   rows.filter(r => r.line >= first && r.line <= last)

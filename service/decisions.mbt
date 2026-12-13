@@ -134,7 +134,7 @@ fn write_failed(path : String, e : Error) -> @core.Answer {
 /// rows, and for `--run` the runs it owns and the rows since its last.
 fn decision_runs(ask : @decisions.Ask, text : String) -> @core.Answer {
   let checked = @decisions.check(text)
-  let rows = @decisions.rows(text)
+  let rows = checked.valid.iter().collect()
   let mine = @decisions.mine(checked.runs, rows, ask.run)
   @core.Answer::report({
     "log": js(ask.log),
@@ -163,23 +163,22 @@ fn decision_runs(ask : @decisions.Ask, text : String) -> @core.Answer {
 /// machine: a commit by `git cat-file`, a path or `file:line` under the
 /// repository. What is not a pointer it can resolve is listed apart.
 async fn decision_evidence(ask : @decisions.Ask, text : String) -> @core.Answer {
-  let all = @decisions.rows(text)
+  let checked = @decisions.check(text)
+  let all = checked.valid.iter().collect()
   let rows = if ask.run == "" {
     all
   } else {
-    let checked = @decisions.check(text)
     @decisions.rows_of(all, @decisions.mine(checked.runs, all, ask.run).owned)
   }
-  let in_git = rows
-    .iter()
-    .any(r => @decisions.pointers(r.evidence).iter().any(p => p.1 is Commit(_))) &&
+  let pointers = rows.map(r => @decisions.pointers(r.evidence))
+  let in_git = pointers.iter().any(ps => ps.iter().any(p => p.1 is Commit(_))) &&
     git_out(ask.repo, ["rev-parse", "--git-dir"]) != ""
   let resolved = []
   let unresolved = []
   let by_hand = []
   let no_evidence = []
-  for r in rows {
-    let ps = @decisions.pointers(r.evidence)
+  for i, r in rows {
+    let ps = pointers[i]
     if ps.length() == 0 {
       no_evidence.push(js(r.line))
     }

@@ -33,8 +33,6 @@ pub fn pointers(String) -> Array[(String, Pointer)]
 
 pub fn row(String, String, String, String, String, String) -> String
 
-pub fn rows(String) -> Array[Row]
-
 pub fn rows_of(Array[Row], Array[Run]) -> Array[Row]
 
 pub fn shell_quote(String) -> String
@@ -79,6 +77,7 @@ pub(all) struct Checked {
   rows : Int32
   findings : FixedArray[Finding]
   runs : FixedArray[Run]
+  valid : FixedArray[Row]
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)

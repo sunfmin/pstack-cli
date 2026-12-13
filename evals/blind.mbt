@@ -122,6 +122,30 @@ pub fn sha_like(word : String) -> Bool {
 }
 
 ///|
+/// `text` cut into runs of ASCII letters and digits (`true`) and the text
+/// between them (`false`), case kept: every piece in order.
+pub fn pieces(text : String) -> Array[(Bool, String)] {
+  let out = []
+  let piece = StringBuilder()
+  let mut in_word = false
+  for c in text {
+    let alnum = (c >= '0' && c <= '9') ||
+      (c >= 'a' && c <= 'z') ||
+      (c >= 'A' && c <= 'Z')
+    if alnum != in_word && piece.to_string() != "" {
+      out.push((in_word, piece.to_string()))
+      piece.reset()
+    }
+    in_word = alnum
+    piece.write_char(c)
+  }
+  if piece.to_string() != "" {
+    out.push((in_word, piece.to_string()))
+  }
+  out
+}
+
+///|
 /// What blinding removed from one file.
 #derive(Eq, Debug, ToJson)
 pub(all) struct Blinded {
@@ -180,28 +204,14 @@ pub fn blind(text : String, names : Array[String], label : String) -> Blinded {
       continue
     }
     let out = StringBuilder()
-    let word = StringBuilder()
-    let flush = fn() {
-      let w = word.to_string()
-      if sha_like(w) {
+    for p in pieces(line) {
+      if p.0 && sha_like(p.1) {
         out.write_string("<sha>")
         shas += 1
       } else {
-        out.write_string(w)
-      }
-      word.reset()
-    }
-    for c in line {
-      if (c >= '0' && c <= '9') ||
-        (c >= 'a' && c <= 'z') ||
-        (c >= 'A' && c <= 'Z') {
-        word.write_char(c)
-      } else {
-        flush()
-        out.write_char(c)
+        out.write_string(p.1)
       }
     }
-    flush()
     let mut l = out.to_string()
     for n in names {
       if n != "" && l.contains(n) {

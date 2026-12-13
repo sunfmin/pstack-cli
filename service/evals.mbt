@@ -28,15 +28,23 @@ async fn files_under(dir : String) -> Array[String] {
 }
 
 ///|
-/// The text of `path`, or `None` when it is binary: a NUL byte, or bytes
-/// that are not UTF-8.
-async fn text_of(path : String) -> String? {
-  let bytes = @fs.read_binary(path) catch { _ => return None }
+/// The text of `bytes`, or `None` when they are binary: a NUL byte, or
+/// bytes that are not UTF-8.
+fn text_of(bytes : Bytes) -> String? {
   if bytes.iter().any(b => b == b'\x00') {
     return None
   }
-  let text = @utf8.decode(bytes) catch { _ => return None }
-  Some(text)
+  Some(@utf8.decode(bytes)) catch {
+    _ => None
+  }
+}
+
+///|
+/// The bytes of `path`; none when it cannot be read.
+async fn bytes_of(path : String) -> Bytes {
+  @fs.read_binary(path) catch {
+    _ => b""
+  }
 }
 
 ///|
@@ -52,7 +60,7 @@ async fn eval_blind_check(ask : @evals.Ask) -> @core.Answer {
   }
   let files = []
   for rel in files_under(ask.dir) {
-    files.push((rel, text_of("\{ask.dir}/\{rel}")))
+    files.push((rel, text_of(bytes_of("\{ask.dir}/\{rel}"))))
   }
   let prompt = if ask.prompt == "" {
     None
@@ -128,7 +136,8 @@ async fn eval_blind(ask : @evals.Ask) -> @core.Answer {
       }
       let name = if rel == "" { run } else { rel }
       let dest = "\{ask.out}/\{label}/\{@evals.blind(name, strip, label).text}"
-      match text_of(src) {
+      let bytes = bytes_of(src)
+      match text_of(bytes) {
         Some(text) => {
           let b = @evals.blind(text, strip, label)
           shas += b.shas
@@ -138,7 +147,7 @@ async fn eval_blind(ask : @evals.Ask) -> @core.Answer {
         }
         None => {
           binary += 1
-          writes.push((dest, @fs.read_binary(src) catch { _ => b"" }))
+          writes.push((dest, bytes))
         }
       }
     }

@@ -83,12 +83,13 @@ test "mine finds a run's stretches by its start evidence, and the rows since" {
       "2026-05-24T13:00:00Z\tstart\td\tw\tagent b2\tr",
     ].join("\n") +
     "\n"
-  let rows = @decisions.rows(log)
-  let mine = @decisions.mine(@decisions.check(log).runs, rows, "a1")
+  let checked = @decisions.check(log)
+  let rows = checked.valid.iter().collect()
+  let mine = @decisions.mine(checked.runs, rows, "a1")
   assert_eq(mine.owned.map(r => r.first_line), [3, 5])
   assert_eq(mine.since.map(s => (s.first_line, s.last_line)), Some((6, 6)))
   assert_eq(@decisions.rows_of(rows, mine.owned).length(), 2)
-  let none = @decisions.mine(@decisions.check(log).runs, rows, "")
+  let none = @decisions.mine(checked.runs, rows, "")
   assert_eq(none.owned, [])
   assert_eq(none.since.map(s => s.first_line), Some(2))
   assert_eq(@decisions.last_rows(rows, 2).map(r => r.line), [5, 6])

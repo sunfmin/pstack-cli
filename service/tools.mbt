@@ -6,12 +6,13 @@ priv suberror Missing {
 
 ///|
 /// The one place that runs another program: `program` with `args`, from
-/// `PATH`, its exit code and stdout. It never prompts (`GIT_TERMINAL_PROMPT`
-/// is 0) and raises `Missing` when the program is not there.
-async fn tool(
+/// `PATH`, its exit code and stdout as bytes. It never prompts
+/// (`GIT_TERMINAL_PROMPT` is 0) and raises `Missing` when the program is not
+/// there. For a program that writes an image or a video's frames.
+async fn tool_bytes(
   program : String,
   args : Array[String],
-) -> (Int32, String) raise Missing {
+) -> (Int32, Bytes) raise Missing {
   let ran = @process.run(
     program,
     args,
@@ -23,7 +24,17 @@ async fn tool(
   ) catch {
     _ => raise Missing(program)
   }
-  (ran.exit_code, ran.stdout_text() catch { _ => "" })
+  (ran.exit_code, ran.stdout_binary())
+}
+
+///|
+/// `tool_bytes`, its stdout as text (empty when it is not UTF-8).
+async fn tool(
+  program : String,
+  args : Array[String],
+) -> (Int32, String) raise Missing {
+  let (code, out) = tool_bytes(program, args)
+  (code, @utf8.decode(out) catch { _ => "" })
 }
 
 ///|
@@ -56,24 +67,4 @@ fn missing(program : String) -> @core.Answer {
     "`\{program}` is not on PATH",
     "install `\{program}` or put it on PATH, then run the command again: nothing was read or changed",
   )
-}
-
-///|
-/// `tool`, its stdout as bytes: for a program that writes an image or a
-/// video's frames.
-async fn tool_bytes(
-  program : String,
-  args : Array[String],
-) -> (Int32, Bytes) raise Missing {
-  let ran = @process.run(
-    program,
-    args,
-    stdin=Empty,
-    stdout=Collect,
-    stderr=Collect,
-    accepted_exit_code=_ => true,
-  ) catch {
-    _ => raise Missing(program)
-  }
-  (ran.exit_code, ran.stdout_binary())
 }

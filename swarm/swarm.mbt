@@ -11,25 +11,11 @@ pub let method_keys : Array[String] = ["sample count", "one sample", "order"]
 /// letter and a digit, once, in order.
 pub fn shas(text : String) -> Array[String] {
   let out = []
-  let word = StringBuilder()
-  let flush = fn() {
-    let w = word.to_string()
-    if @evals.sha_like(w) && !out.contains(w) {
-      out.push(w)
-    }
-    word.reset()
-  }
-  for c in text {
-    if (c >= '0' && c <= '9') ||
-      (c >= 'a' && c <= 'f') ||
-      (c >= 'g' && c <= 'z') ||
-      (c >= 'A' && c <= 'Z') {
-      word.write_char(c)
-    } else {
-      flush()
+  for p in @evals.pieces(text) {
+    if p.0 && @evals.sha_like(p.1) && !out.contains(p.1) {
+      out.push(p.1)
     }
   }
-  flush()
   out
 }
 
@@ -100,24 +86,5 @@ pub fn check(brief : String, result : String) -> Checked {
 ///|
 /// Whether `text` holds `word` whole: not inside a longer word.
 fn has_word(text : String, word : String) -> Bool {
-  let chars = text.to_array()
-  let w = word.to_array()
-  let alnum = fn(c : Char) {
-    (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
-  }
-  for i in 0..<(chars.length() - w.length() + 1) {
-    let mut same = true
-    for j in 0..<w.length() {
-      if chars[i + j] != w[j] {
-        same = false
-        break
-      }
-    }
-    if same &&
-      (i == 0 || !alnum(chars[i - 1])) &&
-      (i + w.length() == chars.length() || !alnum(chars[i + w.length()])) {
-      return true
-    }
-  }
-  false
+  @evals.pieces(text).iter().any(p => p.0 && p.1 == word)
 }

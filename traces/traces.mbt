@@ -103,11 +103,7 @@ fn cell(n : Double) -> String {
 ///|
 /// `values` summed by frame, the largest first, ties by name.
 fn by_frame(values : Array[(String, Double)]) -> Array[(String, Double)] {
-  let sums : Map[String, Double] = Map([])
-  for v in values {
-    sums[v.0] = sums.get(v.0).unwrap_or(0.0) + v.1
-  }
-  let out = sums.iter().collect()
+  let out = sums(values).iter().collect()
   out.sort_by((a, b) => {
     let c = b.1.compare(a.1)
     if c != 0 {
@@ -116,6 +112,16 @@ fn by_frame(values : Array[(String, Double)]) -> Array[(String, Double)] {
       a.0.compare(b.0)
     }
   })
+  out
+}
+
+///|
+/// Each frame's values summed.
+fn sums(values : Array[(String, Double)]) -> Map[String, Double] {
+  let out : Map[String, Double] = Map([])
+  for v in values {
+    out[v.0] = out.get(v.0).unwrap_or(0.0) + v.1
+  }
   out
 }
 
@@ -500,14 +506,8 @@ pub fn diff(
   a : Array[(String, Double)],
   b : Array[(String, Double)],
 ) -> (Double, Double, Array[Change]) {
-  let before : Map[String, Double] = Map([])
-  let after : Map[String, Double] = Map([])
-  for f in a {
-    before[f.0] = before.get(f.0).unwrap_or(0.0) + f.1
-  }
-  for f in b {
-    after[f.0] = after.get(f.0).unwrap_or(0.0) + f.1
-  }
+  let before = sums(a)
+  let after = sums(b)
   let names = before.keys().collect()
   for k in after.keys() {
     if !before.contains(k) {
