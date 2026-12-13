@@ -1,7 +1,9 @@
 ///|
-/// Every file under `dir`, by its path relative to `dir`, sorted; hidden
-/// ones too, `.git` aside. `dir` a file answers itself, as its name.
-async fn files_under(dir : String) -> Array[String] {
+/// Every file under `dir`, at any depth, by its path relative to `dir`,
+/// sorted; hidden ones too, `.git` aside, since a run's name can hide in
+/// any of them (`files_under` leaves hidden ones out). `dir` a file
+/// answers itself, as its name.
+async fn every_file_under(dir : String) -> Array[String] {
   let out = []
   let kind = @fs.kind(dir) catch { _ => return out }
   if kind == Regular {
@@ -18,7 +20,7 @@ async fn files_under(dir : String) -> Array[String] {
     match (@fs.kind(path, follow_symlink=false) catch { _ => continue }) {
       Regular => out.push(name)
       Directory =>
-        for rel in files_under(path) {
+        for rel in every_file_under(path) {
           out.push("\{name}/\{rel}")
         }
       _ => ()
@@ -59,7 +61,7 @@ async fn eval_blind_check(ask : @evals.Ask) -> @core.Answer {
     )
   }
   let files = []
-  for rel in files_under(ask.dir) {
+  for rel in every_file_under(ask.dir) {
     files.push((rel, text_of(bytes_of("\{ask.dir}/\{rel}"))))
   }
   let prompt = if ask.prompt == "" {
@@ -127,7 +129,7 @@ async fn eval_blind(ask : @evals.Ask) -> @core.Answer {
     let mut hits = 0
     let mut notes = 0
     let mut binary = 0
-    let files = files_under("\{ask.runs}/\{run}")
+    let files = every_file_under("\{ask.runs}/\{run}")
     for rel in files {
       let src = if rel == "" {
         "\{ask.runs}/\{run}"
@@ -206,14 +208,10 @@ async fn write_bytes(path : String, bytes : Bytes) -> Unit {
 /// `eval scorecard`: the recorded scores summed up a condition at a time,
 /// and the pre-registered rule applied.
 async fn eval_scorecard(ask : @evals.Ask) -> @core.Answer {
-  let scores = match read_json(ask.scores) {
-    Ok(j) => j
-    Err(a) => return a
+  let scores = read_json(ask.scores, "scores file") catch {
+    Refuse(a) => return a
   }
-  let rule = match read_json(ask.rule) {
-    Ok(j) => j
-    Err(a) => return a
-  }
+  let rule = read_json(ask.rule, "rule file") catch { Refuse(a) => return a }
   let bad = fn(path : String, why : String) {
     @core.Answer::refuse(
       BadInput,

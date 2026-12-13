@@ -12,7 +12,21 @@ enum Command {
   Bench
   Worktree
   Upstream
+  Pr
+  Forge
+  Branch
+  Patch
+  Botui
+  Tailnet
   Coverage
+  Settings
+  Skills
+  Skill
+  Harness
+  Featuremap
+  Evidence
+  Benny
+  Fix
   Transcript
   Eval
   Models
@@ -33,7 +47,7 @@ impl @help.Command for Command with fn help(self) {
         text=(
           #|Says whether this machine can run `pstack-cli`: reads everything, changes nothing.
           #|
-          #|It checks that each program a command runs is on `PATH`: `git` (`worktree inventory`, `worktree alloc`, `upstream diff`, `decision evidence`), `du` (sizes), `df` (`disk snapshot`), `ps` and, where there is no `/proc/loadavg`, `sysctl` (`bench host`), `sqlite3` and `gzip` (`trace`), and `ffmpeg` and `ffprobe` (`image diff`, `video`). None is ever downloaded: each finding names what is lost without it and the fix. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
+          #|It checks that each program a command runs is on `PATH`: `git` (`worktree inventory`, `worktree alloc`, `upstream diff`, `decision evidence`, `forge resolve`, `branch state`, `patch compare`, `benny committed`, `benny artifacts check` and `fix revisions` run it; `skills find` and `skill lint --kind formal` read dates and commits with it), `du` (sizes), `df` (`disk snapshot`), `ps` and, where there is no `/proc/loadavg`, `sysctl` (`bench host`), `sqlite3` and `gzip` (`trace`), and `ffmpeg` and `ffprobe` (`image diff`, `video`). None is ever downloaded: each finding names what is lost without it and the fix. `tailnet urls` reads `tailscale` and probes with `curl`, and answers for itself when either is missing. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
         ),
       )
     Help =>
@@ -58,7 +72,21 @@ impl @help.Command for Command with fn help(self) {
     Bench => bench_help()
     Worktree => worktree_help()
     Upstream => upstream_help()
+    Pr => pr_help()
+    Forge => forge_help()
+    Branch => branch_help()
+    Patch => patch_help()
+    Botui => botui_help()
+    Tailnet => tailnet_help()
     Coverage => coverage_help()
+    Settings => settings_help()
+    Skills => skills_help()
+    Skill => skill_help()
+    Harness => harness_help()
+    Featuremap => featuremap_help()
+    Evidence => evidence_help()
+    Benny => benny_help()
+    Fix => fix_help()
     Transcript => transcript_help()
     Eval => eval_help()
     Models => models_help()
@@ -92,7 +120,21 @@ fn manual() -> @help.Help[Command] {
       Bench,
       Worktree,
       Upstream,
+      Pr,
+      Forge,
+      Branch,
+      Patch,
+      Botui,
+      Tailnet,
       Coverage,
+      Settings,
+      Skills,
+      Skill,
+      Harness,
+      Featuremap,
+      Evidence,
+      Benny,
+      Fix,
       Transcript,
       Eval,
       Models,
@@ -113,6 +155,9 @@ fn manual() -> @help.Help[Command] {
   .constant("default_last", @decisions.default_last)
   .constant("banned", "`" + @evals.banned.join("`, `") + "`")
   .constant("recent_chat_days", @worktrees.recent_chat_days)
+  .constant("gh_fields", @prs.gh_fields)
+  .constant("max_body_lines", @prs.max_body_lines)
+  .constant("config_file", @botui.config_file)
   .constant("max_count", @worktrees.max_count)
   .constant("max_changes", @traces.max_changes)
   .constant("check_fps", @service.check_fps)
@@ -182,6 +227,38 @@ async fn main {
     Run(Image, args) => carry(image_request(args))
     Run(Video, args) => carry(video_request(args))
     Run(Upstream, args) => carry(upstream_request(args))
+    Run(Settings, args) => carry(settings_request(args))
+    Run(Skills, args) => carry(skill_request("skills", args))
+    Run(Skill, args) => carry(skill_request("skill", args))
+    Run(Harness, args) => {
+      let usage = []
+      let home = home_of(args, usage)
+      if usage.length() > 0 {
+        return finish(@core.Answer::usage(usage.join("; ")))
+      }
+      carry(
+        Ok(HarnessDetect(workspace=or_cwd(value(args, "workspace")), home~)),
+      )
+    }
+    Run(Featuremap, args) => carry(featuremap_request(args))
+    Run(Evidence, args) => carry(evidence_request(args))
+    Run(Benny, args) => carry(benny_request(args))
+    Run(Fix, args) => carry(fix_request(args))
+    Run(Pr, args) => carry(pr_request(args))
+    Run(Forge, args) =>
+      carry(Ok(ForgeResolve(repo=or_cwd(value(args, "repo")))))
+    Run(Branch, args) =>
+      carry(
+        Ok(
+          BranchState(
+            repo=or_cwd(value(args, "repo")),
+            base=value(args, "base"),
+          ),
+        ),
+      )
+    Run(Patch, args) => carry(patch_request(args))
+    Run(Botui, args) => carry(botui_request(args))
+    Run(Tailnet, args) => carry(tailnet_request(args))
     Run(Transcript, args) => carry(transcript_request(args))
     Run(Eval, args) => carry(eval_request(args))
     Run(Models, args) => carry(models_request(args))

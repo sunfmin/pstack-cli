@@ -1,6 +1,6 @@
 # pstack-cli
 
-An unofficial CLI that carries the [pstack](https://github.com/backnotprop/pstack) agent skills as offline help and runs their fixed steps: recalling a workspace's own transcripts, keeping and auditing a decision log, blinding and scoring evals, comparing benchmarks, allocating and auditing worktrees, loading traces, diffing screenshots, rendering a subtitled video.
+An unofficial CLI that carries the [pstack](https://github.com/backnotprop/pstack) agent skills as offline help and runs their fixed steps: recalling a workspace's own transcripts, keeping and auditing a decision log, blinding and scoring evals, comparing benchmarks, allocating and auditing worktrees, loading traces, diffing screenshots, rendering a subtitled video, reading and watching pull requests from what your own `gh` wrote, and wiring a bot UI's webhook config and tailnet URLs.
 
 Based on [backnotprop/pstack](https://github.com/backnotprop/pstack) by Lauren Tan, at a pinned commit, under its [MIT license](LICENSE.upstream). It follows the approach of [mattpocock-cli](https://github.com/sunfmin/mattpocock-cli).
 

@@ -1,10 +1,7 @@
 ///|
 /// The slides file at `path`, read and checked; the refusal saying why not.
 async fn read_deck(path : String) -> Result[@media.Deck, @core.Answer] {
-  let json = match read_json(path) {
-    Ok(j) => j
-    Err(a) => return Err(a)
-  }
+  let json = read_json(path, "slides file") catch { Refuse(a) => return Err(a) }
   let dir = match path.rev_find("/") {
     Some(i) => path[:i].to_owned()
     None => @env.current_dir().unwrap_or(".")

@@ -243,13 +243,3 @@ async fn decision_evidence(ask : @decisions.Ask, text : String) -> @core.Answer 
     "no_evidence": Json::array(no_evidence),
   })
 }
-
-///|
-/// `path` read from `dir`: itself when absolute.
-fn under(dir : String, path : String) -> String {
-  if path.has_prefix("/") {
-    path
-  } else {
-    "\{dir}/\{path}"
-  }
-}

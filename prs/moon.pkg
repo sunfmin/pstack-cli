@@ -1,0 +1,4 @@
+// Pull requests, pure: what the user's own `gh` wrote of each, read into a
+// typed record, and poteto-mode's fixed rules on it (watch-pr's verdict, the
+// connected stack, the queued stack, opening-a-pr's title and body format).
+proof_enabled = true

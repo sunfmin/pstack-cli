@@ -77,7 +77,8 @@ async fn eval_opens(ask : @evals.Ask) -> @core.Answer {
       "pass `--transcripts` the directory holding the runs' transcripts",
     )
   }
-  let inventory = match read_json(ask.inventory) {
+  let inventory = match
+    (Ok(read_json(ask.inventory, "inventory")) catch { Refuse(a) => Err(a) }) {
     Ok(json) =>
       match @evals.inventory(json) {
         Ok(files) => files
@@ -133,30 +134,4 @@ async fn eval_opens(ask : @evals.Ask) -> @core.Answer {
     "never_opened_by_any": js(inventory.filter(f => !any_opened.contains(f))),
     "skipped": { "other_workspace": js(other_workspace) },
   })
-}
-
-///|
-/// The JSON at `path` (`-` for stdin), or the refusal naming why it is not.
-async fn read_json(path : String) -> Result[Json, @core.Answer] {
-  let text = @fs.read_text(if path == "-" { "/dev/stdin" } else { path }) catch {
-    _ =>
-      return Err(
-        @core.Answer::refuse(
-          NotFound,
-          "no file `\{path}`",
-          "pass the path of the file the command's `--help` describes",
-        ),
-      )
-  }
-  let json = @json.parse(text) catch {
-    e =>
-      return Err(
-        @core.Answer::refuse(
-          BadInput,
-          "`\{path}` is not JSON: \{e}",
-          "write it as the command's `--help` shows",
-        ),
-      )
-  }
-  Ok(json)
 }

@@ -130,10 +130,7 @@ async fn disk_snapshot(
   let compared = if against == "" {
     Json::null()
   } else {
-    let before = match read_json(against) {
-      Ok(j) => j
-      Err(a) => return a
-    }
+    let before = read_json(against, "snapshot") catch { Refuse(a) => return a }
     guard before is Object(b) &&
       b.get("used_bytes") is Some(Number(used, ..)) &&
       b.get("free_bytes") is Some(Number(free, ..)) else {

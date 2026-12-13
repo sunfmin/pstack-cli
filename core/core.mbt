@@ -18,6 +18,53 @@ pub(all) enum Request {
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   /// `pstack-cli upstream diff`.
   UpstreamDiff(checkout~ : String, rev~ : String)
+  /// `pstack-cli settings show|get|apply`.
+  Settings(Settings)
+  /// `pstack-cli skills find` and `skill check|lint|locate|fork`.
+  Skill(SkillAsk)
+  /// `pstack-cli harness detect`: the workspace and the home it probes.
+  HarnessDetect(workspace~ : String, home~ : String)
+  /// `pstack-cli featuremap check`: a feature map, its shape.
+  FeaturemapCheck(path~ : String, shape~ : String)
+  /// `pstack-cli evidence check`: the location, the globs it must hold, the
+  /// glob of its candidate directories.
+  EvidenceCheck(dir~ : String, expect~ : FixedArray[String], each~ : String)
+  /// `pstack-cli benny …`: Benny's fixed checks.
+  Benny(@benny.Ask)
+  /// `pstack-cli fix revisions`: a fix's baseline and patched revisions,
+  /// from a merged `commit` or a pull request's `base` and `head`.
+  FixRevisions(repo~ : String, commit~ : String, base~ : String, head~ : String)
+  /// `pstack-cli pr snapshot`: the gh file, the PR (0 for every one in it),
+  /// the trunk.
+  PrSnapshot(view~ : String, pr~ : Int32, trunk~ : String)
+  /// `pstack-cli pr watch`.
+  PrWatch(@prs.Watch)
+  /// `pstack-cli pr lint`: the title, the body file.
+  PrLint(title~ : String, body~ : String)
+  /// `pstack-cli forge resolve`.
+  ForgeResolve(repo~ : String)
+  /// `pstack-cli branch state`.
+  BranchState(repo~ : String, base~ : String)
+  /// `pstack-cli patch compare`: two revisions, each with the base its
+  /// patch is taken against (empty for its parent).
+  PatchCompare(
+    repo~ : String,
+    a~ : String,
+    b~ : String,
+    a_base~ : String,
+    b_base~ : String,
+  )
+  /// `pstack-cli botui slug`: the routine's name.
+  BotuiSlug(name~ : String)
+  /// `pstack-cli botui check-url`: the pasted webhook URL.
+  BotuiCheckUrl(url~ : String)
+  /// `pstack-cli botui config`: the UI's directory, the webhook URL, the
+  /// connector's credential file, and whether to write.
+  BotuiConfig(dir~ : String, url~ : String, key_file~ : String, write~ : Bool)
+  /// `pstack-cli botui wake`: the file holding the wake's event.
+  BotuiWake(event~ : String)
+  /// `pstack-cli tailnet urls`: the page's port, and whether to probe it.
+  TailnetUrls(port~ : Int32, probe~ : Bool)
   /// `pstack-cli transcript actions`.
   Transcript(@transcripts.Ask)
   /// `pstack-cli eval opens|blind|blind-check|scorecard`.
@@ -214,4 +261,39 @@ pub fn Answer::exit_code(
       }
     _ => ExitCode::new(0)
   }
+}
+
+///|
+/// What `settings show|get|apply` is asked: the verb, the harness's name, the home
+/// its settings file is under, the role `get` reads, and what `apply`
+/// takes: the budget, the detected slugs' file, each `--set`, `--write`.
+#derive(Eq, Debug, ToJson, @json.FromJson)
+pub(all) struct Settings {
+  verb : String
+  harness : String
+  home : String
+  key : String
+  budget : String
+  detected : String
+  set : FixedArray[(String, String)]
+  write : Bool
+}
+
+///|
+/// What `skills find` or `skill check|lint|locate|fork` is asked: the verb
+/// (`find` for `skills find`), the skill directory or name, the kind or
+/// glob, the workspace and home it searches, the harness's name (empty for none), the repository a
+/// sync commit resolves in, the fork's destination and `--write`.
+#derive(Eq, Debug, ToJson, @json.FromJson)
+pub(all) struct SkillAsk {
+  verb : String
+  dir : String
+  name : String
+  kind : String
+  workspace : String
+  home : String
+  harness : String
+  repo : String
+  to : String
+  write : Bool
 }
