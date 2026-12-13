@@ -38,6 +38,17 @@ pub impl ToJson for Request with fn to_json(self) {
         "against": ToJson::to_json(against),
         "write": ToJson::to_json(write),
       }
+    Trace(ask) => with_command("trace", ask.verb, ToJson::to_json(ask))
+    ImageDiff(a~, b~, out~, tolerance~, write~) =>
+      {
+        "command": "image",
+        "verb": "diff",
+        "a": ToJson::to_json(a),
+        "b": ToJson::to_json(b),
+        "out": ToJson::to_json(out),
+        "tolerance": ToJson::to_json(tolerance),
+        "write": ToJson::to_json(write),
+      }
     SwarmCheck(brief~, result~) =>
       {
         "command": "swarm",
@@ -105,6 +116,13 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
     "upstream" if object.get("checkout") is Some(String(checkout)) &&
       object.get("rev") is Some(String(rev)) => UpstreamDiff(checkout~, rev~)
     "decision" => Decision(ask_of(object, path))
+    "trace" => Trace(ask_of(object, path))
+    "image" if object.get("a") is Some(String(a)) &&
+      object.get("b") is Some(String(b)) &&
+      object.get("out") is Some(String(out)) &&
+      object.get("tolerance") is Some(Number(tolerance, ..)) &&
+      object.get("write") is Some(True | False as write) =>
+      ImageDiff(a~, b~, out~, tolerance=tolerance.to_int(), write=write is True)
     "transcript" => Transcript(ask_of(object, path))
     "eval" => Eval(ask_of(object, path))
     _ => raise path.error("no command `\{command}`")

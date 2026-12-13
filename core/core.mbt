@@ -34,6 +34,16 @@ pub(all) enum Request {
   WorktreeAlloc(repo~ : String, name~ : String, count~ : Int32, write~ : Bool)
   /// `pstack-cli disk snapshot`.
   DiskSnapshot(path~ : String, save~ : String, against~ : String, write~ : Bool)
+  /// `pstack-cli trace load|diff`.
+  Trace(@traces.Ask)
+  /// `pstack-cli image diff`.
+  ImageDiff(
+    a~ : String,
+    b~ : String,
+    out~ : String,
+    tolerance~ : Int32,
+    write~ : Bool,
+  )
 }
 
 ///|

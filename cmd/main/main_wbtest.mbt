@@ -56,8 +56,10 @@ async test "doctor answers its findings, exit 0" {
   assert_eq(code, 0)
   let answer : @core.Answer = @json.from_json(@json.parse(out))
   guard answer is Doctor(findings~) else { fail(out) }
-  assert_eq(findings.length(), 2)
-  assert_true(findings[0].finding.contains("git"))
+  let named = findings.map(f => f.finding)
+  assert_true(named.length() >= 8, msg=named.join("; "))
+  assert_true(named[0].contains("`git`"))
+  assert_true(named.iter().any(f => f.contains("`ffmpeg`")))
 }
 
 ///|
@@ -121,6 +123,9 @@ async test "every command refuses an option it does not take, exit 2" {
       ["worktree", "inventory"],
       ["worktree", "alloc"],
       ["disk", "snapshot"],
+      ["trace", "load"],
+      ["trace", "diff"],
+      ["image", "diff"],
       ["upstream", "diff"],
     ] {
     let (code, out, _) = run_isolated(words + ["--no-such-option"], home)

@@ -18,6 +18,8 @@ enum Command {
   Models
   Swarm
   Disk
+  Trace
+  Image
 }
 
 ///|
@@ -30,7 +32,7 @@ impl @help.Command for Command with fn help(self) {
         text=(
           #|Says whether this machine can run `pstack-cli`: reads everything, changes nothing.
           #|
-          #|It checks that `git` (which `worktree inventory` and `upstream diff` run) and `du` (sizes) are on `PATH`. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
+          #|It checks that each program a command runs is on `PATH`: `git` (`worktree inventory`, `worktree alloc`, `upstream diff`, `decision evidence`), `du` (sizes), `df` (`disk snapshot`), `ps` and, where there is no `/proc/loadavg`, `sysctl` (`bench host`), `sqlite3` and `gzip` (`trace`), and `ffmpeg` and `ffprobe` (`image diff`, `video`). None is ever downloaded: each finding names what is lost without it and the fix. Every other command needs only the binary: no installed skill, no upstream clone, no model, no network. Answers `{"findings": [{"finding": "…", "fix": "…"}]}`, empty when there is nothing to fix.
         ),
       )
     Help =>
@@ -61,6 +63,8 @@ impl @help.Command for Command with fn help(self) {
     Models => models_help()
     Swarm => swarm_help()
     Disk => disk_help()
+    Trace => trace_help()
+    Image => image_help()
   }
 }
 
@@ -92,6 +96,8 @@ fn manual() -> @help.Help[Command] {
       Models,
       Swarm,
       Disk,
+      Trace,
+      Image,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -105,6 +111,7 @@ fn manual() -> @help.Help[Command] {
   .constant("banned", "`" + @evals.banned.join("`, `") + "`")
   .constant("recent_chat_days", @worktrees.recent_chat_days)
   .constant("max_count", @worktrees.max_count)
+  .constant("max_changes", @traces.max_changes)
   |> skill_topics
 }
 
@@ -164,6 +171,8 @@ async fn main {
     Run(Bench, args) => carry(bench_request(args))
     Run(Worktree, args) => carry(worktree_request(args))
     Run(Disk, args) => carry(Ok(disk_request(args)))
+    Run(Trace, args) => carry(trace_request(args))
+    Run(Image, args) => carry(image_request(args))
     Run(Upstream, args) => carry(upstream_request(args))
     Run(Transcript, args) => carry(transcript_request(args))
     Run(Eval, args) => carry(eval_request(args))

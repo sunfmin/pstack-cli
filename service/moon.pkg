@@ -10,6 +10,8 @@ import {
   "pstack-cli/evals",
   "pstack-cli/models",
   "pstack-cli/swarm",
+  "pstack-cli/traces",
+  "pstack-cli/media",
   "pstack-cli/worktrees",
   "pstack-cli/catalog",
   "moonbitlang/core/async/process",

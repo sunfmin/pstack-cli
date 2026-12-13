@@ -3310,9 +3310,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "perf-issue: parse and compare the before and after artifacts (JSON to sqlite, diff).",
-        kind: Planned(
-          "pstack-cli trace diff --a before.db --b after.db", "Loads both trace artifacts into sqlite and diffs total and per-frame time; deterministic over two files.",
-        ),
+        kind: Runs("pstack-cli trace diff --a before.db --b after.db"),
       },
       {
         step: "perf-issue: flag inconclusive or wrong-surface; cite the measurement in the PR; reply baseline, post-fix, delta, artifact path.",
@@ -3495,14 +3493,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "trace-forensics: identify the artifact format and load it with the right tool, parsing large ones in a subagent.",
-        kind: Planned(
-          "pstack-cli trace load --artifact <file> --db trace.db", "Detects cpuprofile, trace `.json.gz` or heapsnapshot by content and loads it; deterministic.",
+        kind: Runs(
+          "pstack-cli trace load --artifact <file> --db trace.db --write",
         ),
       },
       {
         step: "trace-forensics: dump the trace or heap snapshot into sqlite, one row per sample, frame or node.",
-        kind: Planned(
-          "pstack-cli trace load --artifact <file> --db trace.db", "Writes one row per sample, frame or node into a sqlite file; a fixed transformation.",
+        kind: Runs(
+          "pstack-cli trace load --artifact <file> --db trace.db --write",
         ),
       },
       {
@@ -3519,9 +3517,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "trace-forensics: diff paired before and after captures to confirm, else mark the strongest hypothesis.",
-        kind: Planned(
-          "pstack-cli trace diff --a before.db --b after.db", "Same before/after diff as perf-issue; per-frame time deltas between two loaded captures.",
-        ),
+        kind: Runs("pstack-cli trace diff --a before.db --b after.db"),
       },
       {
         step: "trace-forensics: hand back a cited diagnosis, no fix, with throughput checkpoint `n/a, read-only forensics`.",
@@ -3545,9 +3541,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "visual-parity: verify each component by image diff against its baseline; nonzero diff fails, loop until zero.",
-        kind: Planned(
-          "pstack-cli image diff --a baseline.png --b current.png", "Compares two screenshots pixel by pixel and answers the count of differing pixels and a diff image; deterministic.",
-        ),
+        kind: Runs("pstack-cli image diff --a baseline.png --b current.png"),
       },
       {
         step: "visual-parity: investigate a nonzero pixel delta, then run Opening a PR per component or safe batch.",

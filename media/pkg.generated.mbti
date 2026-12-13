@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/media"
+
+// Values
+pub fn diff_image(Bytes, Bytes, Int32) -> Bytes
+
+pub fn differing(Bytes, Bytes, Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

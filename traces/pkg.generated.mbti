@@ -1,0 +1,69 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/traces"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn counts(Loaded) -> Map[String, Int32]
+
+pub fn detect(@json.Json) -> Format?
+
+pub fn diff(Array[(String, Double)], Array[(String, Double)]) -> (Double, Double, Array[Change])
+
+pub fn load(@json.Json) -> Result[Loaded, String]
+
+pub let max_changes : Int32
+
+pub fn sql(Loaded) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Ask {
+  verb : String
+  artifact : String
+  db : String
+  a : String
+  b : String
+  write : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Change {
+  frame : String
+  before : Double
+  after : Double
+  delta : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Format {
+  CpuProfile
+  TraceEvents
+  HeapSnapshot
+}
+pub fn Format::name(Self) -> String
+pub fn Format::unit(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Loaded {
+  format : Format
+  tables : Array[Table]
+  frames : Array[(String, Double)]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Table {
+  name : String
+  columns : FixedArray[String]
+  numeric : FixedArray[Bool]
+  rows : Array[Array[String]]
+}
+
+// Type aliases
+
+// Traits

@@ -31,6 +31,14 @@ async fn answer(request : @core.Request) -> @core.Answer {
       worktree_alloc(repo, name, count, write)
     DiskSnapshot(path~, save~, against~, write~) =>
       disk_snapshot(path, save, against, write)
+    Trace(ask) =>
+      if ask.verb == "diff" {
+        trace_diff(ask)
+      } else {
+        trace_load(ask)
+      }
+    ImageDiff(a~, b~, out~, tolerance~, write~) =>
+      image_diff(a, b, out, tolerance, write)
   }
 }
 
@@ -41,28 +49,86 @@ fn[T : ToJson] js(value : T) -> Json {
 }
 
 ///|
-/// `doctor`: whether each program a command runs is on `PATH`. The other
-/// commands need nothing but the binary.
+/// Each program a command runs, how to ask whether it is there, what is
+/// lost without it, and the fix: `doctor`'s table. None is ever downloaded.
+let programs : Array[(String, Array[String], String, String)] = [
+  (
+    "git",
+    ["--version"],
+    "`worktree inventory`, `upstream diff` and a commit in `decision evidence` refuse `missing_tool`; `worktree alloc` makes directories, not worktrees",
+    "install git (on macOS `xcode-select --install`) or put it on PATH",
+  ),
+  (
+    "du",
+    ["-sk", "."],
+    "`worktree inventory` answers `size_kb` null",
+    "put the system's `du` on PATH",
+  ),
+  (
+    "df",
+    ["-Pk", "."],
+    "`disk snapshot` refuses `missing_tool`",
+    "put the system's `df` on PATH",
+  ),
+  (
+    "ps",
+    ["-p", "1"],
+    "`bench host` answers `top` null",
+    "put the system's `ps` on PATH",
+  ),
+  (
+    "sqlite3",
+    ["--version"],
+    "`trace load --write` and `trace diff` refuse `missing_tool`",
+    "install sqlite3 (macOS ships it; `apt install sqlite3`) or put it on PATH",
+  ),
+  (
+    "gzip",
+    ["--version"],
+    "`trace load` refuses `missing_tool` for a gzipped capture",
+    "put the system's `gzip` on PATH",
+  ),
+  (
+    "ffmpeg",
+    ["-version"],
+    "`image diff`, `video render` and `video check` refuse `missing_tool`",
+    "install ffmpeg yourself (`brew install ffmpeg`, `apt install ffmpeg`) or put it on PATH: it is never downloaded",
+  ),
+  (
+    "ffprobe",
+    ["-version"],
+    "`image diff` and `video check` refuse `missing_tool`",
+    "install ffmpeg, which carries ffprobe, or put it on PATH",
+  ),
+]
+
+///|
+/// `doctor`: whether each program a command runs is on `PATH`, and on a
+/// host with no `/proc/loadavg`, `sysctl`. The other commands need nothing
+/// but the binary.
 async fn doctor() -> @core.Answer {
   let findings = []
-  let has_git = (Some(tool("git", ["--version"])) catch { _ => None })
-    is Some((0, _))
-  if !has_git {
-    findings.push(
+  let table = programs.copy()
+  if !(@fs.exists("/proc/loadavg") catch { _ => false }) {
+    table.push(
       (
-        {
-          finding: "`git` is not on PATH: `worktree inventory` and `upstream diff` refuse `missing_tool`",
-          fix: "install git (on macOS `xcode-select --install`) or put it on PATH",
-        } : @core.Finding),
+        "sysctl",
+        ["-n", "hw.ncpu"],
+        "`bench host` refuses `missing_tool`: no load average to read",
+        "put the system's `sysctl` on PATH",
+      ),
     )
   }
-  let has_du = (Some(tool("du", ["-sk", "."])) catch { _ => None })
-    is Some((0, _))
-  if !has_du {
-    findings.push({
-      finding: "`du` is not on PATH: `worktree inventory` answers `size_kb` null",
-      fix: "put the system's `du` on PATH",
-    })
+  for p in table {
+    let (program, args, lost, fix) = p
+    let there = (Some(tool(program, args)) catch { _ => None }) is Some(_)
+    if !there {
+      findings.push(
+        (
+          { finding: "`\{program}` is not on PATH: \{lost}", fix, } :
+          @core.Finding),
+      )
+    }
   }
   Doctor(findings=FixedArray::from_array(findings))
 }

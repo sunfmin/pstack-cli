@@ -149,6 +149,24 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "trace load",
+    [
+      "trace load tells a capture by content and writes one row per node and sample, then trace diff compares two",
+    ],
+  ),
+  (
+    "trace diff",
+    [
+      "trace load tells a capture by content and writes one row per node and sample, then trace diff compares two",
+    ],
+  ),
+  (
+    "image diff",
+    [
+      "image diff counts differing pixels and writes the diff image; without ffmpeg it is missing_tool",
+    ],
+  ),
+  (
     "upstream diff",
     [
       "upstream diff names additions, edits and removals against a supplied checkout",

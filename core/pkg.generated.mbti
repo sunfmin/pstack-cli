@@ -9,6 +9,7 @@ import {
   "pstack-cli/evals",
   "pstack-cli/help",
   "pstack-cli/recall",
+  "pstack-cli/traces",
   "pstack-cli/transcripts",
 }
 
@@ -90,6 +91,8 @@ pub(all) enum Request {
   SwarmCheck(brief~ : String, result~ : String)
   WorktreeAlloc(repo~ : String, name~ : String, count~ : Int32, write~ : Bool)
   DiskSnapshot(path~ : String, save~ : String, against~ : String, write~ : Bool)
+  Trace(@traces.Ask)
+  ImageDiff(a~ : String, b~ : String, out~ : String, tolerance~ : Int32, write~ : Bool)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request
