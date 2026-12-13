@@ -57,6 +57,16 @@ pub impl ToJson for Request with fn to_json(self) {
         "expect": ToJson::to_json(expect),
         "each": ToJson::to_json(each),
       }
+    Benny(ask) => with_command("benny", ask.verb, ToJson::to_json(ask))
+    FixRevisions(repo~, commit~, base~, head~) =>
+      {
+        "command": "fix",
+        "verb": "revisions",
+        "repo": ToJson::to_json(repo),
+        "commit": ToJson::to_json(commit),
+        "base": ToJson::to_json(base),
+        "head": ToJson::to_json(head),
+      }
     PrSnapshot(view~, pr~, trunk~) =>
       with_command("pr", "snapshot", {
         "view": ToJson::to_json(view),
@@ -118,6 +128,12 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       object.get("each") is Some(String(each)) &&
       object.get("expect") is Some(expect) =>
       EvidenceCheck(dir~, expect=@json.from_json(expect, path~), each~)
+    "fix" if object.get("repo") is Some(String(repo)) &&
+      object.get("commit") is Some(String(commit)) &&
+      object.get("base") is Some(String(base)) &&
+      object.get("head") is Some(String(head)) =>
+      FixRevisions(repo~, commit~, base~, head~)
+    "benny" => Benny(@json.from_json(with_verb(object), path~))
     "pr" if object.get("verb") is Some(String("watch")) =>
       PrWatch(@json.from_json(Json::object(without_command(object)), path~))
     "pr" if object.get("verb") is Some(String("snapshot")) =>

@@ -13,6 +13,7 @@ import {
   "pstack-cli/harness",
   "pstack-cli/settings",
   "pstack-cli/skillcheck",
+  "pstack-cli/benny",
   "moonbitlang/core/async",
   "moonbitlang/core/async/process",
   "moonbitlang/core/string",

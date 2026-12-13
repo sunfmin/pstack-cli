@@ -29,6 +29,11 @@ pub(all) enum Request {
   /// `pstack-cli evidence check`: the location, the globs it must hold, the
   /// glob of its candidate directories.
   EvidenceCheck(dir~ : String, expect~ : FixedArray[String], each~ : String)
+  /// `pstack-cli benny …`: Benny's fixed checks.
+  Benny(@benny.Ask)
+  /// `pstack-cli fix revisions`: a fix's baseline and patched revisions,
+  /// from a merged `commit` or a pull request's `base` and `head`.
+  FixRevisions(repo~ : String, commit~ : String, base~ : String, head~ : String)
   /// `pstack-cli pr snapshot`: the gh file, the PR (0 for every one in it),
   /// the trunk.
   PrSnapshot(view~ : String, pr~ : Int32, trunk~ : String)

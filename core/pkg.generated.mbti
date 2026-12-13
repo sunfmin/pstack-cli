@@ -4,6 +4,7 @@ package "pstack-cli/core"
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
+  "pstack-cli/benny",
   "pstack-cli/decisions",
   "pstack-cli/help",
   "pstack-cli/prs",
@@ -85,6 +86,8 @@ pub(all) enum Request {
   HarnessDetect(workspace~ : String, home~ : String)
   FeaturemapCheck(path~ : String, shape~ : String)
   EvidenceCheck(dir~ : String, expect~ : FixedArray[String], each~ : String)
+  Benny(@benny.Ask)
+  FixRevisions(repo~ : String, commit~ : String, base~ : String, head~ : String)
   PrSnapshot(view~ : String, pr~ : Int32, trunk~ : String)
   PrWatch(@prs.Watch)
   PrLint(title~ : String, body~ : String)
