@@ -1,0 +1,6 @@
+{
+  "kind": "model-owed",
+  "mark": "not",
+  "summary": "1 promises of what runs at once or out of order are held by cheaper checks, and the repo has no model: tlc-pin-read-from-the-carried-engine",
+  "why": "the promise is about the source text, not an order at run time: the TLC jar's URL and sha256 have one home, the carried engine, and a test reads them from it; no step runs concurrently or out of order with another for any interleaving to break it"
+}
