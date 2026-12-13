@@ -52,6 +52,14 @@
       "end": 402,
       "hash": "3cb869abdf03dd83",
       "reason": "run through the built program by cmd/main/changes_wbtest.mbt (diff stat, scope diff, comments scan, refs count, history log and their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/media.mbt",
+      "start": 4,
+      "end": 324,
+      "hash": "c39cb2328423e981",
+      "reason": "run through the built program by cmd/main/media_wbtest.mbt (trace load and diff, image diff, video render and check): service is the effect layer only the binary runs"
     }
   ],
   "measured": {
