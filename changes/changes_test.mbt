@@ -74,3 +74,15 @@ test "the log's reverts and fixups are paired with what they undo" {
     ("b2", "fixup", "a1"),
   ])
 }
+
+///|
+test "a mode-only change takes its path from the diff --git header" {
+  let diff =
+    #|diff --git a/bin/run.sh b/bin/run.sh
+    #|old mode 100644
+    #|new mode 100755
+  let files = @changes.parse(diff)
+  assert_eq(files.map(f => (f.path, f.status, f.mode)), [
+    ("bin/run.sh", "modified", "100755"),
+  ])
+}

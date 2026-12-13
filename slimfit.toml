@@ -12,6 +12,9 @@ excludes = [
   "**/testdata/**", "**/node_modules/**", "**/vendor/**", "**/.build/**",
   "**/build/**", "**/target/**", "**/dist/**", "**/_build/**",
 ]
+# cmd/main/coverage_wbtest.mbt lists the tests through git (tide-cli's
+# scripts/test-names.sh): the mutants copy needs a git checkout.
+mutants_copy_vcs = true
 
 [check]
 # The mutants of everything since the base run at promotion, picked by a

@@ -1,0 +1,29 @@
+{
+  "tip": "00b92a62fa582aeacf06798e6ac79f8425fe1c33",
+  "from": "3f6f2899174b783e3452fe292a855ca7a5525e19",
+  "pool": 5351,
+  "drawn": {
+    "moonbit": [
+      {
+        "name": "codescan/rules.mbt:99:18: replace > with < in is_path [m-ca21d3b5a772e8a8]",
+        "outcome": "survived"
+      },
+      {
+        "name": "codescan/deps.mbt:155:19: replace && with || in declared_patches [m-b59858faddfb3e49]",
+        "outcome": "survived"
+      },
+      {
+        "name": "service/prs.mbt:119:37: replace || with && in observe [m-c5917dfcc3432fef]",
+        "outcome": "killed"
+      },
+      {
+        "name": "service/prs.mbt:53:28: replace == with != in pr_snapshot [m-2c846d04bb566360]",
+        "outcome": "survived"
+      },
+      {
+        "name": "service/alloc.mbt:157:8: replace write with false in disk_snapshot [m-8cec8eb65d59502b]",
+        "outcome": "killed"
+      }
+    ]
+  }
+}
