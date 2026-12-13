@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Every Slack read and post, tracker write, pull request and schedule stays with the external automation; classification, routing, reproduction and the fix with the agent.",
+  "source": "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:16",
+  "why": "assigns Benny's external actions to the automation and the agent; the tool runs none of them"
+}

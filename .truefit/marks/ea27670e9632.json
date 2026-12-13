@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Only its fixed checks are planned as commands.",
+  "source": "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:16",
+  "why": "scope of planned work, not behaviour of this build"
+}

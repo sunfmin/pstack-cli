@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "Writes are local, only with `--write`, and answer their `undo`; else a preview.",
+  "source": "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:10"
+}

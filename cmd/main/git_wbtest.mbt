@@ -223,3 +223,45 @@ async test "upstream diff names additions, edits and removals against a supplied
   )
   assert_eq(code, 7)
 }
+
+///|
+async test "the binary runs git only to read: no fetch, push, pull or write" {
+  let repo = worktree_repo()
+  let bin = @fs.tmpdir(prefix="pstack-gitlog-")
+  let real = sh(bin, "command -v git").trim(chars="\n").to_owned()
+  let log = "\{bin}/calls.log"
+  @fs.write_text(
+    "\{bin}/git",
+    "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \{log}\nexec \{real} \"$@\"\n",
+  )
+  let _ = sh(bin, "chmod +x git && ln -s \"$(command -v du)\" du")
+  let home = @fs.tmpdir(prefix="pstack-gitlog-home-")
+  let (code, _, _) = run_with_path(
+    ["worktree", "inventory", "--repo", repo],
+    home,
+    bin,
+  )
+  assert_eq(code, 0)
+  let (code, _, _) = run_with_path(
+    ["upstream", "diff", "--checkout", repo],
+    home,
+    bin,
+  )
+  assert_eq(code, 0)
+  let reads = [
+    "rev-parse", "symbolic-ref", "worktree list", "log", "merge-base", "status",
+    "rev-list", "ls-tree",
+  ]
+  let calls = @fs.read_text(log)
+    .split("\n")
+    .map(l => l.to_owned())
+    .filter(l => l != "")
+    .collect()
+  assert_true(calls.length() > 10)
+  for call in calls {
+    // `-C <dir> <subcommand> …`
+    let words = call.split(" ").map(w => w.to_owned()).collect()
+    let rest = words[2:].to_owned().join(" ")
+    assert_true(reads.iter().any(r => rest.has_prefix(r)), msg=call)
+  }
+}

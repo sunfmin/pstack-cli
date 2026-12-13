@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "The pin never moves by itself.",
+  "source": "docs/adr/0001-standalone-help-and-commands-from-a-pinned-pstack.md:9",
+  "why": "the pin is compiled into the binary and no command writes source; moving it is a maintainer's commit"
+}

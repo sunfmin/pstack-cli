@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "`recall search` reads only the workspace's transcripts: a Codex file only when its first record's `payload.cwd` is exactly the workspace.",
+  "source": "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:12"
+}

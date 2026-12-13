@@ -1,8 +1,8 @@
 ---
 name: pstack-cli
-description: An unofficial CLI for agents using pstack to recall project decisions, compare benchmarks and verify changes.
+description: Use when a task calls for a pstack skill (recall, show-me-your-work, benchmark-checklist, poteto-mode's playbooks, the principle-* skills and the rest), or for its fixed steps - recalling a workspace's own agent transcripts, logging decisions, comparing benchmark runs, auditing worktrees.
 ---
 
 # pstack-cli
 
-Run `pstack-cli --help` for the manual. Run `pstack-cli <command> --help` before a command's first run, and `pstack-cli doctor` first on a new host.
+Run `pstack-cli --help` first: it is the manual, and its only copy. Each pstack skill is a topic under its own name, `pstack-cli help <skill>`, saying which steps a command runs and which stay with you. Run `pstack-cli <command> --help` before a command's first run, and `pstack-cli doctor` first on a new host.

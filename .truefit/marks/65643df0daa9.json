@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "The build carries upstream at `a1940ee2ebf6759bf801878b114f895d40dd0e50`, in `catalog/upstream.mbt`: every tracked path under skills/, automations/ and agents/, and the licence, with its blob id; and each document's text.",
+  "source": "docs/adr/0001-standalone-help-and-commands-from-a-pinned-pstack.md:7"
+}

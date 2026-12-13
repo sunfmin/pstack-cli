@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "The tool never fetches, pushes, posts, merges or removes.",
+  "source": "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:11"
+}
