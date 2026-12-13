@@ -431,3 +431,98 @@ async fn sorted_names(dir : String) -> Array[String] {
   })
   names
 }
+
+///|
+/// The run `out` holds, as `run` recorded it; `None` when it holds no
+/// record, as when upstream's own script wrote it.
+async fn recorded_run(out : String) -> @statechart.Ask? {
+  let text = @fs.read_text("\{out}/\{run_record}") catch { _ => return None }
+  let json = @json.parse(text) catch { _ => return None }
+  try (@json.from_json(json) : @statechart.Ask) catch {
+    _ => None
+  } noraise {
+    ask => Some(ask)
+  }
+}
+
+///|
+/// The refusal of an `--out` that holds no run.
+fn no_run(out : String) -> @core.Answer {
+  not_found(
+    "run's report",
+    "\{out}/report.md",
+    "pass `--out` the folder `statechart run --write` wrote",
+  )
+}
+
+///|
+/// `statechart handoff`: reads what a run wrote in `--out` and answers the
+/// hand-off's fixed parts. It writes nothing.
+async fn statechart_handoff(ask : @statechart.Ask) -> @core.Answer {
+  let report = @fs.read_text("\{ask.out}/report.md") catch {
+    _ => return no_run(ask.out)
+  }
+  let present = sorted_names(ask.out)
+  let mode : @statechart.Mode = if present.contains("lemmas.mmd") {
+    Lean
+  } else {
+    Tla
+  }
+  let charts = []
+  for file in @statechart.charts(mode, present) {
+    let text = @fs.read_text("\{ask.out}/\{file}")
+    charts.push(
+      Json::object({
+        "file": js(file),
+        "mermaid": js(@statechart.mermaid_block(text)),
+      }),
+    )
+  }
+  let regenerate = match recorded_run(ask.out) {
+    Some(run) => {
+      let mut n = 2
+      while @fs.exists("\{ask.out}-\{n}") {
+        n += 1
+      }
+      js(run.command(@core.binary, "\{ask.out}-\{n}"))
+    }
+    None => Json::null()
+  }
+  let out = {
+    "mode": js(mode),
+    "out": js(ask.out),
+    "charts": Json::array(charts),
+  }
+  match mode {
+    Tla => {
+      let r = @statechart.tla_report(report)
+      let (marks, legend) = if present.contains("chart.mmd") {
+        @statechart.chart_marks(@fs.read_text("\{ask.out}/chart.mmd"))
+      } else {
+        ([], [])
+      }
+      out["title"] = js(r.title)
+      out["states"] = js(r.states)
+      out["over_budget"] = js(r.over_budget)
+      out["notes"] = js(r.notes)
+      out["bugs"] = js(r.bugs)
+      out["marks"] = js(marks)
+      out["legend"] = Json::array(
+        legend.map(l => Json::object({ "mark": js(l.0), "text": js(l.1) })),
+      )
+      out["holds"] = js(r.holds)
+      out["not_checked"] = js(r.not_checked)
+      out["not_checked_why"] = js(r.not_checked_why)
+      out["hidden_steps"] = js(r.hidden_steps)
+    }
+    Lean => {
+      let r = @statechart.lean_report(report)
+      out["target"] = js(r.target)
+      out["verdict"] = js(r.verdict)
+      out["unproven"] = js(r.unproven)
+      out["hidden_lemmas"] = js(r.hidden_lemmas)
+    }
+  }
+  out["regenerate"] = regenerate
+  @core.Answer::report(Json::object(out))
+}

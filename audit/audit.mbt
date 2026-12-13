@@ -5129,9 +5129,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Read marks in report.md: `breaks` vs `mayBreak` per state, the Legend's merged rules, and which state breaks which rule.",
-        kind: Planned(
-          "pstack-cli statechart handoff --out DIR", "Extracts the state-to-rule mapping, 'Rules not checked', state count and numbered bug paths from report.md into one list; parsing a fixed format.",
-        ),
+        kind: Runs("pstack-cli statechart handoff --out DIR"),
       },
       {
         step: "Keep constants small or add a `CONSTRAINT` when TLC explores past broken states or the model is unbounded.",
@@ -5175,9 +5173,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Show chart.mmd (TLA+), or lemmas.mmd first and proof.mmd as drill-down (Lean), as `mermaid` code blocks; note the 500-state budget.",
-        kind: Planned(
-          "pstack-cli statechart handoff --out DIR", "Selects the chart files by mode and wraps them in mermaid fences, noting when the state count exceeded 500 and only bug paths were drawn; a fixed formatting step.",
-        ),
+        kind: Runs("pstack-cli statechart handoff --out DIR"),
       },
       {
         step: "Render each shown .mmd to an SVG beside it with pele@1.9.0, the large render limits, and the render.md `<style>` block first in the root `<svg>`.",
@@ -5193,9 +5189,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Give the command that regenerates the files into a new `--out` folder.",
-        kind: Planned(
-          "pstack-cli statechart handoff --out DIR", "Rebuilds the exact invocation (input, theorem, config, view, tactics) recorded for the run with a fresh output path; deterministic.",
-        ),
+        kind: Runs("pstack-cli statechart handoff --out DIR"),
       },
       {
         step: "TLA+ hand-off: one line per bug with the rule, the operator's sentence for it and the numbered path; say what the model leaves out and the hidden steps.",
@@ -5205,9 +5199,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Lean hand-off: lead with lemmas.mmd, list each unproven path, the exit verdict and supporting lemmas hidden by `--view`.",
-        kind: Planned(
-          "pstack-cli statechart handoff --out DIR", "Unproven paths, verdict and hidden-lemma count are fields of report.md; extraction only.",
-        ),
+        kind: Runs("pstack-cli statechart handoff --out DIR"),
       },
       {
         step: "When the model describes code, replay each bug path against the real code as a test or live repro, one step per action; treat the model as wrong if it does not occur.",

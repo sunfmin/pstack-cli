@@ -95,6 +95,12 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "statechart handoff",
+    [
+      "statechart handoff answers a run's charts, bugs, marks and the command that runs it again",
+    ],
+  ),
+  (
     "coverage",
     [
       "coverage reports every skill's steps, and the audit has no fault", "a fault introduced into the inventory is found",

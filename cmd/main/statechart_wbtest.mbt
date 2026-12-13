@@ -399,3 +399,91 @@ async test "statechart run stopped by SIGTERM exits 143, its engine gone and not
   let left = sh(dir, "ps -A -o command= | grep -c '[t]lc2.TLC.*Big' || true")
   assert_eq(left.trim(chars="\n").to_owned(), "0")
 }
+
+///|
+async test "statechart handoff answers a run's charts, bugs, marks and the command that runs it again" {
+  let dir = @fs.tmpdir(prefix="pstack-sc-handoff-")
+  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let exe = binary()
+  let _ = fixtures("corpus", "\{dir}/tla")
+  let _ = fixtures("lean-corpus", "\{dir}/lean")
+  // what a TLA+ run of MediaPlayer wrote, with its record
+  let out = "\{dir}/chart"
+  for f in ["report.md", "chart.mmd"] {
+    put("\{out}/\{f}", text_or_empty("\{dir}/tla/MediaPlayer/\{f}"))
+  }
+  put(
+    "\{out}/pstack-cli-run.json",
+    "{\"verb\":\"run\",\"input\":\"MediaPlayer.tla\",\"theorem\":\"\",\"config\":\"\",\"view\":\"view.mjs\",\"tactics\":false,\"isolate\":false,\"out\":\"\{out}\",\"file\":\"\",\"tlc_jar\":\"\",\"java\":\"\",\"lean_sysroot\":\"\",\"pele\":\"\",\"write\":true}",
+  )
+  put("\{out}-2/kept", "")
+  let (code, said, err) = run_engine(
+    exe,
+    ["statechart", "handoff", "--out", out],
+    home,
+    "/nonexistent",
+    {},
+  )
+  assert_eq((code, err), (0, ""), msg=said)
+  let a = answer_of(said)
+  assert_eq(a.get("mode"), Some(Json::string("tla")))
+  guard a.get("charts") is Some(Array([Object(chart)])) else { fail(said) }
+  guard chart.get("mermaid") is Some(String(block)) else { fail(said) }
+  assert_true(block.has_prefix("```mermaid\nstateDiagram-v2\n"), msg=block)
+  guard a.get("bugs") is Some(Array([Object(bug)])) else { fail(said) }
+  assert_eq(bug.get("rule"), Some(Json::string("LoudWhenStopped")))
+  assert_eq(
+    bug.get("ends_in"),
+    Some(Json::string("Playback Stopped, Volume Loud")),
+  )
+  assert_eq(
+    a.get("holds"),
+    Some(
+      Json::array(["TypeOK", "NoDeadlock", "EventuallyStops"].map(Json::string)),
+    ),
+  )
+  assert_eq(
+    a.get("regenerate"),
+    Some(
+      Json::string(
+        "pstack-cli statechart run 'MediaPlayer.tla' --view 'view.mjs' --out '\{out}-3' --write",
+      ),
+    ),
+  )
+  // what a Lean run of WithSorry wrote, without a record
+  let lean = "\{dir}/proof"
+  for f in ["report.md", "lemmas.mmd", "proof.mmd"] {
+    put("\{lean}/\{f}", text_or_empty("\{dir}/lean/WithSorry/\{f}"))
+  }
+  let (code, said, _) = run_engine(
+    exe,
+    ["statechart", "handoff", "--out", lean],
+    home,
+    "/nonexistent",
+    {},
+  )
+  assert_eq(code, 0, msg=said)
+  let a = answer_of(said)
+  guard a.get("charts") is Some(Array([Object(first), _])) else { fail(said) }
+  assert_eq(first.get("file"), Some(Json::string("lemmas.mmd")))
+  guard a.get("unproven") is Some(Array(unproven)) else { fail(said) }
+  assert_eq(unproven.length(), 2)
+  assert_eq(a.get("regenerate"), Some(Json::null()))
+  // a folder no run wrote
+  let (code, _, _) = run_engine(
+    exe,
+    ["statechart", "handoff", "--out", "\{dir}/none"],
+    home,
+    "/nonexistent",
+    {},
+  )
+  assert_eq(code, 6)
+  let (code, _, _) = run_engine(
+    exe,
+    ["statechart", "handoff"],
+    home,
+    "/nonexistent",
+    {},
+  )
+  assert_eq(code, 2)
+}
