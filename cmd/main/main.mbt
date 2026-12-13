@@ -7,6 +7,7 @@ let by_the_agent : String = "Run by the agent"
 enum Command {
   Doctor
   Help
+  Recall
 }
 
 ///|
@@ -26,15 +27,20 @@ impl @help.Command for Command with fn help(self) {
       @help.CommandHelp::new(
         "help",
         group=by_the_agent,
-        text="Shows one topic of this manual, or all of it.",
+        text=(
+          #|Shows one topic of this manual, or all of it: each upstream pstack skill is a topic under its own name.
+          #|
+          #|`pstack-cli help <skill>` answers the skill's guidance offline: what it is for, where it comes from, the steps `pstack-cli` runs for it and the steps that stay with the agent, its supporting files, and the skill's own text. `pstack-cli help <skill>/<file>` answers one supporting file, such as `pstack-cli help poteto-mode/playbooks/bug-fix.md`. It reads nothing and writes nothing; it answers Markdown, not JSON. A topic or file that does not exist is refused, `usage`, naming what does.
+        ),
         args=[
           @help.Arg::positional(
             "topic",
-            help="The topic, or `all` for the whole manual; none answers the index.",
+            help="The topic, a skill's name, `<skill>/<file>`, or `all` for the whole manual; none answers the index.",
             required=false,
           ),
         ],
       )
+    Recall => recall_help()
   }
 }
 
@@ -52,8 +58,14 @@ fn manual() -> @help.Help[Command] {
       #|
       #|Run `pstack-cli doctor` first on a new host.
     ),
-    commands=[Doctor, Help],
-  ).table("refusal", @core.Refusal::all())
+    commands=[Doctor, Help, Recall],
+  )
+  .table("refusal", @core.Refusal::all())
+  .constant("snippet_width", @recall.snippet_width)
+  .constant("max_snippets", @recall.max_snippets)
+  .constant("max_days", @recall.max_days)
+  .constant("default_limit", @recall.default_limit)
+  |> skill_topics
 }
 
 ///|
@@ -77,6 +89,9 @@ fn exit(answer : @core.Answer) -> Unit {
 /// manual.
 fn help(manual : @help.Help[Command], args : @argparse.Matches) -> Unit {
   let topic = value(args, "topic")
+  if supporting_file(topic) is Some(text) {
+    return @output.markdown(text)
+  }
   let answer = try {
     if topic == "" {
       manual.index()
@@ -92,7 +107,7 @@ fn help(manual : @help.Help[Command], args : @argparse.Matches) -> Unit {
 ///|
 /// Entry point: parse argv into a `Request`, carry it to `handle`, print its
 /// `Answer` with the exit code it derives.
-fn main {
+async fn main {
   let argv = @env.args()[1:].to_owned()
   if argv == ["--version"] {
     @output.markdown("\{@core.binary} \{version}")
@@ -104,6 +119,11 @@ fn main {
     Refused(why) => finish(@core.Answer::usage(why))
     Run(Doctor, _) => finish(@service.handle(Doctor))
     Run(Help, args) => help(manual, args)
+    Run(Recall, args) =>
+      match recall_request(args) {
+        Ok(request) => finish(@service.handle(request))
+        Err(answer) => finish(answer)
+      }
   }
 }
 

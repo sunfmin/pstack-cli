@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/clock"
+
+// Values
+pub fn is_iso(String) -> Bool
+
+pub fn iso(Int64) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

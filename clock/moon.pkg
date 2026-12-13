@@ -1,0 +1,2 @@
+// Time as text, pure: the clock's milliseconds arrive as an argument.
+proof_enabled = true

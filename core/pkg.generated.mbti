@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "pstack-cli/help",
+  "pstack-cli/recall",
 }
 
 // Values
@@ -21,9 +22,11 @@ pub fn[T : @json.ToJson] optional_json(T?) -> @json.Json
 pub(all) enum Answer {
   Doctor(findings~ : FixedArray[Finding])
   Refused(error~ : String, faults~ : FixedArray[Fault])
+  Report(json~ : String)
 }
 pub fn Answer::exit_code(Self) -> ExitCode
 pub fn Answer::refuse(Refusal, String, String) -> Self
+pub fn Answer::report(@json.Json) -> Self
 pub fn Answer::usage(String) -> Self
 pub impl @json.FromJson for Answer
 pub impl @json.ToJson for Answer
@@ -55,6 +58,7 @@ pub impl @json.ToJson for Finding
 #derive(Eq, @debug.Debug)
 pub(all) enum Refusal {
   Usage
+  BadInput
 }
 pub fn Refusal::all() -> Array[Self]
 pub fn Refusal::exit_code(Self) -> ExitCode
@@ -65,6 +69,7 @@ pub impl @help.Table for Refusal
 #derive(Eq, @debug.Debug)
 pub(all) enum Request {
   Doctor
+  RecallSearch(@recall.Query)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request
