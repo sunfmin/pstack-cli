@@ -24,6 +24,94 @@ pub impl ToJson for Request with fn to_json(self) {
         "checkout": ToJson::to_json(checkout),
         "rev": ToJson::to_json(rev),
       }
+    Settings(ask) => with_command("settings", ask.verb, ToJson::to_json(ask))
+    Skill(ask) =>
+      with_command(
+        if ask.verb == "find" {
+          "skills"
+        } else {
+          "skill"
+        },
+        ask.verb,
+        ToJson::to_json(ask),
+      )
+    HarnessDetect(workspace~, home~) =>
+      {
+        "command": "harness",
+        "verb": "detect",
+        "workspace": ToJson::to_json(workspace),
+        "home": ToJson::to_json(home),
+      }
+    FeaturemapCheck(path~, shape~) =>
+      {
+        "command": "featuremap",
+        "verb": "check",
+        "path": ToJson::to_json(path),
+        "shape": ToJson::to_json(shape),
+      }
+    EvidenceCheck(dir~, expect~, each~) =>
+      {
+        "command": "evidence",
+        "verb": "check",
+        "dir": ToJson::to_json(dir),
+        "expect": ToJson::to_json(expect),
+        "each": ToJson::to_json(each),
+      }
+    Benny(ask) => with_command("benny", ask.verb, ToJson::to_json(ask))
+    FixRevisions(repo~, commit~, base~, head~) =>
+      {
+        "command": "fix",
+        "verb": "revisions",
+        "repo": ToJson::to_json(repo),
+        "commit": ToJson::to_json(commit),
+        "base": ToJson::to_json(base),
+        "head": ToJson::to_json(head),
+      }
+    PrSnapshot(view~, pr~, trunk~) =>
+      with_command("pr", "snapshot", {
+        "view": ToJson::to_json(view),
+        "pr": ToJson::to_json(pr),
+        "trunk": ToJson::to_json(trunk),
+      })
+    PrWatch(w) => with_command("pr", "watch", ToJson::to_json(w))
+    PrLint(title~, body~) =>
+      with_command("pr", "lint", {
+        "title": ToJson::to_json(title),
+        "body": ToJson::to_json(body),
+      })
+    ForgeResolve(repo~) =>
+      with_command("forge", "resolve", { "repo": ToJson::to_json(repo) })
+    BranchState(repo~, base~) =>
+      with_command("branch", "state", {
+        "repo": ToJson::to_json(repo),
+        "base": ToJson::to_json(base),
+      })
+    PatchCompare(repo~, a~, b~, a_base~, b_base~) =>
+      with_command("patch", "compare", {
+        "repo": ToJson::to_json(repo),
+        "a": ToJson::to_json(a),
+        "b": ToJson::to_json(b),
+        "a_base": ToJson::to_json(a_base),
+        "b_base": ToJson::to_json(b_base),
+      })
+    BotuiSlug(name~) =>
+      with_command("botui", "slug", { "name": ToJson::to_json(name) })
+    BotuiCheckUrl(url~) =>
+      with_command("botui", "check-url", { "url": ToJson::to_json(url) })
+    BotuiConfig(dir~, url~, key_file~, write~) =>
+      with_command("botui", "config", {
+        "dir": ToJson::to_json(dir),
+        "url": ToJson::to_json(url),
+        "key_file": ToJson::to_json(key_file),
+        "write": ToJson::to_json(write),
+      })
+    BotuiWake(event~) =>
+      with_command("botui", "wake", { "event": ToJson::to_json(event) })
+    TailnetUrls(port~, probe~) =>
+      with_command("tailnet", "urls", {
+        "port": ToJson::to_json(port),
+        "probe": ToJson::to_json(probe),
+      })
     DiffStat(repo~, base~) =>
       fields("diff", "stat", [("repo", j(repo)), ("base", j(base))])
     ScopeDiff(repo~, base~, symbols~, patch~, write~) =>
@@ -174,13 +262,70 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       WorktreeInventory(repo~, base~, prs~)
     "upstream" if object.get("checkout") is Some(String(checkout)) &&
       object.get("rev") is Some(String(rev)) => UpstreamDiff(checkout~, rev~)
-    "decision" => {
-      let fields = without_command(object)
-      if object.get("verb") is Some(verb) {
-        fields["verb"] = verb
-      }
-      Decision(@json.from_json(Json::object(fields), path~))
-    }
+    "decision" => Decision(@json.from_json(with_verb(object), path~))
+    "settings" => Settings(@json.from_json(with_verb(object), path~))
+    "skills" | "skill" => Skill(@json.from_json(with_verb(object), path~))
+    "harness" if object.get("workspace") is Some(String(workspace)) &&
+      object.get("home") is Some(String(home)) =>
+      HarnessDetect(workspace~, home~)
+    "featuremap" if object.get("path") is Some(String(path)) &&
+      object.get("shape") is Some(String(shape)) =>
+      FeaturemapCheck(path~, shape~)
+    "evidence" if object.get("dir") is Some(String(dir)) &&
+      object.get("each") is Some(String(each)) &&
+      object.get("expect") is Some(expect) =>
+      EvidenceCheck(dir~, expect=@json.from_json(expect, path~), each~)
+    "fix" if object.get("repo") is Some(String(repo)) &&
+      object.get("commit") is Some(String(commit)) &&
+      object.get("base") is Some(String(base)) &&
+      object.get("head") is Some(String(head)) =>
+      FixRevisions(repo~, commit~, base~, head~)
+    "benny" => Benny(@json.from_json(with_verb(object), path~))
+    "pr" if object.get("verb") is Some(String("watch")) =>
+      PrWatch(@json.from_json(Json::object(without_command(object)), path~))
+    "pr" if object.get("verb") is Some(String("snapshot")) =>
+      PrSnapshot(
+        view=field(object, "view", path),
+        pr=@json.from_json(object.get("pr").unwrap_or(Json::null()), path~),
+        trunk=field(object, "trunk", path),
+      )
+    "pr" if object.get("verb") is Some(String("lint")) =>
+      PrLint(
+        title=field(object, "title", path),
+        body=field(object, "body", path),
+      )
+    "forge" => ForgeResolve(repo=field(object, "repo", path))
+    "branch" =>
+      BranchState(
+        repo=field(object, "repo", path),
+        base=field(object, "base", path),
+      )
+    "patch" =>
+      PatchCompare(
+        repo=field(object, "repo", path),
+        a=field(object, "a", path),
+        b=field(object, "b", path),
+        a_base=field(object, "a_base", path),
+        b_base=field(object, "b_base", path),
+      )
+    "botui" if object.get("verb") is Some(String("slug")) =>
+      BotuiSlug(name=field(object, "name", path))
+    "botui" if object.get("verb") is Some(String("check-url")) =>
+      BotuiCheckUrl(url=field(object, "url", path))
+    "botui" if object.get("verb") is Some(String("config")) =>
+      BotuiConfig(
+        dir=field(object, "dir", path),
+        url=field(object, "url", path),
+        key_file=field(object, "key_file", path),
+        write=object.get("write") is Some(True),
+      )
+    "botui" if object.get("verb") is Some(String("wake")) =>
+      BotuiWake(event=field(object, "event", path))
+    "tailnet" =>
+      TailnetUrls(
+        port=@json.from_json(object.get("port").unwrap_or(Json::null()), path~),
+        probe=object.get("probe") is Some(True),
+      )
     "diff" => DiffStat(repo=text(object, "repo"), base=text(object, "base"))
     "scope" =>
       ScopeDiff(
@@ -378,4 +523,28 @@ fn without_command(object : Map[String, Json]) -> Map[String, Json] {
     }
   }
   out
+}
+
+///|
+/// `object`'s fields without `command`, its `verb` kept: a request whose
+/// struct holds its verb.
+fn with_verb(object : Map[String, Json]) -> Json {
+  let fields = without_command(object)
+  if object.get("verb") is Some(verb) {
+    fields["verb"] = verb
+  }
+  Json::object(fields)
+}
+
+///|
+/// The string field `key` of a request's object.
+fn field(
+  object : Map[String, Json],
+  key : String,
+  path : @json.JsonPath,
+) -> String raise @json.JsonDecodeError {
+  match object.get(key) {
+    Some(String(s)) => s
+    _ => raise path.error("the request has no string `\{key}`")
+  }
 }

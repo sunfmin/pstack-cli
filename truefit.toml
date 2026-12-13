@@ -36,7 +36,7 @@ check = ["test every document the catalog carries is the upstream blob, byte for
 name = "writes-only-with-write-and-answer-undo"
 says = "Writes are local, only with `--write`, and answer their `undo`; else a preview."
 source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:10"
-check = ["test decision log previews, writes once with --write, and its undo takes it back"]
+check = ["test decision log previews, writes once with --write, and its undo takes it back", "test settings apply previews, writes once with --write, and its undo puts the file back", "test skill fork never edits a cached skill in place, copies it with --write and never overwrites"]
 
 [[promise]]
 name = "git-only-reads"
@@ -47,14 +47,44 @@ check = ["test the binary runs git only to read: no fetch, push, pull or write"]
 [[promise]]
 name = "recall-reads-only-the-workspace"
 says = "`recall search` reads only the workspace's transcripts: a Codex file only when its first record's `payload.cwd` is exactly the workspace."
-source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:12"
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:16"
 check = ["test recall search reads only the workspace's own transcripts, newest first"]
 
 [[promise]]
 name = "recall-never-names-another-workspace"
 says = "Others are counted, never named."
-source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:12"
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:16"
 check = ["test recall search reads only the workspace's own transcripts, newest first"]
+
+[[promise]]
+name = "prune-previews-and-refuses-the-repository"
+says = "`benny artifacts prune --write` removes captures past their retention, and a removal has no undo: its preview names every entry, and it refuses a directory that is the root, the home directory or the repository, or holds or lies inside it."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:20"
+check = ["test benny artifacts prune names expired captures, removes them only with --write, and refuses the repo"]
+
+[[promise]]
+name = "pr-watch-answers-within-its-limit"
+says = "`pr watch` re-reads that file while the user's loop refreshes it, and answers within its `--limit`."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:12"
+check = ["test pr watch answers a verdict once, the change it sees, or TIMEOUT at its limit"]
+
+[[promise]]
+name = "forge-resolve-never-runs-origin"
+says = "`forge resolve` looks `origin` up on PATH and never runs it."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:13"
+check = ["test forge resolve answers origin with it on PATH and gh without, never running it"]
+
+[[promise]]
+name = "botui-config-never-answers-the-key"
+says = "`botui config` writes the sender key only into the UI's config, private to the user, and never into an answer."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:14"
+check = ["test botui config previews, writes the key private once with --write, never echoing it, and its undo removes it", "test botui config refuses a bad URL, a missing key file and another config: bad_input, not_found, conflict"]
+
+[[promise]]
+name = "tailnet-probe-gets-only-the-node"
+says = "`tailnet urls` reads `tailscale status --json`; its `--probe` is one GET of this node's own tailnet address, by the user's `curl`, and nothing else is fetched."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:15"
+check = ["test tailnet urls --probe GETs the node's own address with curl, unchecked without it"]
 
 [[promise]]
 name = "runs-touch-only-scratch-copies"

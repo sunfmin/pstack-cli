@@ -1,0 +1,10 @@
+// Benny's fixed checks, pure: its configuration and routing map read and
+// checked, its source coordinates, its verdict marker rendered and parsed,
+// its prompt filled, its pack and its `.cursor/settings.json` merged. Every
+// Slack read and post, tracker write and pull request stays outside.
+import {
+  "pstack-cli/catalog",
+  "moonbitlang/core/json",
+}
+
+proof_enabled = true

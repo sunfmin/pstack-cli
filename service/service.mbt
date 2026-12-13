@@ -20,6 +20,27 @@ async fn answer(request : @core.Request) -> @core.Answer {
     BenchCompare(runs~) => bench_compare(runs)
     WorktreeInventory(repo~, base~, prs~) => worktree_inventory(repo, base, prs)
     UpstreamDiff(checkout~, rev~) => upstream_diff(checkout, rev)
+    Settings(ask) => settings(ask)
+    Skill(ask) => skill(ask)
+    HarnessDetect(workspace~, home~) => harness_detect(workspace, home)
+    FeaturemapCheck(path~, shape~) => featuremap_check(path, shape)
+    EvidenceCheck(dir~, expect~, each~) => evidence_check(dir, expect, each)
+    Benny(ask) => benny(ask)
+    FixRevisions(repo~, commit~, base~, head~) =>
+      fix_revisions(repo, commit, base, head)
+    PrSnapshot(view~, pr~, trunk~) => pr_snapshot(view, pr, trunk)
+    PrWatch(w) => pr_watch(w)
+    PrLint(title~, body~) => pr_lint(title, body)
+    ForgeResolve(repo~) => forge_resolve(repo)
+    BranchState(repo~, base~) => branch_state(repo, base)
+    PatchCompare(repo~, a~, b~, a_base~, b_base~) =>
+      patch_compare(repo, a, b, a_base, b_base)
+    BotuiSlug(name~) => botui_slug(name)
+    BotuiCheckUrl(url~) => botui_check_url(url)
+    BotuiConfig(dir~, url~, key_file~, write~) =>
+      botui_config(dir, url, key_file, write)
+    BotuiWake(event~) => botui_wake(event)
+    TailnetUrls(port~, probe~) => tailnet_urls(port, probe)
     DiffStat(repo~, base~) => diff_stat(repo, base)
     ScopeDiff(repo~, base~, symbols~, patch~, write~) =>
       if patch == "" {
@@ -63,7 +84,7 @@ async fn doctor() -> @core.Answer {
     findings.push(
       (
         {
-          finding: "`git` is not on PATH: `worktree inventory`, `upstream diff`, `diff stat`, `scope diff`, `comments scan`, `refs count`, `history log`, `commits check` and `rules check --exceptions` refuse `missing_tool`, and `rules check` leaves names unchecked",
+          finding: "`git` is not on PATH: `worktree inventory`, `upstream diff`, `forge resolve`, `branch state`, `patch compare`, `benny committed`, `benny artifacts check`, `fix revisions`, `diff stat`, `scope diff`, `comments scan`, `refs count`, `history log`, `commits check`, `rules check --exceptions` and `pr watch --stack` without `--pr` refuse `missing_tool`; `rules check` leaves names unchecked; `skills find` answers `last_commit` null and `skill lint --kind formal` leaves the sync commit unchecked",
           fix: "install git (on macOS `xcode-select --install`) or put it on PATH",
         } : @core.Finding),
     )

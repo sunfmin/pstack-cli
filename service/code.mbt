@@ -64,7 +64,7 @@ async fn rules_check(
     return refused
   }
   if exceptions {
-    if not_a_repo(root) is Some(refused) {
+    if unless_repo(root) is Some(refused) {
       return refused
     }
     let today = @clock.iso(@env.now().reinterpret_as_int64())[:10].to_owned()

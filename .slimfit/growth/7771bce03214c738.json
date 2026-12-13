@@ -1,0 +1,10 @@
+{
+  "tree": "11f2938b78e3233c4513b86d52a516065719ce14+d1fba762150c532c",
+  "lines": 1503,
+  "serves": "pstack-cli#3",
+  "considered": "worktree inventory's service (tool, git, git_out, the Missing refusal) and worktrees' default_base and dirty, all reused; its pr_of reads only number, state and head, too little for a verdict, so prs reads gh's JSON whole; the decision and bench packages share nothing with PR state",
+  "reviewer": "codex:01a26e1d-433a-7de0-9d6c-545d2dbbe869:default",
+  "author": "claude-code:ced056af-0a89-52fd-bd07-658b22130a97:opus",
+  "cut": "In service/branch.mbt, reuse one commit-resolution helper in base_of and patch_of, remove the side closure, and feed the captured diff to git patch-id --stable through stdin instead of running git diff twice. In prs/prs.mbt and service/prs.mbt, return verdict and merge-count metadata alongside the rendered status so observe can reuse the single-PR verdict and the stack merge count without parsing its own JSON. In prs/prs.mbt, have status and snapshot build from a shared field map so snapshot can extend it directly. In prs/lint.mbt, split the body once in lint and share that result with the fault checker while preserving its CR handling and the reported line count.",
+  "answer": "Made: one commit() helper for base_of and patch_of, the side closure gone; queue answers (verdict, merged, json) and observe parses nothing; status and snapshot share fields(); lint splits the body once (lines_of, faults_of). Not made: feeding the captured diff to patch-id through stdin needs a task group spawning git, a write_to_process writer and a reader for its stdout, about 15 lines against the 5 of the Cmd pipe that reruns a local git diff; the diff is read twice, nothing else changes."
+}

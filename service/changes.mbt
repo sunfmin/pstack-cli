@@ -9,17 +9,11 @@ let diff_flags : Array[String] = [
 
 ///|
 /// The refusal when `repo` is not a repository; none when it is.
-async fn not_a_repo(repo : String) -> @core.Answer? raise Missing {
+async fn unless_repo(repo : String) -> @core.Answer? raise Missing {
   if git_out(repo, ["rev-parse", "--git-dir"]) != "" {
     return None
   }
-  Some(
-    @core.Answer::refuse(
-      NotFound,
-      "`\{repo}` is not a git repository",
-      "pass `--repo` a repository's path, or run it inside one",
-    ),
-  )
+  Some(not_a_repo(repo))
 }
 
 ///|
@@ -29,7 +23,7 @@ async fn merge_base(
   repo : String,
   base : String,
 ) -> Result[String, @core.Answer] raise Missing {
-  if not_a_repo(repo) is Some(refused) {
+  if unless_repo(repo) is Some(refused) {
     return Err(refused)
   }
   if git_out(repo, ["rev-parse", "--verify", "--quiet", "\{base}^{commit}"]) ==
@@ -235,7 +229,7 @@ async fn scope_patch(
   patch : String,
   write : Bool,
 ) -> @core.Answer raise Missing {
-  if not_a_repo(repo) is Some(refused) {
+  if unless_repo(repo) is Some(refused) {
     return refused
   }
   let text = working_diff(repo, "HEAD", binary=true)
@@ -323,7 +317,7 @@ async fn refs_count(
   repo : String,
   symbol : String,
 ) -> @core.Answer raise Missing {
-  if not_a_repo(repo) is Some(refused) {
+  if unless_repo(repo) is Some(refused) {
     return refused
   }
   let (_, out) = git(repo, [
@@ -358,7 +352,7 @@ async fn history_log(
   path : String,
   symbol : String,
 ) -> @core.Answer raise Missing {
-  if not_a_repo(repo) is Some(refused) {
+  if unless_repo(repo) is Some(refused) {
     return refused
   }
   let args = ["log", "--no-color", "--format=\{@changes.log_format}"]

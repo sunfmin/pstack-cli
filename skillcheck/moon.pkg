@@ -1,0 +1,9 @@
+// What a skill's files say, pure: its frontmatter, its links, the
+// placeholders left in it, its helpers, the shape of its feature map, the
+// verifiers it runs, and which files an evidence location holds. The
+// service reads the files and passes in what it read.
+import {
+  "pstack-cli/catalog",
+} for "test"
+
+proof_enabled = true

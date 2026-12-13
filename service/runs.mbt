@@ -78,7 +78,7 @@ async fn commits_check(
   check : String,
   timeout : Int32,
 ) -> @core.Answer {
-  if not_a_repo(repo) is Some(refused) {
+  if unless_repo(repo) is Some(refused) {
     return refused
   }
   if git_out(repo, ["rev-parse", "--verify", "--quiet", "\{base}^{commit}"]) ==
