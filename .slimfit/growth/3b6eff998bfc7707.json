@@ -1,0 +1,10 @@
+{
+  "tree": "c97c322135b54968435ee57dab9cf87136ebadda+d1fba762150c532c",
+  "lines": 2347,
+  "serves": "pstack-cli#2",
+  "considered": "the existing program runner in service/tools.mbt (now the one runner, the process result returned as is), runs.mbt's copy_tree (reused with except), benny's commit_of (reused), tide-cli's request and JSON plumbing; upstream's statechart engine is carried as text, not rewritten",
+  "reviewer": "codex:01a26e49-d457-7643-bbba-69b30fd5f552:default",
+  "author": "claude-code:44bebda7-f812-5d4f-9023-6cdec00aa49b:opus",
+  "cut": "In service/tools.mbt, return the existing process result from program and keep the current decoding fallback in the text accessors, dropping Exited. In service/statechart.mbt, share temporary-directory setup and cleanup across run, view-check and render while preserving their refusal messages, and share chart selection between handoff and render. In statechart/engine.mbt, emit --view once after the mode-specific arguments and keep --tactics after it. In statechart/view.mbt, reuse named in whole and use tuple keys for arrow counts and hidden-step groups to remove delimiter construction and splitting. In statechart/report.mbt, remove the unused chart_budget declaration and regenerate the interface. In verify/verify.mbt, loop over the three ordered list fields when writing the coverage block and building its undo command. In service/verify.mbt, compute the covered and owned path arrays once per sync-diff and reuse them for the Git queries and result filtering.",
+  "answer": "made every cut: program returns @process.ProcessResult with out_text/err_text, Exited gone; in_scratch shared by run, view-check and render (each keeps its write_failed target), run_files gives handoff and render the mode, files and charts; --view pushed once, --tactics after it; whole uses named, arrows and hidden groups keyed by tuples, no split; chart_budget removed, mbti regenerated; Coverage::lists drives block and undo; sync-diff computes covered and owned once. The rest is the eight commands the issue asks for, their tests and the carried engine and fixtures."
+}
