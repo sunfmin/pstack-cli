@@ -96,9 +96,12 @@ fn starts_url(cs : Array[Char], i : Int32) -> Bool {
 }
 
 ///|
-/// Whether `c` is a letter.
+/// Whether `c` is a letter: ASCII's, or any past Latin-1's symbols that is
+/// no emoji.
 pub fn is_letter(c : Char) -> Bool {
-  (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c.to_int() > 0xBF
+  (c >= 'a' && c <= 'z') ||
+  (c >= 'A' && c <= 'Z') ||
+  (c.to_int() > 0xBF && !is_emoji(c))
 }
 
 ///|
@@ -124,19 +127,22 @@ pub fn words(text : String) -> Array[String] {
 /// Whether `phrase` (lowercase) stands in `text` as whole words, case
 /// ignored.
 pub fn finds(text : String, phrase : String) -> Bool {
-  let lower = text.to_lower()
-  let cs = lower.to_array()
-  let mut from = 0
-  while from <= lower.length() - phrase.length() {
-    guard lower[from:].to_owned().find(phrase) is Some(at) else { return false }
-    let start = from + at
-    let end = start + phrase.length()
-    let before = start == 0 || !is_letter(cs[start - 1])
-    let after = end >= cs.length() || !is_letter(cs[end])
-    if before && after {
+  let cs = text.to_lower().to_array()
+  let ps = phrase.to_array()
+  let n = ps.length()
+  for start = 0; start + n <= cs.length(); start = start + 1 {
+    let mut hit = n > 0
+    for k in 0..<n {
+      if cs[start + k] != ps[k] {
+        hit = false
+        break
+      }
+    }
+    if hit &&
+      (start == 0 || !is_letter(cs[start - 1])) &&
+      (start + n == cs.length() || !is_letter(cs[start + n])) {
       return true
     }
-    from = start + 1
   }
   false
 }

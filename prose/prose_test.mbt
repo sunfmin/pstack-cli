@@ -104,3 +104,12 @@ test "an inventory compares with the one before" {
   assert_true(@prose.agent_facing(".claude/skills/x/SKILL.md"))
   assert_false(@prose.agent_facing("docs/x.md"))
 }
+
+///|
+test "a phrase is found as whole words after characters past the BMP" {
+  assert_true(@prose.finds("🚀🚀🚀 we leverage it", "leverage"))
+  assert_false(
+    @prose.finds("🚀🚀🚀🚀🚀🚀🚀🚀 releveraged", "leverage"),
+  )
+  assert_true(@prose.finds("🚀 in order to", "in order to"))
+}
