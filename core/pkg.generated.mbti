@@ -5,8 +5,10 @@ import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "pstack-cli/decisions",
+  "pstack-cli/evals",
   "pstack-cli/help",
   "pstack-cli/recall",
+  "pstack-cli/transcripts",
 }
 
 // Values
@@ -79,6 +81,8 @@ pub(all) enum Request {
   BenchCompare(runs~ : String)
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   UpstreamDiff(checkout~ : String, rev~ : String)
+  Transcript(@transcripts.Ask)
+  Eval(@evals.Ask)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request

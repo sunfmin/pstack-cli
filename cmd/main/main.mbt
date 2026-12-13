@@ -13,6 +13,8 @@ enum Command {
   Worktree
   Upstream
   Coverage
+  Transcript
+  Eval
 }
 
 ///|
@@ -51,6 +53,8 @@ impl @help.Command for Command with fn help(self) {
     Worktree => worktree_help()
     Upstream => upstream_help()
     Coverage => coverage_help()
+    Transcript => transcript_help()
+    Eval => eval_help()
   }
 }
 
@@ -77,6 +81,8 @@ fn manual() -> @help.Help[Command] {
       Worktree,
       Upstream,
       Coverage,
+      Transcript,
+      Eval,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -155,6 +161,8 @@ async fn main {
         ),
       )
     Run(Upstream, args) => carry(upstream_request(args))
+    Run(Transcript, args) => carry(transcript_request(args))
+    Run(Eval, args) => carry(eval_request(args))
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(
@@ -180,5 +188,23 @@ async fn carry(parsed : Result[@core.Request, @core.Answer]) -> Unit {
   match parsed {
     Ok(request) => finish(@service.handle(request))
     Err(answer) => finish(answer)
+  }
+}
+
+///|
+/// The `usage` refusal naming each of `names` that `command` takes and was
+/// not given; `None` when every one was.
+fn missing_options(
+  args : @argparse.Matches,
+  command : String,
+  names : Array[String],
+) -> @core.Answer? {
+  let missing = names
+    .filter(n => value(args, n) == "")
+    .map(n => "`\{command}` takes `--\{n}`")
+  if missing.is_empty() {
+    None
+  } else {
+    Some(@core.Answer::usage(missing.join("; ")))
   }
 }

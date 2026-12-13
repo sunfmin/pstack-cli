@@ -72,6 +72,19 @@ pub let command_tests : FixedArray[(String, FixedArray[String])] = [
     ],
   ),
   (
+    "transcript actions",
+    [
+      "transcript actions lists one workspace transcript's calls, errors and messages in order",
+      "transcript actions refuses another workspace's transcript unread: bad_input, exit 3",
+    ],
+  ),
+  (
+    "eval opens",
+    [
+      "eval opens names the files each run opened and its leaks, and skips other workspaces",
+    ],
+  ),
+  (
     "bench compare",
     [
       "bench compare answers a verdict from a runs file, and insufficient with its gaps",

@@ -6,6 +6,8 @@ import {
   "pstack-cli/clock",
   "pstack-cli/decisions",
   "pstack-cli/recall",
+  "pstack-cli/transcripts",
+  "pstack-cli/evals",
   "pstack-cli/worktrees",
   "pstack-cli/catalog",
   "moonbitlang/core/async/process",

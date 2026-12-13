@@ -2454,16 +2454,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Audit every run's raw transcript for actual file opens, separate from files merely in the system prompt.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli eval opens --transcripts <dir> --inventory <inventory.json>",
-          "Parses each run's transcript tool calls and answers which inventory files each run actually opened.",
         ),
       },
       {
         step: "Flag any cross-condition read of git history, sibling branches, or other runs.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli eval opens --transcripts <dir> --inventory <inventory.json>",
-          "Scans each transcript's tool calls for git log/show, other branches' refs and other runs' paths and lists each hit as a leak.",
         ),
       },
       {
@@ -3117,9 +3115,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "eval: from each candidate's transcript, confirm treatment opened the variant and control never read siblings, git history or other runs.",
-        kind: Planned(
-          "pstack-cli transcript actions --path <candidate.jsonl>", "Lists every tool call, file read and command run from one transcript in order, so the files each candidate opened are a fixed extraction.",
-        ),
+        kind: Runs("pstack-cli transcript actions --path <candidate.jsonl>"),
       },
       {
         step: "eval: report intention-to-treat totals over all assigned runs before any per-protocol slice.",
@@ -3425,9 +3421,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "session-pickup: read the metadata overview and last messages first, then scan back for decision points, in a subagent for long ones.",
-        kind: Planned(
-          "pstack-cli transcript actions --path <prior.jsonl>", "Extracts the session's metadata and its ordered tool calls and messages so the last ones are readable without loading the whole file; spotting decisions stays judgment.",
-        ),
+        kind: Runs("pstack-cli transcript actions --path <prior.jsonl>"),
       },
       {
         step: "session-pickup: reconstruct operational state: branch, worktree, what landed (`git log`, `git diff` against the base).",
@@ -4652,9 +4646,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "When the answer hinges on what an agent did, read its full transcript (tools run, files read, errors hit).",
-        kind: Planned(
-          "pstack-cli transcript actions --path <session.jsonl>", "Same extraction as poteto-mode's eval step: ordered tool calls, files read, commands and errors from one transcript.",
-        ),
+        kind: Runs("pstack-cli transcript actions --path <session.jsonl>"),
       },
       {
         step: "Write the brief: Capsule (at most 5 bullets), Threads, Problems (at most 5), Next move, grouped by thread.",

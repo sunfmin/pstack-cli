@@ -4,6 +4,8 @@ import {
   "pstack-cli/help",
   "pstack-cli/decisions",
   "pstack-cli/recall",
+  "pstack-cli/transcripts",
+  "pstack-cli/evals",
   "moonbitlang/core/json",
 }
 

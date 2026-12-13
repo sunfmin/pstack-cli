@@ -7,6 +7,9 @@ pub impl ToJson for Request with fn to_json(self) {
     RecallSearch(query) =>
       with_command("recall", "search", ToJson::to_json(query))
     Decision(ask) => with_command("decision", ask.verb, ToJson::to_json(ask))
+    Transcript(ask) =>
+      with_command("transcript", ask.verb, ToJson::to_json(ask))
+    Eval(ask) => with_command("eval", ask.verb, ToJson::to_json(ask))
     BenchCompare(runs~) =>
       { "command": "bench", "verb": "compare", "runs": ToJson::to_json(runs) }
     WorktreeInventory(repo~, base~, prs~) =>
@@ -45,13 +48,9 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       WorktreeInventory(repo~, base~, prs~)
     "upstream" if object.get("checkout") is Some(String(checkout)) &&
       object.get("rev") is Some(String(rev)) => UpstreamDiff(checkout~, rev~)
-    "decision" => {
-      let fields = without_command(object)
-      if object.get("verb") is Some(verb) {
-        fields["verb"] = verb
-      }
-      Decision(@json.from_json(Json::object(fields), path~))
-    }
+    "decision" => Decision(ask_of(object, path))
+    "transcript" => Transcript(ask_of(object, path))
+    "eval" => Eval(ask_of(object, path))
     _ => raise path.error("no command `\{command}`")
   }
 }
@@ -182,4 +181,17 @@ fn without_command(object : Map[String, Json]) -> Map[String, Json] {
     }
   }
   out
+}
+
+///|
+/// A command's `Ask` read back: its fields, `verb` among them.
+fn[T : @json.FromJson] ask_of(
+  object : Map[String, Json],
+  path : @json.JsonPath,
+) -> T raise @json.JsonDecodeError {
+  let fields = without_command(object)
+  if object.get("verb") is Some(verb) {
+    fields["verb"] = verb
+  }
+  @json.from_json(Json::object(fields), path~)
 }

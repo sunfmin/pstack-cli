@@ -1,0 +1,58 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/transcripts"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn clip(String) -> String
+
+pub fn extract(Array[String]) -> Extracted
+
+pub fn owned_by(String, String, String, String) -> Bool
+
+pub fn under_codex(String, String) -> Bool
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Action {
+  record : Int32
+  kind : String
+  name : String
+  path : String?
+  command : String?
+  text : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Ask {
+  verb : String
+  path : String
+  workspace : String
+  last : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Extracted {
+  records : Int32
+  malformed : Int32
+  meta : Meta
+  actions : FixedArray[Action]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Meta {
+  id : String
+  cwd : String
+  branch : String
+  first_ts : String
+  last_ts : String
+}
+
+// Type aliases
+
+// Traits

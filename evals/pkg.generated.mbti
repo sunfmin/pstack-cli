@@ -1,0 +1,47 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/evals"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "pstack-cli/transcripts",
+}
+
+// Values
+pub fn git_history(String) -> String?
+
+pub fn inventory(@json.Json) -> Result[Array[String], String]
+
+pub fn leaks(FixedArray[@transcripts.Action], Array[String]) -> Array[Leak]
+
+pub fn opened(FixedArray[@transcripts.Action], Array[String]) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Ask {
+  verb : String
+  transcripts : String
+  inventory : String
+  workspace : String
+  runs : String
+  out : String
+  dir : String
+  prompt : String
+  scores : String
+  rule : String
+  write : Bool
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Leak {
+  record : Int32
+  name : String
+  what : String
+  why : String
+}
+
+// Type aliases
+
+// Traits

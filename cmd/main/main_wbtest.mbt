@@ -108,6 +108,8 @@ async test "every command refuses an option it does not take, exit 2" {
       ["decision", "unlog"],
       ["decision", "runs"],
       ["decision", "evidence"],
+      ["transcript", "actions"],
+      ["eval", "opens"],
       ["bench", "compare"],
       ["worktree", "inventory"],
       ["upstream", "diff"],

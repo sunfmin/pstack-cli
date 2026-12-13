@@ -18,6 +18,10 @@ pub(all) enum Request {
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   /// `pstack-cli upstream diff`.
   UpstreamDiff(checkout~ : String, rev~ : String)
+  /// `pstack-cli transcript actions`.
+  Transcript(@transcripts.Ask)
+  /// `pstack-cli eval opens|blind|blind-check|scorecard`.
+  Eval(@evals.Ask)
 }
 
 ///|
