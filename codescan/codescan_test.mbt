@@ -108,3 +108,23 @@ test "a package's pins are read from each lockfile's grammar" {
     ["\"left-pad@1.3.0\": \"patches/left-pad.patch\""],
   )
 }
+
+///|
+test "an enforcer is a path by a slash or a file's extension, not a dotfile's name" {
+  assert_true(@codescan.is_path("eslint.config.js"))
+  assert_true(@codescan.is_path("scripts/lint"))
+  assert_false(@codescan.is_path(".eslintrc"))
+  assert_false(@codescan.is_path("lint."))
+  assert_false(@codescan.is_path("cargo clippy"))
+}
+
+///|
+test "a Cargo.toml's patch is read only from its [patch] sections" {
+  assert_eq(
+    @codescan.declared_patches(
+      "Cargo.toml", "[dependencies]\nserde = \"1\"\n[patch.crates-io]\nserde = { path = \"../serde\" }\n[dev-dependencies]\nserde = \"1\"\n",
+      "serde",
+    ),
+    ["serde = { path = \"../serde\" }"],
+  )
+}

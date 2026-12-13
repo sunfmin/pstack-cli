@@ -1,0 +1,40 @@
+{
+  "tree": "00b92a62fa582aeacf06798e6ac79f8425fe1c33+a67ebf0b1fc447fd",
+  "picker": "codex:01a26e4c-2435-71c3-97bd-de72a0e6bd5b:default",
+  "author": "claude-code:1e4c4611-3c18-5872-b90e-8c40b38ea18c:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "clock/clock.mbt:5:17: replace ms >= 0L with true in iso [m-f23ab38fd4846ee4]",
+        "why": "A timestamp one millisecond before the epoch needs floor rounding, which ordinary post-epoch fixtures never exercise.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "recall/recall.mbt:178:8: replace by_time != 0 with true in newest_first [m-f461c967ce37eee0]",
+        "why": "Sorting fixtures with distinct modification times can pass even when equal timestamps lose their path tie-breaker.",
+        "outcome": "killed",
+        "first_outcome": "killed"
+      },
+      {
+        "name": "media/image.mbt:21:14: replace a.length() < b.length() with true in differing [m-fc6caced0b776b4b]",
+        "why": "Equal-sized images give the same count, while a shorter second buffer makes the comparison count pixels beyond the shared extent.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "changes/diff.mbt:160:31: replace + with - in git_header_path [m-46610bb14f0c37f6]",
+        "why": "The later file marker repairs the path in ordinary text diffs, so a mode-only change can expose the bad header offset.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "audit/coverage.mbt:666:23: replace !out[i].1.contains(a.path) with true in planned_commands [m-9351d16f31afa413]",
+        "why": "Repeated references to one planned command within a single skill can duplicate its path while leaving the command totals unchanged.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "added_lines": 23860
+}

@@ -101,6 +101,7 @@ async test "pr snapshot answers each PR's state, checks, review and comments fro
   assert_true(field_of(at(3), "checks").contains("\"failing\":[\"ci\"]"))
   assert_eq(field_of(at(3), "review"), "\"changes_requested\"")
   assert_true(field_of(at(0), "commits").contains("one"))
+  assert_eq(field_of(answer_of(out), "unchecked"), "[]")
   // one PR by --pr; one the file lacks; a missing file; not gh's JSON
   let (code, out, _) = run_with_path(
     ["pr", "snapshot", "--view", view, "--pr", "3"],
@@ -109,6 +110,10 @@ async test "pr snapshot answers each PR's state, checks, review and comments fro
   )
   assert_eq(code, 0)
   assert_true(out.contains("\"number\":3") && !out.contains("\"number\":1"))
+  assert_true(
+    field_of(answer_of(out), "unchecked").contains("no --trunk given"),
+    msg=out,
+  )
   let (code, _, _) = run_with_path(
     ["pr", "snapshot", "--view", view, "--pr", "9"],
     home,

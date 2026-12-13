@@ -31,3 +31,11 @@ test "a slide adds its subtitle and its new label words; a hold reads three word
   assert_eq(@media.segments([2.0, 1.0, 3.0], 0.5), [2.5, 2.0, 3.5])
   assert_eq(@media.runs([0, 0, -1, 1, 0, 0, 0], 2), [(4, 3), (3, 1)])
 }
+
+///|
+test "differing compares only the pixels both images hold" {
+  let a = Bytes::from_array([10, 10, 10, 255, 0, 0, 0, 255])
+  let b = Bytes::from_array([10, 10, 10, 255])
+  assert_eq(@media.differing(a, b, 0), 0)
+  assert_eq(@media.differing(b, a, 0), 0)
+}
