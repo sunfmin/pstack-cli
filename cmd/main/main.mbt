@@ -9,6 +9,7 @@ enum Command {
   Help
   Recall
   Decision
+  Bench
 }
 
 ///|
@@ -43,6 +44,7 @@ impl @help.Command for Command with fn help(self) {
       )
     Recall => recall_help()
     Decision => decision_help()
+    Bench => bench_help()
   }
 }
 
@@ -60,13 +62,14 @@ fn manual() -> @help.Help[Command] {
       #|
       #|Run `pstack-cli doctor` first on a new host.
     ),
-    commands=[Doctor, Help, Recall, Decision],
+    commands=[Doctor, Help, Recall, Decision, Bench],
   )
   .table("refusal", @core.Refusal::all())
   .constant("snippet_width", @recall.snippet_width)
   .constant("max_snippets", @recall.max_snippets)
   .constant("max_days", @recall.max_days)
   .constant("default_limit", @recall.default_limit)
+  .constant("min_runs", @bench.min_runs)
   |> skill_topics
 }
 
@@ -123,6 +126,7 @@ async fn main {
     Run(Help, args) => help(manual, args)
     Run(Recall, args) => carry(recall_request(args))
     Run(Decision, args) => carry(decision_request(args))
+    Run(Bench, args) => carry(bench_request(args))
   }
 }
 

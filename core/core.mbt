@@ -12,6 +12,8 @@ pub(all) enum Request {
   RecallSearch(@recall.Query)
   /// `pstack-cli decision log|check|unlog`.
   Decision(@decisions.Ask)
+  /// `pstack-cli bench compare`: the runs file's path.
+  BenchCompare(runs~ : String)
 }
 
 ///|

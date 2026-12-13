@@ -7,6 +7,8 @@ pub impl ToJson for Request with fn to_json(self) {
     RecallSearch(query) =>
       with_command("recall", "search", ToJson::to_json(query))
     Decision(ask) => with_command("decision", ask.verb, ToJson::to_json(ask))
+    BenchCompare(runs~) =>
+      { "command": "bench", "verb": "compare", "runs": ToJson::to_json(runs) }
   }
 }
 
@@ -21,6 +23,7 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       RecallSearch(
         @json.from_json(Json::object(without_command(object)), path~),
       )
+    "bench" if object.get("runs") is Some(String(runs)) => BenchCompare(runs~)
     "decision" => {
       let fields = without_command(object)
       if object.get("verb") is Some(verb) {

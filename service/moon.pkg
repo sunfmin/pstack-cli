@@ -2,10 +2,12 @@
 // and does it.
 import {
   "pstack-cli/core",
+  "pstack-cli/bench",
   "pstack-cli/clock",
   "pstack-cli/decisions",
   "pstack-cli/recall",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
+  "moonbitlang/core/json",
 }

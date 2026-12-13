@@ -7,6 +7,7 @@ pub async fn handle(request : @core.Request) -> @core.Answer {
     Doctor => Doctor(findings=[])
     RecallSearch(query) => @core.Answer::report(recall_search(query))
     Decision(ask) => decision(ask)
+    BenchCompare(runs~) => bench_compare(runs)
   }
 }
 

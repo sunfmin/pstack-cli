@@ -75,6 +75,7 @@ pub(all) enum Request {
   Doctor
   RecallSearch(@recall.Query)
   Decision(@decisions.Ask)
+  BenchCompare(runs~ : String)
 }
 pub impl @json.FromJson for Request
 pub impl @json.ToJson for Request
