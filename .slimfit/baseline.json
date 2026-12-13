@@ -20,6 +20,16 @@
     }
   ],
   "kept": [],
+  "kept_files": [
+    {
+      "suite": "moonbit",
+      "file": "audit/audit.mbt",
+      "prod_lines": 5538,
+      "commits_90d": 23,
+      "commits_total": 23,
+      "reason": "data, not a shallow module: the one audits table, an entry per upstream skill's steps, read through coverage.mbt's few functions; its size and churn are that table growing as each command lands"
+    }
+  ],
   "kept_spans": [
     {
       "suite": "moonbit",
