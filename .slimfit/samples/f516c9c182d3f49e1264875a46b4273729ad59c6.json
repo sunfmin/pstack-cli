@@ -1,0 +1,29 @@
+{
+  "tip": "f516c9c182d3f49e1264875a46b4273729ad59c6",
+  "from": "de22290f833edc74575bdd8d6ffe728d9620fcc0",
+  "pool": 119,
+  "drawn": {
+    "moonbit": [
+      {
+        "name": "bench/ranksum.mbt:153:8: replace (delta - 1.0).abs() < 1.0e-16 with true in erfc [m-bc33d0e3ad554e3a]",
+        "outcome": "killed"
+      },
+      {
+        "name": "bench/ranksum.mbt:70:25: replace && with || in rank_sum [m-066d937906317876]",
+        "outcome": "killed"
+      },
+      {
+        "name": "bench/ranksum.mbt:166:44: replace == with != in Runs::rank_sum [m-c88c866cc7d65593]",
+        "outcome": "killed"
+      },
+      {
+        "name": "bench/ranksum.mbt:131:16: replace > with < in erfc [m-9fead814496bfcb8]",
+        "outcome": "killed"
+      },
+      {
+        "name": "audit/coverage.mbt:825:56: replace == with != in report [m-6e8c237b855b4947]",
+        "outcome": "killed"
+      }
+    ]
+  }
+}
