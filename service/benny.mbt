@@ -126,6 +126,12 @@ async fn read_json(path : String, what : String) -> Json raise Refuse {
 /// `bad_input`.
 async fn read_config(path : String) -> Json raise Refuse {
   let text = read_file(path, "configuration")
+  parse_config(path, text)
+}
+
+///|
+/// The configuration `text` read from `path`, as JSON, refused `bad_input`.
+fn parse_config(path : String, text : String) -> Json raise Refuse {
   @benny.parse_yaml(text) catch {
     Bad(why) =>
       raise Refuse(
@@ -160,7 +166,7 @@ async fn config_check(ask : @benny.Ask, target : String) -> @core.Answer {
     let text = read_file(ask.config, "configuration") catch {
       Refuse(a) => return a
     }
-    let config = read_config(ask.config) catch { Refuse(a) => return a }
+    let config = parse_config(ask.config, text) catch { Refuse(a) => return a }
     findings.push_iter(@benny.config_findings(config).iter())
     let map = @benny.text_at(config, "control.feature_map_path")
     if map != "" && !@benny.placeholder(map) && !@fs.exists(under(target, map)) {
@@ -227,14 +233,26 @@ fn undo_created(paths : Array[String]) -> Json {
   if paths.is_empty() {
     Json::null()
   } else {
-    Json::array([js("rm -- " + paths.map(@benny.shell_quote).join(" "))])
+    Json::array([js("rm -- " + paths.map(@decisions.shell_quote).join(" "))])
   }
 }
 
 ///|
-/// Writes `text` at `path` whole, its directory made first.
-async fn put_file(path : String, text : String) -> Unit {
-  write_whole(path, text)
+/// The paths of `files`, each written whole with `write`, else none: what
+/// a write makes, or would make. Refuses `write_failed` at the first that
+/// fails.
+async fn create_all(
+  files : Array[(String, String)],
+  write : Bool,
+) -> Array[String] raise Refuse {
+  for f in files {
+    if write {
+      write_whole(f.0, f.1) catch {
+        e => raise Refuse(write_failed(f.0, e))
+      }
+    }
+  }
+  files.map(f => f.0)
 }
 
 ///|
@@ -251,7 +269,7 @@ async fn config_init(ask : @benny.Ask, target : String) -> @core.Answer {
     )
   }
   let files = []
-  let created = []
+  let fresh = []
   for copy in @benny.config_copies(ask.with_routing) {
     let path = "\{dir}/\{copy.1}"
     let there = @fs.exists(path)
@@ -262,15 +280,11 @@ async fn config_init(ask : @benny.Ask, target : String) -> @core.Answer {
         "state": js(if there { "kept" } else { "new" }),
       }),
     )
-    if !there && ask.write {
-      put_file(path, @benny.pack_file(copy.0).unwrap_or("")) catch {
-        e => return write_failed(path, e)
-      }
-      created.push(path)
-    } else if !there {
-      created.push(path)
+    if !there {
+      fresh.push((path, @benny.pack_file(copy.0).unwrap_or("")))
     }
   }
+  let created = create_all(fresh, ask.write) catch { Refuse(a) => return a }
   @core.Answer::report({
     "dir": js(dir),
     "files": Json::array(files),
@@ -286,8 +300,9 @@ async fn config_init(ask : @benny.Ask, target : String) -> @core.Answer {
 async fn pack_sync(ask : @benny.Ask, target : String) -> @core.Answer {
   let dest = under(target, @benny.pack_destination)
   let root = dest.trim_end(chars="/").to_owned()
+  let pack = @benny.pack()
   let theirs : Map[String, String?] = Map([])
-  for f in @benny.pack() {
+  for f in pack {
     let path = dest + f.0
     theirs[f.0] = if @fs.exists(path) {
       Some(@fs.read_text(path) catch { _ => "\u{FFFD}not text" })
@@ -295,18 +310,18 @@ async fn pack_sync(ask : @benny.Ask, target : String) -> @core.Answer {
       None
     }
   }
-  let compared = @benny.compare(p => theirs.get(p).unwrap_or(None))
+  let compared = @benny.compare(pack, p => theirs.get(p).unwrap_or(None))
   let only = []
   if @fs.exists(dest) {
-    let pack = @benny.pack().map(f => f.0)
-    @fs.walk(root, async fn(dir, names) {
-      for name in names {
+    let names = pack.map(f => f.0)
+    @fs.walk(root, async fn(dir, entries) {
+      for name in entries {
         let path = "\{dir}/\{name}"
         if (@fs.kind(path) catch { _ => @fs.FileKind::Regular }) is Directory {
           continue
         }
         let rel = path[root.length() + 1:].to_owned()
-        if !pack.contains(rel) {
+        if !names.contains(rel) {
           only.push(rel)
         }
       }
@@ -315,18 +330,13 @@ async fn pack_sync(ask : @benny.Ask, target : String) -> @core.Answer {
     }
     only.sort()
   }
-  let created = []
-  for c in compared {
+  let fresh = []
+  for i, c in compared {
     if c.state == "new" {
-      let path = dest + c.path
-      if ask.write {
-        put_file(path, @benny.pack_file(c.path).unwrap_or("")) catch {
-          e => return write_failed(path, e)
-        }
-      }
-      created.push(path)
+      fresh.push((dest + c.path, pack[i].1))
     }
   }
+  let created = create_all(fresh, ask.write) catch { Refuse(a) => return a }
   @core.Answer::report({
     "destination": js(dest),
     "files": js(compared),
@@ -376,7 +386,7 @@ async fn settings_enable(ask : @benny.Ask, target : String) -> @core.Answer {
     } else if there {
       Json::array([
         js(
-          "printf '%s' \{@benny.shell_quote(before)} > \{@benny.shell_quote(path)}",
+          "printf '%s' \{@decisions.shell_quote(before)} > \{@decisions.shell_quote(path)}",
         ),
       ])
     } else {
@@ -397,13 +407,7 @@ async fn committed(ask : @benny.Ask, target : String) -> @core.Answer {
       "pass `--target` the repository the automations run in",
     )
   }
-  if git_out(target, [
-      "rev-parse",
-      "--verify",
-      "--quiet",
-      "\{ask.branch}^{commit}",
-    ]) ==
-    "" {
+  if commit_of(target, ask.branch) == "" {
     return @core.Answer::refuse(
       NotFound,
       "no branch `\{ask.branch}` in `\{target}`",
@@ -621,6 +625,12 @@ async fn artifacts_check(ask : @benny.Ask, target : String) -> @core.Answer {
 }
 
 ///|
+/// The commit `rev` names in `repo`, by `git rev-parse`; empty when none.
+async fn commit_of(repo : String, rev : String) -> String raise Missing {
+  git_out(repo, ["rev-parse", "--verify", "--quiet", "\{rev}^{commit}"])
+}
+
+///|
 /// `fix revisions`: the baseline and patched revisions of a fix, by `git
 /// rev-parse` and `git merge-base` on local refs: a merged commit's parent
 /// and itself, or a pull request's merge base with its head and the head.
@@ -642,9 +652,6 @@ async fn fix_revisions(
       "pass `--repo` the repository's path, or run it inside one",
     )
   }
-  let resolve = async fn(rev : String) raise Missing {
-    git_out(repo, ["rev-parse", "--verify", "--quiet", "\{rev}^{commit}"])
-  }
   let not_found = fn(rev : String) {
     @core.Answer::refuse(
       NotFound,
@@ -653,11 +660,11 @@ async fn fix_revisions(
     )
   }
   if commit != "" {
-    let patched = resolve(commit)
+    let patched = commit_of(repo, commit)
     if patched == "" {
       return not_found(commit)
     }
-    let baseline = resolve("\{patched}^1")
+    let baseline = commit_of(repo, "\{patched}^1")
     if baseline == "" {
       return bad(
         "`\{commit}` has no parent: there is no revision before it",
@@ -670,11 +677,11 @@ async fn fix_revisions(
       "patched": js(patched),
     })
   }
-  let base_sha = resolve(base)
+  let base_sha = commit_of(repo, base)
   if base_sha == "" {
     return not_found(base)
   }
-  let head_sha = resolve(head)
+  let head_sha = commit_of(repo, head)
   if head_sha == "" {
     return not_found(head)
   }

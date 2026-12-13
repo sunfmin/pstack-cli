@@ -159,36 +159,33 @@ pub fn enable_pstack(before : String) -> Merge raise Bad {
       let at = toks[open].end
       splice(at, at, if entries.is_empty() { text } else { text + "," })
     }
-    let top = members(chars, toks, 0)
-    match top.search_by(m => m.0 == "plugins") {
-      None =>
-        insert(0, top, "\n\t\"plugins\": { \"pstack\": { \"enabled\": true } }")
-      Some(p) => {
-        let open = top[p].1
-        if toks[open].kind != '{' {
-          raise Bad("`plugins` is not an object")
+    // each key down the path: inserted where missing, its value replaced at
+    // the end
+    let keys = ["plugins", "pstack", "enabled"]
+    let missing = [
+      "\n\t\"plugins\": { \"pstack\": { \"enabled\": true } }", " \"pstack\": { \"enabled\": true }",
+      " \"enabled\": true",
+    ]
+    let mut open = 0
+    let mut merged = ""
+    for i, key in keys {
+      if toks[open].kind != '{' {
+        raise Bad("`\{keys[:i].to_owned().join(".")}` is not an object")
+      }
+      let entries = members(chars, toks, open)
+      match entries.search_by(m => m.0 == key) {
+        None => {
+          merged = insert(open, entries, missing[i])
+          break
         }
-        let plugins = members(chars, toks, open)
-        match plugins.search_by(m => m.0 == "pstack") {
-          None => insert(open, plugins, " \"pstack\": { \"enabled\": true }")
-          Some(q) => {
-            let open = plugins[q].1
-            if toks[open].kind != '{' {
-              raise Bad("`plugins.pstack` is not an object")
-            }
-            let pstack = members(chars, toks, open)
-            match pstack.search_by(m => m.0 == "enabled") {
-              None => insert(open, pstack, " \"enabled\": true")
-              Some(e) => {
-                let v = pstack[e].1
-                let end = toks[skip(toks, v) - 1].end
-                splice(toks[v].start, end, "true")
-              }
-            }
-          }
+        Some(e) if i == keys.length() - 1 => {
+          let v = entries[e].1
+          merged = splice(toks[v].start, toks[skip(toks, v) - 1].end, "true")
         }
+        Some(e) => open = entries[e].1
       }
     }
+    merged
   }
   if !(lookup(strict(after), "plugins.pstack.enabled") is Some(True)) {
     raise Bad("the merged settings do not hold `plugins.pstack.enabled: true`")

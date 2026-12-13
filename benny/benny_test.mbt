@@ -273,7 +273,7 @@ test "the pack carries every Benny file, and compare names each one's state" {
   let pack = @benny.pack()
   assert_eq(pack.length(), 12)
   assert_true(pack.iter().any(f => f.0 == "FOR_AGENTS.md"))
-  let states = @benny.compare(path => {
+  let states = @benny.compare(pack, path => {
     if path == "FOR_AGENTS.md" {
       Some("edited")
     } else if path == "README.md" {

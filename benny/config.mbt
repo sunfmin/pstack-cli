@@ -172,7 +172,7 @@ pub fn token_lines(text : String) -> Array[Int32] {
   for line in text.split("\n") {
     number += 1
     let line = line.to_owned()
-    if token_shapes.iter().any(shape => token_at(line, shape)) {
+    if tokenish(line) {
       out.push(number)
     }
   }
@@ -180,10 +180,10 @@ pub fn token_lines(text : String) -> Array[Int32] {
 }
 
 ///|
-/// Whether `line` holds `shape` at a word's start with at least eight
-/// characters after it, so `task-sk-1` and a bare `xoxb-` are not tokens; or a
-/// private key's armour.
-fn token_at(line : String, shape : String) -> Bool {
+/// Whether a word of `line` starts with a token shape and has at least
+/// eight characters after it, so `task-sk-1` and a bare `xoxb-` are not
+/// tokens; or `line` holds a private key's armour.
+fn tokenish(line : String) -> Bool {
   if line.contains("-----BEGIN") && line.contains("PRIVATE KEY") {
     return true
   }
@@ -204,7 +204,13 @@ fn token_at(line : String, shape : String) -> Bool {
     }
   }
   words.push(word.to_string())
-  words.iter().any(w => w.has_prefix(shape) && w.length() >= shape.length() + 8)
+  words
+  .iter()
+  .any(w => {
+    token_shapes
+    .iter()
+    .any(shape => w.has_prefix(shape) && w.length() >= shape.length() + 8)
+  })
 }
 
 ///|

@@ -97,50 +97,34 @@ fn benny_help() -> @help.CommandHelp {
 }
 
 ///|
-/// What each verb needs given, by option, beside its action.
-let benny_needs : FixedArray[(String, FixedArray[String])] = [
-  ("config init", ["target"]),
-  ("coords", ["trigger", "config"]),
-  ("verdict", ["thread", "config", "thread-ts"]),
-  ("marker", ["config", "kind"]),
-  ("pack sync", ["target"]),
-  ("settings enable", ["target"]),
-  ("prompt render", ["config", "kind"]),
-  ("committed", ["target", "branch", "config"]),
-  ("artifacts prune", ["config"]),
-  ("artifacts check", ["config"]),
-]
-
-///|
 /// `benny`'s request, or the refusal naming each fault.
 fn benny_request(
   args : @argparse.Matches,
 ) -> Result[@core.Request, @core.Answer] {
   let verb = value(args, "verb")
   let action = value(args, "action")
-  let actions = match @benny.verbs.iter().find_first(v => v.0 == verb) {
-    Some(v) => v.1
-    None => []
-  }
+  let name = if action == "" { verb } else { "\{verb} \{action}" }
   let usage = []
-  if actions.is_empty() && action != "" {
-    usage.push("`benny \{verb}` takes no action, and was given `\{action}`")
-  } else if !actions.is_empty() && !actions.contains(action) {
-    usage.push(
-      "`benny \{verb}` takes one of: \{actions.iter().map(a => "`\{a}`").collect().join(", ")}",
-    )
-  }
-  let command = if action == "" { verb } else { "\{verb} \{action}" }
-  for need in benny_needs {
-    if need.0 == command {
-      for option in need.1 {
+  match @benny.commands.iter().find_first(c => c.0 == verb && c.1 == action) {
+    Some((_, _, needs)) =>
+      for option in needs {
         if value(args, option) == "" {
-          usage.push("`benny \{command}` takes `--\{option}`")
+          usage.push("`benny \{name}` takes `--\{option}`")
         }
       }
+    None => {
+      let actions = @benny.commands
+        .iter()
+        .filter(c => c.0 == verb)
+        .map(c => if c.1 == "" { "none" } else { "`\{c.1}`" })
+        .collect()
+      usage.push(
+        "`benny \{verb}` takes as its action: \{actions.join(", ")}; it was given `\{action}`",
+      )
     }
   }
-  if command == "config check" &&
+  if verb == "config" &&
+    action == "check" &&
     value(args, "config") == "" &&
     value(args, "routing") == "" &&
     values(args, "prompt").is_empty() {
@@ -152,14 +136,12 @@ fn benny_request(
     return Err(@core.Answer::usage(usage.join("; ")))
   }
   let kind = value(args, "kind")
-  let kinds = if verb == "prompt" {
-    ["triage", "reproduce"]
-  } else {
-    ["bug", "performance", "other"]
-  }
+  let kinds = if verb == "prompt" { @benny.prompt_kinds } else { @benny.kinds }
   if (verb == "prompt" || verb == "marker") && !kinds.contains(kind) {
     return Err(
-      bad_input(["`--kind \{kind}` is not one of \{kinds.join(", ")}"]),
+      bad_input([
+        "`--kind \{kind}` is not one of \{kinds.iter().collect().join(", ")}",
+      ]),
     )
   }
   let flag = fn(name : String) { args.flags.get(name).unwrap_or(false) }

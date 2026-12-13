@@ -32,21 +32,19 @@ pub(all) struct Ask {
 }
 
 ///|
-/// The verbs `benny` takes, each with its actions; none for a verb without.
-pub let verbs : FixedArray[(String, FixedArray[String])] = [
-  ("config", ["check", "init"]),
-  ("coords", []),
-  ("verdict", []),
-  ("marker", []),
-  ("pack", ["sync"]),
-  ("settings", ["enable"]),
-  ("prompt", ["render"]),
-  ("committed", []),
-  ("artifacts", ["prune", "check"]),
+/// Every command `benny` takes, by its verb and action, with the options it
+/// cannot go without; `config check` needs one of `--config`, `--routing`
+/// and `--prompt`.
+pub let commands : FixedArray[(String, String, FixedArray[String])] = [
+  ("config", "check", []),
+  ("config", "init", ["target"]),
+  ("coords", "", ["trigger", "config"]),
+  ("verdict", "", ["thread", "config", "thread-ts"]),
+  ("marker", "", ["config", "kind"]),
+  ("pack", "sync", ["target"]),
+  ("settings", "enable", ["target"]),
+  ("prompt", "render", ["config", "kind"]),
+  ("committed", "", ["target", "branch", "config"]),
+  ("artifacts", "prune", ["config"]),
+  ("artifacts", "check", ["config"]),
 ]
-
-///|
-/// `arg` quoted for a POSIX shell, so an `undo` line runs as written.
-pub fn shell_quote(arg : String) -> String {
-  "'" + arg.replace_all(old="'", new="'\\''") + "'"
-}

@@ -29,10 +29,13 @@ pub(all) struct Compared {
 }
 
 ///|
-/// How each pack file stands against what the destination holds at that
+/// How each file of `pack` stands against what the destination holds at that
 /// path (`None` when nothing).
-pub fn compare(theirs : (String) -> String?) -> Array[Compared] {
-  pack().map(f => {
+pub fn compare(
+  pack : Array[(String, String)],
+  theirs : (String) -> String?,
+) -> Array[Compared] {
+  pack.map(f => {
     let state = match theirs(f.0) {
       None => "new"
       Some(text) => if text == f.1 { "identical" } else { "differing" }
@@ -80,6 +83,10 @@ pub let run_slots : FixedArray[String] = [
 ]
 
 ///|
+/// The prompts there are templates for.
+pub let prompt_kinds : FixedArray[String] = ["triage", "reproduce"]
+
+///|
 /// The live prompt of `kind` (`triage` or `reproduce`): its template with
 /// `{{BENNY_CONFIG_PATH}}` the configuration's repository-relative path and
 /// `{{SLACK_CHANNEL_ID}}` the configured source channel. Raises `Bad` for
@@ -91,11 +98,10 @@ pub fn prompt(
   config : Json,
   config_path : String,
 ) -> String raise Bad {
-  let template = match kind {
-    "triage" => "templates/triage-automation-prompt.md"
-    "reproduce" => "templates/reproduce-automation-prompt.md"
-    _ => raise Bad("`\{kind}` is no prompt: triage or reproduce")
+  if !prompt_kinds.contains(kind) {
+    raise Bad("`\{kind}` is no prompt: triage or reproduce")
   }
+  let template = "templates/\{kind}-automation-prompt.md"
   if config_path.has_prefix("/") ||
     config_path.has_prefix("~") ||
     config_path.contains("..") {

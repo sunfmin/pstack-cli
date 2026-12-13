@@ -9,7 +9,9 @@ import {
 // Values
 pub let capture_extensions : FixedArray[String]
 
-pub fn compare((String) -> String?) -> Array[Compared]
+pub let commands : FixedArray[(String, String, FixedArray[String])]
+
+pub fn compare(Array[(String, String)], (String) -> String?) -> Array[Compared]
 
 pub fn config_copies(Bool) -> Array[(String, String)]
 
@@ -47,13 +49,13 @@ pub fn placeholder(String) -> Bool
 
 pub fn prompt(String, @json.Json, String) -> String raise Bad
 
+pub let prompt_kinds : FixedArray[String]
+
 pub let required : FixedArray[(String, String)]
 
 pub fn routing_findings(String) -> Array[Finding] raise Bad
 
 pub let run_slots : FixedArray[String]
-
-pub fn shell_quote(String) -> String
 
 pub fn strict(String) -> @json.Json raise Bad
 
@@ -62,8 +64,6 @@ pub fn text_at(@json.Json, String) -> String
 pub fn token_lines(String) -> Array[Int32]
 
 pub let token_shapes : FixedArray[String]
-
-pub let verbs : FixedArray[(String, FixedArray[String])]
 
 pub fn verdict(@json.Json, @json.Json, String) -> Verdict raise Bad
 
