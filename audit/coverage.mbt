@@ -162,11 +162,12 @@ pub let min_reason : Int32 = 20
 /// topic that does not (dangling), a command with no test (untested), an
 /// audit with no step or a reason too short to say anything (empty).
 /// `parses` says whether the binary's parser takes a command's words;
-/// `topic` whether a help topic exists; `tests` is every test's name.
+/// `topic` whether a help topic exists; `tests` is every test's name, or
+/// `None` to leave test names unchecked, where no test list is at hand.
 pub fn faults(
   audits : FixedArray[Audit],
   skills : Array[@catalog.Skill],
-  tests : Array[String],
+  tests : Array[String]?,
   parses : (Array[String]) -> Bool,
   topic : (String) -> Bool,
 ) -> Array[String] {
@@ -218,7 +219,7 @@ pub fn faults(
             out.push("untested: `\{a.path}`: `\{command}` has no test")
           }
           for t in named {
-            if !tests.contains(t) {
+            if tests is Some(tests) && !tests.contains(t) {
               out.push(
                 "dangling: `\{command}` names the test `\{t}`, which does not exist",
               )

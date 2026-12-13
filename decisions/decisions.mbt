@@ -98,7 +98,7 @@ pub fn may_cut(text : String, size : Int32, tail : String) -> Bool {
 
 ///|
 /// What `decision check` finds in a log, at a line counted from 1.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct Finding {
   line : Int32
   finding : String
@@ -108,7 +108,7 @@ pub(all) struct Finding {
 ///|
 /// One run's stretch of rows: from a `start` row (or the first row) to the
 /// row before the next `start`, by line, with its first and last `ts`.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct Run {
   first_line : Int32
   last_line : Int32
@@ -195,8 +195,10 @@ pub fn check(text : String) -> Checked {
     match current {
       Some(run) if cells[1] != "start" =>
         current = Some({ ..run, last_line: n, last_ts: cells[0], })
-      Some(run) => {
-        runs.push(run)
+      _ => {
+        if current is Some(run) {
+          runs.push(run)
+        }
         current = Some({
           first_line: n,
           last_line: n,
@@ -204,13 +206,6 @@ pub fn check(text : String) -> Checked {
           last_ts: cells[0],
         })
       }
-      None =>
-        current = Some({
-          first_line: n,
-          last_line: n,
-          first_ts: cells[0],
-          last_ts: cells[0],
-        })
     }
   }
   if current is Some(run) {

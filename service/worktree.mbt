@@ -5,17 +5,6 @@
 async fn worktree_inventory(
   repo : String,
   base : String,
-  prs : String,
-) -> @core.Answer {
-  worktree_inventory_or_missing(repo, base, prs) catch {
-    Missing(p) => missing(p)
-  }
-}
-
-///|
-async fn worktree_inventory_or_missing(
-  repo : String,
-  base : String,
   prs_path : String,
 ) -> @core.Answer raise Missing {
   if git_out(repo, ["rev-parse", "--git-dir"]) == "" {

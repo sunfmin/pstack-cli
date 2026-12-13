@@ -3,6 +3,16 @@
 /// It reads the machine it runs on, the caller's: each command's help says
 /// what.
 pub async fn handle(request : @core.Request) -> @core.Answer {
+  answer(request) catch {
+    Missing(program) => missing(program)
+    e => raise e
+  }
+}
+
+///|
+/// `handle`'s dispatch; a program a command runs that is not on `PATH`
+/// raises `Missing`, refused once, in `handle`.
+async fn answer(request : @core.Request) -> @core.Answer {
   match request {
     Doctor => doctor()
     RecallSearch(query) => @core.Answer::report(recall_search(query))

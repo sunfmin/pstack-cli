@@ -10,7 +10,7 @@ pub let max_snippets : Int32 = 5
 ///|
 /// One place a transcript names the topic: the record's line number from 1,
 /// who wrote it where the record says, and the text around the match.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct Snippet {
   record : Int32
   role : String

@@ -28,10 +28,10 @@ fn coverage_help() -> @help.CommandHelp {
 ///|
 /// Every fault in the audit, the command lines parsed by this binary's own
 /// parser and the help topics looked up in its manual. `tests` is every test's
-/// name, or none to leave tests unchecked, as the gate checks them.
+/// name, or `None` to leave them unchecked, as the gate checks them.
 fn coverage_faults(
   manual : @help.Help[Command],
-  tests : Array[String],
+  tests : Array[String]?,
 ) -> Array[String] {
   let topic = fn(name : String) {
     (Some(manual.topic_help(name)) catch { _ => None }) is Some(_) ||
@@ -42,16 +42,5 @@ fn coverage_faults(
     let filled = words.map(w => if w.contains("<") { "x" } else { w })
     manual.parse(filled) is Run(_, _)
   }
-  let faults = @audit.faults(
-    @audit.audits,
-    @catalog.skills(),
-    tests,
-    parses,
-    topic,
-  )
-  if tests.length() == 0 {
-    faults.filter(f => !f.contains("names the test"))
-  } else {
-    faults
-  }
+  @audit.faults(@audit.audits, @catalog.skills(), tests, parses, topic)
 }

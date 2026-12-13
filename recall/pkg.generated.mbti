@@ -85,7 +85,7 @@ pub(all) struct Plan {
   in_scope : Int32
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Query {
   workspace : String
   harnesses : FixedArray[Harness]
@@ -95,7 +95,6 @@ pub(all) struct Query {
   limit : Int32
 }
 pub impl @json.FromJson for Query
-pub impl @json.ToJson for Query
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Scan {
@@ -120,14 +119,14 @@ pub(all) struct Skipped {
   malformed : Int32
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Snippet {
   record : Int32
   role : String
   text : String
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Source {
   harness : Harness
   root : String

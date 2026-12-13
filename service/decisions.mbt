@@ -9,31 +9,8 @@ async fn decision(ask : @decisions.Ask) -> @core.Answer {
       @core.Answer::report({
         "log": js(ask.log),
         "rows": js(checked.rows),
-        "findings": Json::array(
-          checked.findings
-          .iter()
-          .map(f => {
-            Json::object({
-              "line": js(f.line),
-              "finding": js(f.finding),
-              "fix": js(f.fix),
-            })
-          })
-          .collect(),
-        ),
-        "runs": Json::array(
-          checked.runs
-          .iter()
-          .map(r => {
-            Json::object({
-              "first_line": js(r.first_line),
-              "last_line": js(r.last_line),
-              "first_ts": js(r.first_ts),
-              "last_ts": js(r.last_ts),
-            })
-          })
-          .collect(),
-        ),
+        "findings": js(checked.findings),
+        "runs": js(checked.runs),
       })
     }
     "log" => {

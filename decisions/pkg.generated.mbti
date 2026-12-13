@@ -60,14 +60,14 @@ pub(all) struct Checked {
   runs : FixedArray[Run]
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Finding {
   line : Int32
   finding : String
   fix : String
 }
 
-#derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) struct Run {
   first_line : Int32
   last_line : Int32

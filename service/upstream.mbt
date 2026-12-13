@@ -7,9 +7,7 @@ async fn upstream_diff(checkout : String, rev : String) -> @core.Answer {
     "--verify",
     "--quiet",
     "\{rev}^{commit}",
-  ]) catch {
-    Missing(p) => return missing(p)
-  }
+  ])
   if resolved == "" {
     return @core.Answer::refuse(
       NotFound,
@@ -19,9 +17,7 @@ async fn upstream_diff(checkout : String, rev : String) -> @core.Answer {
   }
   let listing = git_out(checkout, [
     "ls-tree", "-r", resolved, "--", "skills", "automations", "agents", "LICENSE",
-  ]) catch {
-    Missing(p) => return missing(p)
-  }
+  ])
   let theirs = []
   for line in listing.split("\n") {
     let line = line.to_owned()

@@ -26,19 +26,9 @@ async fn test_names() -> Array[String] {
 ///|
 async test "help answers every skill as a topic, and each supporting document, offline" {
   let home = @fs.tmpdir(prefix="pstack-help-")
-  let exe = binary()
   for skill in @catalog.skills() {
-    let ran = @process.run(
-      exe,
-      ["help", skill.name()],
-      inherit_env=false,
-      extra_env={ "HOME": home, "PATH": "/nonexistent" },
-      stdout=Collect,
-      stderr=Collect,
-      accepted_exit_code=_ => true,
-    )
-    assert_eq(ran.exit_code, 0, msg=skill.name())
-    let out = ran.stdout_text()
+    let (code, out, _) = run_isolated(["help", skill.name()], home)
+    assert_eq(code, 0, msg=skill.name())
     assert_true(
       out.has_prefix("# `pstack-cli help \{skill.name()}`"),
       msg=skill.name(),
@@ -70,7 +60,7 @@ async test "help answers every skill as a topic, and each supporting document, o
 async test "coverage reports every skill's steps, and the audit has no fault" {
   let tests = test_names()
   assert_true(tests.length() > 40)
-  assert_eq(coverage_faults(manual(), tests), [])
+  assert_eq(coverage_faults(manual(), Some(tests)), [])
   let (code, out, err) = run_isolated(
     ["coverage"],
     @fs.tmpdir(prefix="pstack-cov-"),
@@ -114,7 +104,7 @@ async test "a fault introduced into the inventory is found" {
     @audit.faults(
       FixedArray::from_array(audits),
       @catalog.skills(),
-      tests,
+      Some(tests),
       parses,
       topic,
     )

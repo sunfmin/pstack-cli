@@ -12,7 +12,7 @@ fn recall_help() -> @help.CommandHelp {
       #|It answers the sessions newest first by modification time (never by name), each with its harness, id, path, `mtime`, records read, malformed records, matches of the topic (case ignored), and at most {const:max_snippets} snippets of at most {const:snippet_width} characters around a match, each naming its record's line and role. A session with no match is left out and counted. It never names another workspace's transcript: what it skipped is counts only.
       #|
       #|```json
-      #|{"scope": {"workspace": "/w/proj", "harnesses": ["codex", "claude-code", "pi", "cursor"], "days": 7, "topic": "auth", "excluded_sessions": [], "limit": 20},
+      #|{"scope": {"workspace": "/w/proj", "harnesses": ["codex", "claude-code", "pi", "cursor"], "days": 7, "topic": "auth", "exclude": [], "limit": 20},
       #| "sources": [{"harness": "codex", "root": "/home/u/.codex/sessions", "present": true}],
       #| "sessions": [{"harness": "codex", "id": "0199…", "path": "/home/u/.codex/sessions/2026/05/24/rollout-….jsonl", "mtime": "2026-05-24T09:02:00Z", "records": 120, "malformed_records": 0, "matches": 3, "snippets": [{"record": 4, "role": "user", "text": "…the auth flow…"}]}],
       #| "in_scope": 1, "truncated": false,

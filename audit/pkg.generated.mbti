@@ -16,7 +16,7 @@ pub fn command_of(String) -> String
 
 pub let command_tests : FixedArray[(String, FixedArray[String])]
 
-pub fn faults(FixedArray[Audit], Array[@catalog.Skill], Array[String], (Array[String]) -> Bool, (String) -> Bool) -> Array[String]
+pub fn faults(FixedArray[Audit], Array[@catalog.Skill], Array[String]?, (Array[String]) -> Bool, (String) -> Bool) -> Array[String]
 
 pub let min_reason : Int32
 

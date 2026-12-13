@@ -1,7 +1,7 @@
 ///|
 /// What `recall search` is asked: whose transcripts, which harnesses, how far
 /// back, about what, and which sessions to leave out.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct Query {
   workspace : String
   harnesses : FixedArray[Harness]
@@ -115,7 +115,7 @@ pub fn stem(path : String) -> String {
 
 ///|
 /// A harness's root, as the search found it.
-#derive(Eq, Debug)
+#derive(Eq, Debug, ToJson)
 pub(all) struct Source {
   harness : Harness
   root : String
@@ -154,16 +154,6 @@ pub impl ToJson for Found with fn to_json(self) {
     .filter(s => q.topic == "" || s.scan.matches > 0)
     .map(s => {
       let c = s.candidate
-      let snippets : Array[Json] = s.scan.snippets
-        .iter()
-        .map(n => {
-          Json::object({
-            "record": js(n.record),
-            "role": js(n.role),
-            "text": js(n.text),
-          })
-        })
-        .collect()
       Json::object({
         "harness": js(c.harness),
         "id": js(c.id),
@@ -172,7 +162,7 @@ pub impl ToJson for Found with fn to_json(self) {
         "records": js(s.scan.records),
         "malformed_records": js(s.scan.malformed),
         "matches": js(s.scan.matches),
-        "snippets": Json::array(snippets),
+        "snippets": js(s.scan.snippets),
       })
     })
     .collect()
@@ -182,28 +172,8 @@ pub impl ToJson for Found with fn to_json(self) {
     .count()
   let k = self.plan.skipped
   {
-    "scope": {
-      "workspace": js(q.workspace),
-      "harnesses": Json::array(q.harnesses.iter().map(h => js(h)).collect()),
-      "days": js(q.days),
-      "topic": js(q.topic),
-      "excluded_sessions": Json::array(
-        q.exclude.iter().map(x => js(x)).collect(),
-      ),
-      "limit": js(q.limit),
-    },
-    "sources": Json::array(
-      self.sources
-      .iter()
-      .map(s => {
-        Json::object({
-          "harness": js(s.harness),
-          "root": js(s.root),
-          "present": js(s.present),
-        })
-      })
-      .collect(),
-    ),
+    "scope": js(q),
+    "sources": js(self.sources),
     "sessions": Json::array(sessions),
     "in_scope": js(self.plan.in_scope),
     "truncated": js(self.plan.in_scope > self.plan.read.length()),
@@ -222,18 +192,6 @@ pub impl ToJson for Found with fn to_json(self) {
 /// `value` as JSON.
 fn[T : ToJson] js(value : T) -> Json {
   ToJson::to_json(value)
-}
-
-///|
-pub impl ToJson for Query with fn to_json(self) {
-  {
-    "workspace": js(self.workspace),
-    "harnesses": Json::array(self.harnesses.iter().map(h => js(h)).collect()),
-    "days": js(self.days),
-    "topic": js(self.topic),
-    "exclude": Json::array(self.exclude.iter().map(x => js(x)).collect()),
-    "limit": js(self.limit),
-  }
 }
 
 ///|
