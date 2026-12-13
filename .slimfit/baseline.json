@@ -20,6 +20,16 @@
     }
   ],
   "kept": [],
+  "kept_spans": [
+    {
+      "suite": "moonbit",
+      "file": "service/statechart.mbt",
+      "start": 25,
+      "end": 745,
+      "hash": "cc84e0d085a20dc8",
+      "reason": "run through the built program by cmd/main/statechart_wbtest.mbt (statechart doctor, run, handoff, view-check, render): service is the effect layer only the binary runs"
+    }
+  ],
   "measured": {
     "moonbit": {
       "uncovered_lines": 4476,
