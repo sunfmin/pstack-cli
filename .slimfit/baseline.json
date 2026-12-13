@@ -62,6 +62,14 @@
       "reason": "run through the built program by cmd/main/media_wbtest.mbt (trace load and diff, image diff, video render and check): service is the effect layer only the binary runs"
     }
   ],
+  "kept_levels": [
+    {
+      "suite": "moonbit",
+      "metric": "uncovered_lines",
+      "level": 4476.0,
+      "reason": "the rise is the product landing on a 9-test skeleton (pstack-cli#1-#8, #10: every skill's commands); the uncovered lines are service's effect layer, run only by the built binary that cmd/main's tests spawn and assert"
+    }
+  ],
   "measured": {
     "moonbit": {
       "uncovered_lines": 4476,
