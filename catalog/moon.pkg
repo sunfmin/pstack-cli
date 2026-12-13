@@ -1,0 +1,12 @@
+// The pinned copy of upstream pstack, pure: its paths, blobs and documents
+// (upstream.mbt, written by scripts/vendor-upstream.sh), and the skills read
+// from them.
+import {
+  "pstack-cli/digest",
+}
+
+import {
+  "pstack-cli/digest",
+} for "test"
+
+proof_enabled = true

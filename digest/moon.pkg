@@ -1,0 +1,7 @@
+// SHA-1 and git's blob id, pure: what `upstream diff` compares and the
+// catalog's integrity test checks.
+import {
+  "moonbitlang/core/encoding/utf8",
+}
+
+proof_enabled = true

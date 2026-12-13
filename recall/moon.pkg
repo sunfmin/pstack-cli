@@ -1,0 +1,9 @@
+// recall search, pure: which transcripts belong to the workspace, which fall
+// in the window, what a record says about the topic, and in what order. The
+// service reads the files and passes in what it read.
+import {
+  "pstack-cli/clock",
+  "moonbitlang/core/json",
+}
+
+proof_enabled = true

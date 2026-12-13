@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/catalog"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn drift(Array[(String, String)]) -> Drift
+
+pub fn file(String) -> UpstreamFile?
+
+pub fn files() -> FixedArray[UpstreamFile]
+
+pub fn page(String) -> String
+
+pub fn parse_skill(String, String) -> Skill
+
+pub let repository : String
+
+pub let revision : String
+
+pub fn skill(String) -> Skill?
+
+pub fn skills() -> Array[Skill]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Drift {
+  added : FixedArray[(String, String)]
+  edited : FixedArray[(String, String, String)]
+  removed : FixedArray[(String, String)]
+  skills : FixedArray[String]
+}
+
+pub struct Skill {
+  name : String
+  path : String
+  description : String
+  body : String
+}
+pub fn Skill::body(Self) -> String
+pub fn Skill::description(Self) -> String
+pub fn Skill::dir(Self) -> String
+pub fn Skill::name(Self) -> String
+pub fn Skill::path(Self) -> String
+pub fn Skill::supporting(Self) -> Array[UpstreamFile]
+pub fn Skill::tree(Self) -> String
+
+pub struct UpstreamFile {
+  path : String
+  blob : String
+  text : String?
+}
+pub fn UpstreamFile::blob(Self) -> String
+pub fn UpstreamFile::path(Self) -> String
+pub fn UpstreamFile::text(Self) -> String?
+
+// Type aliases
+
+// Traits

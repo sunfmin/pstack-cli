@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Rewrite specialist engines (statechart's TLA+ and Lean): rejected for an optional engine at a pinned version, reported by `doctor`, never downloaded.",
+  "source": "docs/adr/0001-standalone-help-and-commands-from-a-pinned-pstack.md:16",
+  "why": "a rejected option and a plan for a later command; nothing in this build runs an engine"
+}

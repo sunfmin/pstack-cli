@@ -1,0 +1,5 @@
+{
+  "mark": "promise",
+  "sentence": "`scripts/vendor-upstream.sh` alone writes it, reading a clone with git only; a test holds each carried document to its blob, byte for byte.",
+  "source": "docs/adr/0001-standalone-help-and-commands-from-a-pinned-pstack.md:7"
+}

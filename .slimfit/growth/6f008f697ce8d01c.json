@@ -1,0 +1,10 @@
+{
+  "tree": "6514833ea7c8d25bdeda7900c929aed8c4c9d1b4+d1fba762150c532c",
+  "lines": 8719,
+  "serves": "Port all 63 upstream pstack skills: offline help per skill, the step audit and its gate, and the recall, decision, bench, worktree and upstream commands",
+  "considered": "Reusing tide-cli's help library and argparse as is; deriving JSON instead of hand-written encoders (done where the reviewer named it); keeping the audit outside the binary (rejected: help and coverage must read one table); excluding the audit table like the vendored upstream text (rejected: it is hand-maintained)",
+  "reviewer": "codex:01a26e0b-4a62-7ba1-bbaa-e3e54598a290:default",
+  "author": "claude-code:1bcded35-eb0b-5975-b0e4-5d619757ff40:opus",
+  "cut": "In service/decisions.mbt, derive ToJson for Finding and Run in decisions/decisions.mbt and serialize both arrays directly. In decisions/decisions.mbt, share the Run initializer between the first valid row and a new start row. In recall/search.mbt, derive ToJson for Query and Source and derive it for Snippet in recall/snippet.mbt, keeping Harness’s string encoding and the existing report keys. In service/service.mbt, catch Missing once around request dispatch, removing the wrapper in service/worktree.mbt and both catches in service/upstream.mbt. In audit/coverage.mbt, make test-name validation optional so cmd/main/coverage.mbt can drop its filter on diagnostic text. In cmd/main/coverage_wbtest.mbt, reuse run_isolated for the per-skill help checks.",
+  "answer": "Made all six: derived ToJson for Finding, Run, Query, Source and Snippet (the scope key excluded_sessions became exclude, the request's own); one Run initializer; Missing caught once in handle; test names optional in audit faults (None), its message filter gone; run_isolated in the per-skill help test. 51 tests pass, prove green. What remains is 5.8k lines of the audit table (63 skills, 932 steps) and about 4k of code for six commands."
+}

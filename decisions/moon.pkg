@@ -1,0 +1,8 @@
+// show-me-your-work's decision log, pure: a row's cells as its log.sh writes
+// them, what an append changes, and what a log's text holds wrong.
+import {
+  "pstack-cli/clock",
+  "pstack-cli/digest",
+}
+
+proof_enabled = true

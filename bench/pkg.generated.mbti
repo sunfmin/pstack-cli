@@ -1,0 +1,59 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/bench"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn compare(Runs) -> Compared
+
+pub fn enough_runs(Int32) -> Bool
+
+pub let min_runs : Int32
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Compared {
+  verdict : String
+  a : Side
+  b : Side
+  difference : Double
+  percent : Double
+  gaps : FixedArray[String]
+}
+pub fn Compared::to_json(Self, Runs) -> @json.Json
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Runs {
+  metric : String
+  unit : String
+  better : String
+  samples : FixedArray[Sample]
+}
+pub fn Runs::from_json(@json.Json) -> Result[Self, String]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Sample {
+  side : String
+  value : Double
+  errors : Int32
+  work : Double?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Side {
+  name : String
+  runs : Int32
+  errors : Int32
+  median : Double
+  min : Double
+  max : Double
+}
+
+// Type aliases
+
+// Traits

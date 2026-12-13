@@ -19,3 +19,39 @@ tests = "scripts/test-names.sh"
 #
 # [contract]
 # standins = ["<directory>"]
+
+[[promise]]
+name = "the-pin-carries-every-skill"
+says = "The build carries upstream at `a1940ee2ebf6759bf801878b114f895d40dd0e50`, in `catalog/upstream.mbt`: every tracked path under skills/, automations/ and agents/, and the licence, with its blob id; and each document's text."
+source = "docs/adr/0001-standalone-help-and-commands-from-a-pinned-pstack.md:7"
+check = ["test the catalog carries the 63 upstream skills, each named once"]
+
+[[promise]]
+name = "carried-documents-are-the-upstream-blobs"
+says = "`scripts/vendor-upstream.sh` alone writes it, reading a clone with git only; a test holds each carried document to its blob, byte for byte."
+source = "docs/adr/0001-standalone-help-and-commands-from-a-pinned-pstack.md:7"
+check = ["test every document the catalog carries is the upstream blob, byte for byte"]
+
+[[promise]]
+name = "writes-only-with-write-and-answer-undo"
+says = "Writes are local, only with `--write`, and answer their `undo`; else a preview."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:10"
+check = ["test decision log previews, writes once with --write, and its undo takes it back"]
+
+[[promise]]
+name = "git-only-reads"
+says = "The tool never fetches, pushes, posts, merges or removes."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:11"
+check = ["test the binary runs git only to read: no fetch, push, pull or write"]
+
+[[promise]]
+name = "recall-reads-only-the-workspace"
+says = "`recall search` reads only the workspace's transcripts: a Codex file only when its first record's `payload.cwd` is exactly the workspace."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:12"
+check = ["test recall search reads only the workspace's own transcripts, newest first"]
+
+[[promise]]
+name = "recall-never-names-another-workspace"
+says = "Others are counted, never named."
+source = "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:12"
+check = ["test recall search reads only the workspace's own transcripts, newest first"]

@@ -1,0 +1,80 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/decisions"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn append(String, String) -> Append
+
+pub fn check(String) -> Checked
+
+pub fn clean(String) -> String
+
+pub let columns : Int32
+
+pub let header : String
+
+pub fn may_cut(String, Int32, String) -> Bool
+
+pub fn row(String, String, String, String, String, String) -> String
+
+pub fn shell_quote(String) -> String
+
+pub fn tail_id(String) -> String
+
+pub fn undo_append(String, String, Int32, String) -> String
+
+pub fn undo_unlog(String, String, String) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Append {
+  after : String
+  added : String
+}
+
+#derive(Eq, @debug.Debug, @json.FromJson, @json.ToJson)
+pub(all) struct Ask {
+  verb : String
+  log : String
+  ts : String
+  phase : String
+  decision : String
+  why : String
+  evidence : String
+  result : String
+  size : Int32
+  tail : String
+  write : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Checked {
+  rows : Int32
+  findings : FixedArray[Finding]
+  runs : FixedArray[Run]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Finding {
+  line : Int32
+  finding : String
+  fix : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Run {
+  first_line : Int32
+  last_line : Int32
+  first_ts : String
+  last_ts : String
+}
+
+// Type aliases
+
+// Traits

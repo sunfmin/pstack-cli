@@ -1,0 +1,146 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/recall"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn claude_slug(String) -> String
+
+pub fn codex_meta(String, String) -> CodexMeta
+
+pub fn dash_slug(String) -> String
+
+pub let default_limit : Int32
+
+pub let max_days : Int32
+
+pub let max_snippets : Int32
+
+pub fn newest_first(Array[Candidate]) -> Array[Candidate]
+
+pub fn plan(Array[Entry], Query, Int64) -> Plan
+
+pub fn scan(Array[String], String) -> Scan
+
+pub let snippet_width : Int32
+
+pub fn stem(String) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Candidate {
+  harness : Harness
+  id : String
+  path : String
+  mtime_ms : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CodexMeta {
+  Ours(id~ : String)
+  Subagent(id~ : String)
+  Elsewhere
+  Malformed
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Entry {
+  harness : Harness
+  path : String
+  mtime_ms : Int64
+  meta : CodexMeta
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Found {
+  query : Query
+  sources : FixedArray[Source]
+  plan : Plan
+  sessions : FixedArray[Session]
+}
+pub impl @json.ToJson for Found
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Harness {
+  Codex
+  ClaudeCode
+  Pi
+  Cursor
+}
+pub fn Harness::all() -> Array[Self]
+pub fn Harness::name(Self) -> String
+pub fn Harness::parse(String) -> Self?
+pub fn Harness::root(Self, String, String) -> String
+pub impl @json.ToJson for Harness
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Plan {
+  read : FixedArray[Candidate]
+  skipped : Skipped
+  in_scope : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Query {
+  workspace : String
+  harnesses : FixedArray[Harness]
+  days : Int32
+  topic : String
+  exclude : FixedArray[String]
+  limit : Int32
+}
+pub impl @json.FromJson for Query
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Scan {
+  records : Int32
+  malformed : Int32
+  matches : Int32
+  snippets : FixedArray[Snippet]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Session {
+  candidate : Candidate
+  scan : Scan
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Skipped {
+  other_workspace : Int32
+  outside_window : Int32
+  subagent : Int32
+  excluded : Int32
+  malformed : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Snippet {
+  record : Int32
+  role : String
+  text : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Source {
+  harness : Harness
+  root : String
+  present : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Window {
+  days : Int32
+}
+pub fn Window::days(Self) -> Int32
+pub fn Window::holds(Self, Int64, Int64) -> Bool
+pub fn Window::new(Int32) -> Self?
+
+// Type aliases
+
+// Traits

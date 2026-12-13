@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "It takes the approach of its sibling [mattpocock-cli](https://github.com/sunfmin/mattpocock-cli): each upstream skill is a help topic under its own name, each fixed step a command, and every step that needs judgment stays with the calling agent.",
+  "source": "docs/adr/0001-standalone-help-and-commands-from-a-pinned-pstack.md:3",
+  "why": "describes the approach shared with a sibling project; no run can break it"
+}

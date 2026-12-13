@@ -1,0 +1,3 @@
+// benchmark-checklist's A/B comparison, pure: whether the runs are enough
+// evidence, and what they say when they are. It never names a limiter.
+proof_enabled = true
