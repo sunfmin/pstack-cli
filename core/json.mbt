@@ -24,6 +24,16 @@ pub impl ToJson for Request with fn to_json(self) {
         "checkout": ToJson::to_json(checkout),
         "rev": ToJson::to_json(rev),
       }
+    Benny(ask) => with_command("benny", ask.verb, ToJson::to_json(ask))
+    FixRevisions(repo~, commit~, base~, head~) =>
+      {
+        "command": "fix",
+        "verb": "revisions",
+        "repo": ToJson::to_json(repo),
+        "commit": ToJson::to_json(commit),
+        "base": ToJson::to_json(base),
+        "head": ToJson::to_json(head),
+      }
   }
 }
 
@@ -45,6 +55,18 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
       WorktreeInventory(repo~, base~, prs~)
     "upstream" if object.get("checkout") is Some(String(checkout)) &&
       object.get("rev") is Some(String(rev)) => UpstreamDiff(checkout~, rev~)
+    "fix" if object.get("repo") is Some(String(repo)) &&
+      object.get("commit") is Some(String(commit)) &&
+      object.get("base") is Some(String(base)) &&
+      object.get("head") is Some(String(head)) =>
+      FixRevisions(repo~, commit~, base~, head~)
+    "benny" => {
+      let fields = without_command(object)
+      if object.get("verb") is Some(verb) {
+        fields["verb"] = verb
+      }
+      Benny(@json.from_json(Json::object(fields), path~))
+    }
     "decision" => {
       let fields = without_command(object)
       if object.get("verb") is Some(verb) {

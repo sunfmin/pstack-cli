@@ -18,6 +18,11 @@ pub(all) enum Request {
   WorktreeInventory(repo~ : String, base~ : String, prs~ : String)
   /// `pstack-cli upstream diff`.
   UpstreamDiff(checkout~ : String, rev~ : String)
+  /// `pstack-cli benny …`: Benny's fixed checks.
+  Benny(@benny.Ask)
+  /// `pstack-cli fix revisions`: a fix's baseline and patched revisions,
+  /// from a merged `commit` or a pull request's `base` and `head`.
+  FixRevisions(repo~ : String, commit~ : String, base~ : String, head~ : String)
 }
 
 ///|

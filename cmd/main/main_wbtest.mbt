@@ -109,6 +109,18 @@ async test "every command refuses an option it does not take, exit 2" {
       ["bench", "compare"],
       ["worktree", "inventory"],
       ["upstream", "diff"],
+      ["benny", "config", "check"],
+      ["benny", "config", "init"],
+      ["benny", "coords"],
+      ["benny", "verdict"],
+      ["benny", "marker"],
+      ["benny", "pack", "sync"],
+      ["benny", "settings", "enable"],
+      ["benny", "prompt", "render"],
+      ["benny", "committed"],
+      ["benny", "artifacts", "prune"],
+      ["benny", "artifacts", "check"],
+      ["fix", "revisions"],
     ] {
     let (code, out, _) = run_isolated(words + ["--no-such-option"], home)
     assert_eq(code, 2, msg=words.join(" "))

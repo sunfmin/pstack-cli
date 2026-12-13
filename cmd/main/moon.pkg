@@ -1,5 +1,6 @@
 import {
   "pstack-cli/bench",
+  "pstack-cli/benny",
   "pstack-cli/catalog",
   "pstack-cli/clock",
   "pstack-cli/core",

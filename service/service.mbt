@@ -20,6 +20,9 @@ async fn answer(request : @core.Request) -> @core.Answer {
     BenchCompare(runs~) => bench_compare(runs)
     WorktreeInventory(repo~, base~, prs~) => worktree_inventory(repo, base, prs)
     UpstreamDiff(checkout~, rev~) => upstream_diff(checkout, rev)
+    Benny(ask) => benny(ask)
+    FixRevisions(repo~, commit~, base~, head~) =>
+      fix_revisions(repo, commit, base, head)
   }
 }
 

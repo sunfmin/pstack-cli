@@ -15,7 +15,7 @@ fn coverage_help() -> @help.CommandHelp {
       #|   "steps": [{"step": "Lock the scope …", "kind": "runs", "command": "pstack-cli recall search --workspace . --days 7", "tests": ["recall search reads only …"]},
       #|             {"step": "Classify, then route …", "kind": "judgment", "why": "…"},
       #|             {"step": "…", "kind": "planned", "command": "pstack-cli pr watch …", "why": "…"}]}],
-      #| "counts": {"skills": 63, "steps": 932, "runs": 58, "judgment": 693, "planned": 181},
+      #| "counts": {"skills": 63, "steps": 932, "runs": 79, "judgment": 693, "planned": 160},
       #| "planned_commands": [{"command": "pr watch", "skills": ["skills/poteto-mode/SKILL.md"]}],
       #| "complete": false, "faults": []}
       #|```

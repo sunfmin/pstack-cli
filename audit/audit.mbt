@@ -13,14 +13,12 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Load the external Benny configuration and fail closed when the config, required actions, control adapter or completed feature map is missing.",
-        kind: Planned(
-          "pstack-cli benny config check --config <yaml>", "Validates schema_version 1, required keys, no placeholder values, and that control.feature_map_path exists; deterministic. Stopping the run is the automation's.",
-        ),
+        kind: Runs("pstack-cli benny config check --config <yaml>"),
       },
       {
         step: "Freeze source coordinates: trigger channel equals the configured source, `SOURCE_THREAD_TS` = `thread_ts` or else `ts`, nonempty.",
-        kind: Planned(
-          "pstack-cli benny coords --trigger <trigger.json> --config <yaml>", "Computes SOURCE_CHANNEL_ID and SOURCE_THREAD_TS from the trigger and config or refuses; deterministic, shared with triage.",
+        kind: Runs(
+          "pstack-cli benny coords --trigger <trigger.json> --config <yaml>",
         ),
       },
       {
@@ -49,16 +47,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Accept a verdict only from `slack.triage_identity_user_id`, as a reply under `SOURCE_THREAD_TS`, with exactly one marker; capture the tracker URL.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli benny verdict --thread <thread.json> --config <yaml> --thread-ts <ts>",
-          "Filters the thread export by author and parent and parses the marker grammar, answering bug/performance/other/none/conflict and the tracker URL; deterministic.",
         ),
       },
       {
         step: "Proceed only for bug or performance; stop silently for other, missing, untrusted, conflicting or timed-out verdicts.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli benny verdict --thread <thread.json> --config <yaml> --thread-ts <ts>",
-          "The go/stop answer is a fixed function of the parsed verdict.",
         ),
       },
       {
@@ -171,10 +167,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "verify-existing-fix: record baseline revision (PR base, or the revision before a merged fix), patched revision and URL.",
-        kind: Planned(
-          "pstack-cli fix revisions --commit <sha> | --pr-base <ref> --pr-head <ref>",
-          "Resolves the parent of a merged fix commit or the PR's base and head to SHAs with `git rev-parse` and answers both; local refs only, deterministic.",
-        ),
+        kind: Runs("pstack-cli fix revisions --pr-base <base> --pr-head <head>"),
       },
       {
         step: "verify-existing-fix: on the baseline, bring up the app, run the reported path through real UI twice and capture recording, screenshot and state check.",
@@ -272,14 +265,12 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Always call the adapter's cleanup and keep artifacts only within the configured retention window.",
-        kind: Planned(
-          "pstack-cli benny artifacts prune --config <yaml> [--write]", "Lists files in control.artifact_directory older than artifact_retention_hours and removes them with `--write`; deterministic. The adapter's own cleanup is the agent's call.",
-        ),
+        kind: Runs("pstack-cli benny artifacts prune --config <yaml> --write"),
       },
       {
         step: "Keep captures, recordings, logs and tokens out of source control.",
-        kind: Planned(
-          "pstack-cli benny artifacts check --config <yaml> --repo .", "Checks that the artifact directory lies outside the repo and that no capture extensions are tracked or staged; a path and git index check.",
+        kind: Runs(
+          "pstack-cli benny artifacts check --config <yaml> --target .",
         ),
       },
     ],
@@ -294,9 +285,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Merge the whole source pack into `<target>/.cursor/automations/benny/`: create it, copy each file, preserve destination-only files.",
-        kind: Planned(
-          "pstack-cli benny pack sync --target <repo> [--write]", "Compares the pack with the destination and answers new, identical, differing and destination-only files; `--write` copies only new and identical ones; deterministic.",
-        ),
+        kind: Runs("pstack-cli benny pack sync --target <repo> --write"),
       },
       {
         step: "When a source-managed file differs, inspect the diff and merge without discarding local edits; stop and ask if ownership is ambiguous.",
@@ -306,15 +295,11 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Verify the destination has FOR_AGENTS.md, this setup file, both operational files, their references and the templates.",
-        kind: Planned(
-          "pstack-cli benny pack sync --target <repo> --verify", "Checks the presence of every source-managed path; deterministic.",
-        ),
+        kind: Runs("pstack-cli benny pack sync --target <repo>"),
       },
       {
         step: "Merge `plugins.pstack.enabled: true` into `.cursor/settings.json`, creating it if absent and preserving other settings, plugins and JSONC comments; validate.",
-        kind: Planned(
-          "pstack-cli benny settings enable --target <repo> [--write]", "A JSONC-preserving merge of one key and a parse check; deterministic.",
-        ),
+        kind: Runs("pstack-cli benny settings enable --target <repo> --write"),
       },
       {
         step: "Start a fresh agent rooted in the target and verify `why`, `tdd`, `unslop` and the six principle skills resolve from project scope.",
@@ -332,9 +317,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Create user-owned copies of configuration.example.yaml and feature-map.example.md outside the pack (e.g. `.cursor/benny/`), not editing the examples.",
-        kind: Planned(
-          "pstack-cli benny config init --target <repo> [--dir .cursor/benny]", "Copies the two examples (and routing.example.md on request) to the user-owned location if absent, never overwriting; a fixed file copy.",
-        ),
+        kind: Runs("pstack-cli benny config init --target <repo> --write"),
       },
       {
         step: "Fill one feature-map section per user-facing feature at the user's point of view, without implementation details.",
@@ -350,14 +333,12 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Fail setup if source channel, triage identity, repository, tracker adapter, control skill or feature map stays ambiguous.",
-        kind: Planned(
-          "pstack-cli benny config check --config <yaml>", "Flags empty, placeholder or example values for the required keys; deterministic.",
-        ),
+        kind: Runs("pstack-cli benny config check --config <yaml>"),
       },
       {
         step: "Keep secret values out of YAML, prompts and plugin files; `BENNY_SLACK_BOT_TOKEN` lives in a secret manager or env.",
-        kind: Planned(
-          "pstack-cli benny config check --config <yaml>", "Scans config and prompt files for token-shaped values (xoxb-, ghp_, ...); a pattern check.",
+        kind: Runs(
+          "pstack-cli benny config check --config <yaml> --prompt <prompt.md>",
         ),
       },
       {
@@ -372,9 +353,7 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Prepare the routing map if wanted: copy routing.example.md outside the pack, replace every placeholder, keep owner pings off by default.",
-        kind: Planned(
-          "pstack-cli benny config check --routing <routing.md>", "Parses the routing YAML and flags remaining `*-placeholder` values, a non-off ping default and a non-empty fallback; deterministic. Filling real values is the user's.",
-        ),
+        kind: Runs("pstack-cli benny config check --routing <routing.md>"),
       },
       {
         step: "Verify the control adapter can bring up, navigate every mapped feature, exercise states, inspect, screenshot, record and clean up; else keep repro disabled.",
@@ -400,9 +379,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Fill the prompt templates' trigger and config-path slots with the configured values.",
-        kind: Planned(
-          "pstack-cli benny prompt render --config <yaml> --kind triage|reproduce",
-          "Substitutes `{{BENNY_CONFIG_PATH}}`, `{{SLACK_CHANNEL_ID}}` and related slots from config into the template; a fixed template fill.",
+        kind: Runs(
+          "pstack-cli benny prompt render --config <yaml> --kind <triage-or-reproduce> --config-path <path>",
         ),
       },
       {
@@ -423,9 +401,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Before testing, confirm settings.json, the pack and every referenced config file are committed on the automation's branch.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli benny committed --target <repo> --branch <b> --config <yaml>",
-          "Checks each path is tracked and unchanged on the branch with `git ls-files` and `git diff`; deterministic.",
         ),
       },
       {
@@ -436,9 +413,8 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Test thread safety with a harmless report: triage posts one reply with one marker; repro accepts it only from the triage identity.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli benny verdict --thread <thread.json> --config <yaml> --thread-ts <ts>",
-          "Checks the exported test thread for one reply, one marker, the configured author and no root post; deterministic over the export. Sending the report is the user's.",
         ),
       },
       {
@@ -459,14 +435,12 @@ pub let audits : FixedArray[Audit] = [
     steps: [
       {
         step: "Load the external Benny configuration; if missing, malformed or incomplete, stop without posting or writing to the tracker.",
-        kind: Planned(
-          "pstack-cli benny config check --config <yaml>", "Same schema and required-key validation as setup-benny; deterministic. Stopping is the automation's.",
-        ),
+        kind: Runs("pstack-cli benny config check --config <yaml>"),
       },
       {
         step: "Freeze source coordinates: `source_channel_id` equals config, `SOURCE_THREAD_TS` = `thread_ts` or `ts`, nonempty, stored immutable.",
-        kind: Planned(
-          "pstack-cli benny coords --trigger <trigger.json> --config <yaml>", "Same coordinate computation as reproduce-and-fix-issues; deterministic.",
+        kind: Runs(
+          "pstack-cli benny coords --trigger <trigger.json> --config <yaml>",
         ),
       },
       {
@@ -575,16 +549,14 @@ pub let audits : FixedArray[Audit] = [
       },
       {
         step: "Format the marker line from config: `[benny:bug|performance|other]` with optional `tracker=<URL>` for bug or performance.",
-        kind: Planned(
-          "pstack-cli benny marker --config <yaml> --kind bug|performance|other [--tracker <url>]",
-          "Renders the configured marker string and refuses a tracker on `other`; a fixed format shared with `benny verdict`'s parser.",
+        kind: Runs(
+          "pstack-cli benny marker --config <yaml> --kind <kind> --tracker <url>",
         ),
       },
       {
         step: "After posting, re-read the thread and verify the verdict sits under `SOURCE_THREAD_TS`; never retry at the root.",
-        kind: Planned(
+        kind: Runs(
           "pstack-cli benny verdict --thread <thread.json> --config <yaml> --thread-ts <ts>",
-          "Over the re-read thread export, answers whether exactly one marker reply from the triage identity sits under the thread; deterministic.",
         ),
       },
       {

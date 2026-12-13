@@ -13,6 +13,8 @@ enum Command {
   Worktree
   Upstream
   Coverage
+  Benny
+  Fix
 }
 
 ///|
@@ -51,6 +53,8 @@ impl @help.Command for Command with fn help(self) {
     Worktree => worktree_help()
     Upstream => upstream_help()
     Coverage => coverage_help()
+    Benny => benny_help()
+    Fix => fix_help()
   }
 }
 
@@ -77,6 +81,8 @@ fn manual() -> @help.Help[Command] {
       Worktree,
       Upstream,
       Coverage,
+      Benny,
+      Fix,
     ],
   )
   .table("refusal", @core.Refusal::all())
@@ -154,6 +160,8 @@ async fn main {
         ),
       )
     Run(Upstream, args) => carry(upstream_request(args))
+    Run(Benny, args) => carry(benny_request(args))
+    Run(Fix, args) => carry(fix_request(args))
     Run(Coverage, _) =>
       finish(
         @core.Answer::report(
