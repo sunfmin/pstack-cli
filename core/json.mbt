@@ -162,7 +162,136 @@ pub impl ToJson for Request with fn to_json(self) {
         "port": ToJson::to_json(port),
         "probe": ToJson::to_json(probe),
       })
+    DiffStat(repo~, base~) =>
+      fields("diff", "stat", [("repo", j(repo)), ("base", j(base))])
+    ScopeDiff(repo~, base~, symbols~, patch~, write~) =>
+      fields("scope", "diff", [
+        ("repo", j(repo)),
+        ("base", j(base)),
+        ("patch", j(patch)),
+        ("symbols", j(symbols)),
+        ("write", j(write)),
+      ])
+    CommentsScan(repo~, base~, since~) =>
+      fields("comments", "scan", [
+        ("repo", j(repo)),
+        ("base", j(base)),
+        ("since", j(since)),
+      ])
+    RefsCount(repo~, symbol~) =>
+      fields("refs", "count", [("repo", j(repo)), ("symbol", j(symbol))])
+    HistoryLog(repo~, since~, reverts~, path~, symbol~) =>
+      fields("history", "log", [
+        ("repo", j(repo)),
+        ("since", j(since)),
+        ("reverts", j(reverts)),
+        ("path", j(path)),
+        ("symbol", j(symbol)),
+      ])
+    ProseLint(file~, rules~, root~) =>
+      fields("prose", "lint", [
+        ("file", j(file)),
+        ("rules", j(rules)),
+        ("root", j(root)),
+      ])
+    ProseInventory(root~, against~, paths~) =>
+      fields("prose", "inventory", [
+        ("root", j(root)),
+        ("against", j(against)),
+        ("paths", j(paths)),
+      ])
+    TextRepeats(root~, files~) =>
+      fields("text", "repeats", [("root", j(root)), ("files", j(files))])
+    TsScan(root~, paths~, exhaustive~) =>
+      fields("ts", "scan", [
+        ("root", j(root)),
+        ("paths", j(paths)),
+        ("exhaustive", j(exhaustive)),
+      ])
+    RulesCheck(file~, root~, exceptions~) =>
+      fields("rules", "check", [
+        ("file", j(file)),
+        ("root", j(root)),
+        ("exceptions", j(exceptions)),
+      ])
+    DepsPin(root~, name~) =>
+      fields("deps", "pin", [("root", j(root)), ("package", j(name))])
+    CommitsCheck(repo~, base~, run~, timeout~) =>
+      fields("commits", "check", [
+        ("repo", j(repo)),
+        ("base", j(base)),
+        ("run", j(run)),
+        ("timeout", j(timeout)),
+      ])
+    IdempotenceCheck(run~, state~, timeout~) =>
+      fields("idempotence", "check", [
+        ("run", j(run)),
+        ("state", j(state)),
+        ("timeout", j(timeout)),
+      ])
+    FindingsRerun(file~, timeout~) =>
+      fields("findings", "rerun", [("file", j(file)), ("timeout", j(timeout))])
   }
+}
+
+///|
+/// The `timeout` of a request's JSON; 0 when it has none.
+fn timeout_of(object : Map[String, Json]) -> Int32 {
+  match object.get("timeout") {
+    Some(Number(n, ..)) => n.to_int()
+    _ => 0
+  }
+}
+
+///|
+/// The list of texts `key` of a request's JSON; none when it has none.
+fn list(object : Map[String, Json], key : String) -> FixedArray[String] {
+  guard object.get(key) is Some(Array(items)) else { return [] }
+  let out = []
+  for item in items {
+    if item is String(s) {
+      out.push(s)
+    }
+  }
+  FixedArray::from_array(out)
+}
+
+///|
+/// `value` as JSON.
+fn[T : ToJson] j(value : T) -> Json {
+  ToJson::to_json(value)
+}
+
+///|
+/// A request's JSON: its command and verb, and each field.
+fn fields(
+  command : String,
+  verb : String,
+  values : Array[(String, Json)],
+) -> Json {
+  let out : Map[String, Json] = {
+    "command": Json::string(command),
+    "verb": Json::string(verb),
+  }
+  for v in values {
+    out[v.0] = v.1
+  }
+  Json::object(out)
+}
+
+///|
+/// The text field `key` of a request's JSON; empty when it has none.
+fn text(object : Map[String, Json], key : String) -> String {
+  match object.get(key) {
+    Some(String(s)) => s
+    _ => ""
+  }
+}
+
+///|
+/// The flag `key` of a request's JSON; false when it has none.
+fn flag(object : Map[String, Json], key : String) -> Bool {
+  object.get(key) is Some(True)
 }
 
 ///|
@@ -278,6 +407,73 @@ pub impl @json.FromJson for Request with fn from_json(json, path) {
         port=@json.from_json(object.get("port").unwrap_or(Json::null()), path~),
         probe=object.get("probe") is Some(True),
       )
+    "diff" => DiffStat(repo=text(object, "repo"), base=text(object, "base"))
+    "scope" =>
+      ScopeDiff(
+        repo=text(object, "repo"),
+        base=text(object, "base"),
+        symbols=flag(object, "symbols"),
+        patch=text(object, "patch"),
+        write=flag(object, "write"),
+      )
+    "comments" =>
+      CommentsScan(
+        repo=text(object, "repo"),
+        base=text(object, "base"),
+        since=text(object, "since"),
+      )
+    "refs" =>
+      RefsCount(repo=text(object, "repo"), symbol=text(object, "symbol"))
+    "history" =>
+      HistoryLog(
+        repo=text(object, "repo"),
+        since=text(object, "since"),
+        reverts=flag(object, "reverts"),
+        path=text(object, "path"),
+        symbol=text(object, "symbol"),
+      )
+    "prose" if object.get("verb") is Some(String("lint")) =>
+      ProseLint(
+        file=text(object, "file"),
+        rules=list(object, "rules"),
+        root=text(object, "root"),
+      )
+    "prose" =>
+      ProseInventory(
+        root=text(object, "root"),
+        against=text(object, "against"),
+        paths=list(object, "paths"),
+      )
+    "text" =>
+      TextRepeats(root=text(object, "root"), files=list(object, "files"))
+    "ts" =>
+      TsScan(
+        root=text(object, "root"),
+        paths=list(object, "paths"),
+        exhaustive=flag(object, "exhaustive"),
+      )
+    "rules" =>
+      RulesCheck(
+        file=text(object, "file"),
+        root=text(object, "root"),
+        exceptions=flag(object, "exceptions"),
+      )
+    "deps" => DepsPin(root=text(object, "root"), name=text(object, "package"))
+    "commits" =>
+      CommitsCheck(
+        repo=text(object, "repo"),
+        base=text(object, "base"),
+        run=text(object, "run"),
+        timeout=timeout_of(object),
+      )
+    "idempotence" =>
+      IdempotenceCheck(
+        run=text(object, "run"),
+        state=text(object, "state"),
+        timeout=timeout_of(object),
+      )
+    "findings" =>
+      FindingsRerun(file=text(object, "file"), timeout=timeout_of(object))
     _ => raise path.error("no command `\{command}`")
   }
 }

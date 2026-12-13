@@ -1,0 +1,149 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/changes"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn added_comments(Array[FileDiff]) -> Array[Comment]
+
+pub fn comment_in(String, String) -> String?
+
+pub fn commits(String) -> Array[Commit]
+
+pub fn continues_chain(String) -> Bool
+
+pub fn counts(Array[FileDiff]) -> Counts
+
+pub let field : String
+
+pub fn int(String) -> Int32
+
+pub fn is_branch(String) -> Bool
+
+pub fn is_word(Char) -> Bool
+
+pub fn kind_of(String) -> String
+
+pub let log_format : String
+
+pub fn markers(String) -> Array[String]
+
+pub fn pairs(Array[Commit]) -> Array[Pair]
+
+pub fn parse(String) -> Array[FileDiff]
+
+pub fn pr_of(String) -> Int32
+
+pub fn refs(String) -> Array[Ref]
+
+pub fn removed_comments(Array[FileDiff]) -> Array[(String, Int32)]
+
+pub fn stat(Array[FileDiff]) -> Stat
+
+pub fn tags(String) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Comment {
+  path : String
+  line : Int32
+  text : String
+  tags : FixedArray[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Commit {
+  sha : String
+  date : String
+  subject : String
+  pr : Int32
+  body : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Counts {
+  files : Int32
+  files_added : Int32
+  files_deleted : Int32
+  added : Int32
+  deleted : Int32
+  branches_added : Int32
+  branches_deleted : Int32
+  adds_only : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileDiff {
+  path : String
+  status : String
+  mode : String
+  binary : Bool
+  hunks : FixedArray[Hunk]
+}
+pub fn FileDiff::count(Self, Mark) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Hunk {
+  old_start : Int32
+  old_lines : Int32
+  new_start : Int32
+  new_lines : Int32
+  symbol : String
+  lines : FixedArray[Line]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Line {
+  mark : Mark
+  number : Int32
+  text : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Mark {
+  Added
+  Deleted
+  Context
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Pair {
+  sha : String
+  subject : String
+  kind : String
+  target : String
+  target_subject : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Place {
+  path : String
+  line : Int32
+  text : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Ref {
+  path : String
+  line : Int32
+  text : String
+  kind : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Stat {
+  counts : Counts
+  files : FixedArray[(FileDiff, Counts)]
+  chain_growth : FixedArray[Place]
+  new_scripts : FixedArray[Place]
+  new_skills : FixedArray[String]
+}
+
+// Type aliases
+
+// Traits

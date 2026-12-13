@@ -1,0 +1,6 @@
+{
+  "mark": "not",
+  "sentence": "Tests run the binary with an empty HOME and PATH empty or only the programs it runs: git, du, sh.",
+  "source": "docs/adr/0002-the-audit-is-the-inventory-and-effects-stay-outside.md:9",
+  "why": "describes how the tests run, not what the tool does"
+}

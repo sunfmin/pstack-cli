@@ -1,0 +1,123 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pstack-cli/prose"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn agent_facing(String) -> Bool
+
+pub fn code_spans(String) -> Array[String]
+
+pub let diagram_boxes : Int32
+
+pub fn finds(String, String) -> Bool
+
+pub let harness_dirs : Array[String]
+
+pub fn heading(Row) -> (Int32, String)?
+
+pub fn inflects(String, String) -> Bool
+
+pub let instruction_words : Int32
+
+pub fn inventory(Array[Sized], Array[Sized]?) -> @json.Json
+
+pub fn is_emoji(Char) -> Bool
+
+pub fn is_letter(Char) -> Bool
+
+pub fn item_body(String) -> String?
+
+pub let item_words : Int32
+
+pub let label_words : Int32
+
+pub fn lint(String, Array[String], Array[String]) -> Array[Finding]
+
+pub let max_commas : Int32
+
+pub fn mermaid(Array[String]) -> (Int32, Array[String])
+
+pub fn min(Int32, Int32) -> Int32
+
+pub let min_repeat_chars : Int32
+
+pub fn normal(String) -> String
+
+pub fn path_candidates(String) -> Array[String]
+
+pub fn prose_of(String) -> String
+
+pub fn recorded(@json.Json) -> Array[Sized]?
+
+pub fn repeats(Array[(String, String)]) -> (Array[Repeat], Array[String])
+
+pub let root_files : Array[String]
+
+pub fn rows(String) -> Array[Row]
+
+pub let rule_sets : Array[String]
+
+pub let sentence_words : Int32
+
+pub fn sentences(Array[Row]) -> Array[Sentence]
+
+pub fn title_case(String) -> Bool
+
+pub fn units(String) -> Array[(String, Int32)]
+
+pub let what_happened_words : Int32
+
+pub fn words(String) -> Array[String]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Finding {
+  rule : String
+  line : Int32
+  found : String
+  message : String
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Place {
+  file : String
+  line : Int32
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Repeat {
+  text : String
+  places : FixedArray[Place]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Row {
+  number : Int32
+  text : String
+  fenced : Bool
+  lang : String
+  prose : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Sentence {
+  line : Int32
+  words : Array[String]
+  commas : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Sized {
+  path : String
+  bytes : Int64
+}
+
+// Type aliases
+
+// Traits

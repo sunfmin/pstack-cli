@@ -60,6 +60,7 @@ async test "doctor answers its findings, exit 0" {
   assert_true(named.length() >= 8, msg=named.join("; "))
   assert_true(named[0].contains("`git`"))
   assert_true(named.iter().any(f => f.contains("`ffmpeg`")))
+  assert_true(named.iter().any(f => f.contains("`sh`")))
 }
 
 ///|
@@ -163,6 +164,20 @@ async test "every command refuses an option it does not take, exit 2" {
       ["botui", "config"],
       ["botui", "wake"],
       ["tailnet", "urls"],
+      ["diff", "stat"],
+      ["scope", "diff"],
+      ["comments", "scan"],
+      ["refs", "count"],
+      ["history", "log"],
+      ["prose", "lint"],
+      ["prose", "inventory"],
+      ["text", "repeats"],
+      ["ts", "scan"],
+      ["rules", "check"],
+      ["deps", "pin"],
+      ["commits", "check"],
+      ["idempotence", "check"],
+      ["findings", "rerun"],
     ] {
     let (code, out, _) = run_isolated(words + ["--no-such-option"], home)
     assert_eq(code, 2, msg=words.join(" "))
