@@ -8,8 +8,10 @@ fn cpuprofile(hot_ms : Int32) -> String {
 
 ///|
 async test "trace load tells a capture by content and writes one row per node and sample, then trace diff compares two" {
-  let dir = @fs.tmpdir(prefix="pstack-trace-")
-  let bin = bin_with(["sqlite3", "gzip"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-trace-")
+  let bin = bin_with(scratch, ["sqlite3", "gzip"])
   put("\{dir}/before.cpuprofile", cpuprofile(9))
   put("\{dir}/after.cpuprofile", cpuprofile(2))
   let load = async fn(name : String, db : String, write : Bool) {
@@ -79,8 +81,10 @@ async test "trace load tells a capture by content and writes one row per node an
 
 ///|
 async test "image diff counts differing pixels and writes the diff image; without ffmpeg it is missing_tool" {
-  let dir = @fs.tmpdir(prefix="pstack-image-")
-  let bin = bin_with(["ffmpeg", "ffprobe"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-image-")
+  let bin = bin_with(scratch, ["ffmpeg", "ffprobe"])
   let _ = sh(
     dir, "ffmpeg -v error -f lavfi -i color=c=white:s=8x8 -frames:v 1 a.png && ffmpeg -v error -i a.png -vf drawbox=x=0:y=0:w=2:h=2:color=black:t=fill b.png && cp a.png same.png",
   )
@@ -136,8 +140,10 @@ async test "image diff counts differing pixels and writes the diff image; withou
 
 ///|
 async test "video render holds each slide for its words, and video check measures each hold from the frames" {
-  let dir = @fs.tmpdir(prefix="pstack-video-")
-  let bin = bin_with(["ffmpeg", "ffprobe"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-video-")
+  let bin = bin_with(scratch, ["ffmpeg", "ffprobe"])
   let _ = sh(
     dir, "ffmpeg -v error -f lavfi -i color=c=red:s=320x180 -vf drawbox=x=20:y=20:w=100:h=60:color=white:t=fill -frames:v 1 1.png && ffmpeg -v error -f lavfi -i color=c=blue:s=320x180 -vf drawbox=x=150:y=90:w=100:h=60:color=yellow:t=fill -frames:v 1 2.png",
   )

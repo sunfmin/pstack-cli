@@ -61,7 +61,9 @@ async fn run_refreshed(
 
 ///|
 async test "pr snapshot answers each PR's state, checks, review and comments from gh's file" {
-  let home = @fs.tmpdir(prefix="pstack-pr-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-pr-")
   let view = "\{home}/prs.json"
   @fs.write_text(
     view,
@@ -75,7 +77,7 @@ async test "pr snapshot answers each PR's state, checks, review and comments fro
     gh_pr(4, state="CLOSED", conclusion="FAILURE", decision="CHANGES_REQUESTED") +
     "]",
   )
-  let bin = bin_with([])
+  let bin = bin_with(scratch, [])
   let (code, out, err) = run_with_path(
     ["pr", "snapshot", "--view", view, "--trunk", "main"],
     home,
@@ -140,12 +142,14 @@ async test "pr snapshot answers each PR's state, checks, review and comments fro
 
 ///|
 async test "pr watch answers a verdict once, the change it sees, or TIMEOUT at its limit" {
-  let home = @fs.tmpdir(prefix="pstack-watch-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-watch-")
   let view = "\{home}/pr.json"
   let pending = gh_pr(7, status="IN_PROGRESS", conclusion="")
   @fs.write_text(view, pending)
   @fs.write_text("\{home}/green.json", gh_pr(7))
-  let bin = bin_with([])
+  let bin = bin_with(scratch, [])
   let (code, out, err) = run_with_path(
     ["pr", "watch", "--view", view, "--status-only"],
     home,
@@ -194,7 +198,9 @@ async test "pr watch answers a verdict once, the change it sees, or TIMEOUT at i
 
 ///|
 async test "pr watch on a stack: discovered from the current branch with git, ADVANCE, COMPLETE, missing_tool without git" {
-  let dir = @fs.tmpdir(prefix="pstack-stack-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-stack-")
   let _ = sh(
     dir, "git init -q -b b repo && cd repo && git commit -q --allow-empty -m x",
   )
@@ -216,7 +222,7 @@ async test "pr watch on a stack: discovered from the current branch with git, AD
   let (code, out, err) = run_with_path(
     ["pr", "watch", "--view", view, "--stack", "--repo", repo, "--status-only"],
     dir,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq((code, err), (0, ""))
   guard answer_of(out).get("stack") is Some(Object(s)) else { fail(out) }
@@ -228,7 +234,7 @@ async test "pr watch on a stack: discovered from the current branch with git, AD
   let (code, out, _) = run_with_path(
     ["pr", "watch", "--view", view, "--stack", "--repo", repo, "--status-only"],
     dir,
-    bin_with([]),
+    bin_with(scratch, []),
   )
   assert_eq(code, 7)
   assert_true(out.contains("missing_tool"), msg=out)
@@ -240,7 +246,7 @@ async test "pr watch on a stack: discovered from the current branch with git, AD
       "1",
     ],
     dir,
-    bin_with([]),
+    bin_with(scratch, []),
     "\{dir}/next.json",
     view,
   )
@@ -253,30 +259,32 @@ async test "pr watch on a stack: discovered from the current branch with git, AD
   let (code, out, _) = run_with_path(
     ["pr", "watch", "--view", view, "--stack-prs", "1,2"],
     dir,
-    bin_with([]),
+    bin_with(scratch, []),
   )
   assert_eq(code, 0)
   assert_eq(field_of(answer_of(out), "verdict"), "\"COMPLETE\"", msg=out)
   let (code, _, _) = run_with_path(
     ["pr", "watch", "--view", view, "--stack-prs", "1,x"],
     dir,
-    bin_with([]),
+    bin_with(scratch, []),
   )
   assert_eq(code, 3)
   let (code, _, _) = run_with_path(
     ["pr", "watch", "--view", view, "--stack-prs", "1,5", "--status-only"],
     dir,
-    bin_with([]),
+    bin_with(scratch, []),
   )
   assert_eq(code, 6)
 }
 
 ///|
 async test "pr lint checks the title pattern, the headings in order and the line cap" {
-  let home = @fs.tmpdir(prefix="pstack-lint-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-lint-")
   let body = "\{home}/body.md"
   @fs.write_text(body, "## Why\nx\n\n## Verification\nran it\n")
-  let bin = bin_with([])
+  let bin = bin_with(scratch, [])
   let (code, out, err) = run_with_path(
     ["pr", "lint", "--title", "fix(watch): stop at READY", "--body", body],
     home,
@@ -308,7 +316,9 @@ async test "pr lint checks the title pattern, the headings in order and the line
 
 ///|
 async test "forge resolve answers origin with it on PATH and gh without, never running it" {
-  let dir = @fs.tmpdir(prefix="pstack-forge-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-forge-")
   let _ = sh(
     dir, "git init -q repo && git -C repo remote add origin https://example.com/o/r.git",
   )
@@ -316,7 +326,7 @@ async test "forge resolve answers origin with it on PATH and gh without, never r
   let (code, out, err) = run_with_path(
     ["forge", "resolve", "--repo", repo],
     dir,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq((code, err), (0, ""))
   let a = answer_of(out)
@@ -324,7 +334,7 @@ async test "forge resolve answers origin with it on PATH and gh without, never r
   assert_eq(field_of(a, "remote"), "\"https://example.com/o/r.git\"")
   assert_true(field_of(a, "fallback").contains("not on PATH"))
   // an `origin` that would leave a mark if run
-  let bin = bin_with(["git"])
+  let bin = bin_with(scratch, ["git"])
   @fs.write_text("\{bin}/origin", "#!/bin/sh\ntouch \{dir}/origin-ran\n")
   let _ = sh(bin, "chmod +x origin")
   let (code, out, _) = run_with_path(
@@ -341,20 +351,22 @@ async test "forge resolve answers origin with it on PATH and gh without, never r
   let (code, _, _) = run_with_path(
     ["forge", "resolve", "--repo", dir],
     dir,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq(code, 6)
   let (code, _, _) = run_with_path(
     ["forge", "resolve", "--repo", repo],
     dir,
-    bin_with([]),
+    bin_with(scratch, []),
   )
   assert_eq(code, 7)
 }
 
 ///|
 async test "branch state reports the branch, commits ahead, diffstat and what is uncommitted" {
-  let dir = @fs.tmpdir(prefix="pstack-branch-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-branch-")
   let _ = sh(
     dir,
     (
@@ -369,7 +381,7 @@ async test "branch state reports the branch, commits ahead, diffstat and what is
   let (code, out, err) = run_with_path(
     ["branch", "state", "--repo", repo],
     dir,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq((code, err), (0, ""))
   let a = answer_of(out)
@@ -385,26 +397,28 @@ async test "branch state reports the branch, commits ahead, diffstat and what is
   let (code, _, _) = run_with_path(
     ["branch", "state", "--repo", repo, "--base", "nope"],
     dir,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq(code, 6)
   let (code, _, _) = run_with_path(
     ["branch", "state", "--repo", dir],
     dir,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq(code, 6)
   let (code, _, _) = run_with_path(
     ["branch", "state", "--repo", repo],
     dir,
-    bin_with([]),
+    bin_with(scratch, []),
   )
   assert_eq(code, 7)
 }
 
 ///|
 async test "patch compare: a restack keeps the patch id, an edit names its file" {
-  let dir = @fs.tmpdir(prefix="pstack-patch-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-patch-")
   let _ = sh(
     dir,
     (
@@ -417,7 +431,7 @@ async test "patch compare: a restack keeps the patch id, an edit names its file"
     ),
   )
   let repo = "\{dir}/repo"
-  let bin = bin_with(["git"])
+  let bin = bin_with(scratch, ["git"])
   let (code, out, err) = run_with_path(
     ["patch", "compare", "--repo", repo, "--a", "verdict", "--b", "restacked"],
     dir,
@@ -454,7 +468,7 @@ async test "patch compare: a restack keeps the patch id, an edit names its file"
   let (code, _, _) = run_with_path(
     ["patch", "compare", "--repo", repo, "--a", "verdict", "--b", "edited"],
     dir,
-    bin_with([]),
+    bin_with(scratch, []),
   )
   assert_eq(code, 7)
 }

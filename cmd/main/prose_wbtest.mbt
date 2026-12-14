@@ -1,6 +1,8 @@
 ///|
 async test "prose lint answers each tell by rule id and line, its paths checked under --root" {
-  let dir = @fs.tmpdir(prefix="pstack-prose-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-prose-")
   put("\{dir}/docs/real.md", "x\n")
   put(
     "\{dir}/doc.md",
@@ -56,7 +58,9 @@ async test "prose lint answers each tell by rule id and line, its paths checked 
 
 ///|
 async test "prose inventory measures agent-facing files and compares with an earlier answer" {
-  let dir = @fs.tmpdir(prefix="pstack-inv-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-inv-")
   put("\{dir}/AGENTS.md", "0123456789")
   put("\{dir}/pkg/CLAUDE.md", "abcde")
   put("\{dir}/.claude/skills/x/SKILL.md", "abc")
@@ -97,7 +101,9 @@ async test "prose inventory measures agent-facing files and compares with an ear
 
 ///|
 async test "text repeats finds texts said twice and files with nothing new" {
-  let dir = @fs.tmpdir(prefix="pstack-rep-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-rep-")
   put(
     "\{dir}/AGENTS.md",
     "# Rules\n\nAlways run the gate before you land. Keep each commit whole and small.\n",
@@ -129,7 +135,9 @@ async test "text repeats finds texts said twice and files with nothing new" {
 
 ///|
 async test "the prose commands refuse: usage, bad_input, not_found" {
-  let dir = @fs.tmpdir(prefix="pstack-prose-bad-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-prose-bad-")
   put("\{dir}/bad.json", "{\"nope\": 1}")
   for
     case in [

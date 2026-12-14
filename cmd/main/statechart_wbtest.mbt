@@ -4,7 +4,7 @@
 /// Lean root, each from its environment variable or else where upstream's
 /// `mise` installs puts it. The test fails, naming the fix, when one is not
 /// there: the engine's tests prove it present, not only absent.
-async fn host_engine() -> (String, Map[String, String]) {
+async fn host_engine(scratch : Scratch) -> (String, Map[String, String]) {
   let env = @env.get_env_vars()
   let home = env.get("HOME").unwrap_or("")
   let mise = "\{home}/.local/share/mise/installs"
@@ -29,7 +29,7 @@ async fn host_engine() -> (String, Map[String, String]) {
     }
   }
   let node = sh(".", "node -p process.execPath").trim(chars="\n").to_owned()
-  let bin = @fs.tmpdir(prefix="pstack-sc-bin-")
+  let bin = scratch.dir("pstack-sc-bin-")
   @fs.symlink(target=node, "\{bin}/node")
   (
     bin,
@@ -108,7 +108,9 @@ async fn recorded_exit(path : String, when_absent : Int32) -> Int32 {
 
 ///|
 async test "statechart doctor names each missing program with its fix, and finds the engine present" {
-  let home = @fs.tmpdir(prefix="pstack-sc-doc-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-sc-doc-")
   let exe = binary()
   let (code, out, err) = run_engine(
     exe,
@@ -130,7 +132,7 @@ async test "statechart doctor names each missing program with its fix, and finds
     a.get("engine").map(e => e.stringify()),
     Some("{\"runtime\":null,\"java\":null,\"tlc\":null,\"lean\":null}"),
   )
-  let (bin, env) = host_engine()
+  let (bin, env) = host_engine(scratch)
   let (code, out, err) = run_engine(
     exe,
     ["statechart", "doctor"],
@@ -150,8 +152,10 @@ async test "statechart doctor names each missing program with its fix, and finds
 
 ///|
 async test "statechart run refuses: usage, not_found, bad_input, and missing_tool with the engine absent" {
-  let dir = @fs.tmpdir(prefix="pstack-sc-refuse-")
-  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-sc-refuse-")
+  let home = scratch.dir("pstack-sc-home-")
   let exe = binary()
   let spec = "\{dir}/Spec.tla"
   put(
@@ -192,10 +196,12 @@ async test "statechart run refuses: usage, not_found, bad_input, and missing_too
 
 ///|
 async test "statechart run previews without --write, then runs a spec and its undo takes it back" {
-  let dir = @fs.tmpdir(prefix="pstack-sc-run-")
-  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-sc-run-")
+  let home = scratch.dir("pstack-sc-home-")
   let exe = binary()
-  let (bin, env) = host_engine()
+  let (bin, env) = host_engine(scratch)
   let names = fixtures("corpus", dir)
   assert_true(names.contains("MediaPlayer"))
   let spec = "\{dir}/MediaPlayer/MediaPlayer.tla"
@@ -228,10 +234,12 @@ async test "statechart run previews without --write, then runs a spec and its un
 
 ///|
 async test "statechart run gives upstream's recorded verdict, chart and report for each TLA+ fixture" {
-  let dir = @fs.tmpdir(prefix="pstack-sc-corpus-")
-  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-sc-corpus-")
+  let home = scratch.dir("pstack-sc-home-")
   let exe = binary()
-  let (bin, env) = host_engine()
+  let (bin, env) = host_engine(scratch)
   let names = fixtures("corpus", dir)
   assert_eq(names.length(), 33)
   let runs = names.map(name => {
@@ -283,10 +291,12 @@ async test "statechart run gives upstream's recorded verdict, chart and report f
 
 ///|
 async test "statechart run gives upstream's recorded verdict and charts for each Lean fixture, and --isolate keeps a package clean" {
-  let dir = @fs.tmpdir(prefix="pstack-sc-lean-")
-  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-sc-lean-")
+  let home = scratch.dir("pstack-sc-home-")
   let exe = binary()
-  let (bin, env) = host_engine()
+  let (bin, env) = host_engine(scratch)
   let names = fixtures("lean-corpus", dir)
   assert_eq(names.length(), 10)
   let runs = names.map(name => {
@@ -377,10 +387,12 @@ async test "statechart run gives upstream's recorded verdict and charts for each
 
 ///|
 async test "statechart run stopped by SIGTERM exits 143, its engine gone and nothing written" {
-  let dir = @fs.tmpdir(prefix="pstack-sc-signal-")
-  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-sc-signal-")
+  let home = scratch.dir("pstack-sc-home-")
   let exe = binary()
-  let (bin, env) = host_engine()
+  let (bin, env) = host_engine(scratch)
   // a model TLC takes minutes over
   put(
     "\{dir}/Big.tla",
@@ -406,8 +418,10 @@ async test "statechart run stopped by SIGTERM exits 143, its engine gone and not
 
 ///|
 async test "statechart handoff answers a run's charts, bugs, marks and the command that runs it again" {
-  let dir = @fs.tmpdir(prefix="pstack-sc-handoff-")
-  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-sc-handoff-")
+  let home = scratch.dir("pstack-sc-home-")
   let exe = binary()
   let _ = fixtures("corpus", "\{dir}/tla")
   let _ = fixtures("lean-corpus", "\{dir}/lean")
@@ -494,10 +508,12 @@ async test "statechart handoff answers a run's charts, bugs, marks and the comma
 
 ///|
 async test "statechart view-check finds what a hiding view breaks and lists the steps it hides" {
-  let dir = @fs.tmpdir(prefix="pstack-sc-view-")
-  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-sc-view-")
+  let home = scratch.dir("pstack-sc-home-")
   let exe = binary()
-  let (bin, env) = host_engine()
+  let (bin, env) = host_engine(scratch)
   let _ = fixtures("corpus", dir)
   let spec = "\{dir}/MediaPlayer/MediaPlayer.tla"
   // upstream's view hides nothing: every check passes
@@ -606,10 +622,12 @@ async test "statechart view-check finds what a hiding view breaks and lists the 
 
 ///|
 async test "statechart render writes each chart's SVG with upstream's style, answers what Pele refuses, and its undo takes it back" {
-  let dir = @fs.tmpdir(prefix="pstack-sc-render-")
-  let home = @fs.tmpdir(prefix="pstack-sc-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-sc-render-")
+  let home = scratch.dir("pstack-sc-home-")
   let exe = binary()
-  let (bin, env) = host_engine()
+  let (bin, env) = host_engine(scratch)
   let _ = fixtures("lean-corpus", "\{dir}/lean")
   let out = "\{dir}/proof"
   for f in ["report.md", "lemmas.mmd", "proof.mmd"] {

@@ -28,8 +28,8 @@ async fn sh(dir : String, script : String) -> String {
 ///|
 /// A directory to put first on PATH holding only `programs`, linked to the
 /// machine's own.
-async fn bin_with(programs : Array[String]) -> String {
-  let bin = @fs.tmpdir(prefix="pstack-bin-")
+async fn bin_with(scratch : Scratch, programs : Array[String]) -> String {
+  let bin = scratch.dir("pstack-bin-")
   for p in programs {
     let _ = sh(bin, "ln -s \"$(command -v \{p})\" \{p}")
   }
@@ -64,8 +64,8 @@ async fn run_with_path(
 ///|
 /// A repository with a base `origin/main`, and three worktrees: one merged
 /// and clean, one with tracked edits, one unmerged with only scratch files.
-async fn worktree_repo() -> String {
-  let dir = @fs.tmpdir(prefix="pstack-wt-")
+async fn worktree_repo(scratch : Scratch) -> String {
+  let dir = scratch.dir("pstack-wt-")
   let _ = sh(
     dir,
     (
@@ -82,9 +82,11 @@ async fn worktree_repo() -> String {
 
 ///|
 async test "worktree inventory classifies each worktree from git, never fetching" {
-  let repo = worktree_repo()
-  let home = @fs.tmpdir(prefix="pstack-wt-home-")
-  let bin = bin_with(["git", "du"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = worktree_repo(scratch)
+  let home = scratch.dir("pstack-wt-home-")
+  let bin = bin_with(scratch, ["git", "du"])
   let (code, out, err) = run_with_path(
     ["worktree", "inventory", "--repo", repo],
     home,
@@ -114,8 +116,10 @@ async test "worktree inventory classifies each worktree from git, never fetching
 
 ///|
 async test "worktree inventory: an open PR holds, no du says so, no git is missing_tool" {
-  let repo = worktree_repo()
-  let home = @fs.tmpdir(prefix="pstack-wt-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = worktree_repo(scratch)
+  let home = scratch.dir("pstack-wt-home-")
   let prs = "\{home}/prs.json"
   @fs.write_text(
     prs, "[{\"number\":9,\"state\":\"OPEN\",\"headRefName\":\"ahead\"}]",
@@ -123,7 +127,7 @@ async test "worktree inventory: an open PR holds, no du says so, no git is missi
   let (code, out, _) = run_with_path(
     ["worktree", "inventory", "--repo", repo, "--base", "main", "--prs", prs],
     home,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq(code, 0)
   assert_true(out.contains("\"#9/open\""), msg=out)
@@ -132,27 +136,29 @@ async test "worktree inventory: an open PR holds, no du says so, no git is missi
   let (code, out, _) = run_with_path(
     ["worktree", "inventory", "--repo", repo],
     home,
-    bin_with([]),
+    bin_with(scratch, []),
   )
   assert_eq(code, 7)
   assert_true(out.contains("missing_tool"), msg=out)
   let (code, _, _) = run_with_path(
     ["worktree", "inventory", "--repo", home],
     home,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq(code, 6)
   let (code, _, _) = run_with_path(
     ["worktree", "inventory", "--repo", repo, "--base", "nope"],
     home,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq(code, 6)
 }
 
 ///|
 async test "upstream diff names additions, edits and removals against a supplied checkout" {
-  let dir = @fs.tmpdir(prefix="pstack-up-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-up-")
   guard @catalog.file("skills/recall/SKILL.md") is Some(recall) &&
     recall.text() is Some(recall_text) &&
     @catalog.file("skills/why/SKILL.md") is Some(why) &&
@@ -170,7 +176,7 @@ async test "upstream diff names additions, edits and removals against a supplied
   )
   @fs.write_text("\{dir}/up/skills/newone/SKILL.md", "---\nname: newone\n---\n")
   let _ = sh(dir, "cd up && git add -A && git commit -qm x")
-  let bin = bin_with(["git"])
+  let bin = bin_with(scratch, ["git"])
   let (code, out, err) = run_with_path(
     ["upstream", "diff", "--checkout", "\{dir}/up"],
     dir,
@@ -219,15 +225,17 @@ async test "upstream diff names additions, edits and removals against a supplied
   let (code, _, _) = run_with_path(
     ["upstream", "diff", "--checkout", "\{dir}/up"],
     dir,
-    bin_with([]),
+    bin_with(scratch, []),
   )
   assert_eq(code, 7)
 }
 
 ///|
 async test "the binary runs git only to read: no fetch, push, pull or write" {
-  let repo = worktree_repo()
-  let bin = @fs.tmpdir(prefix="pstack-gitlog-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = worktree_repo(scratch)
+  let bin = scratch.dir("pstack-gitlog-")
   let real = sh(bin, "command -v git").trim(chars="\n").to_owned()
   let log = "\{bin}/calls.log"
   @fs.write_text(
@@ -235,7 +243,7 @@ async test "the binary runs git only to read: no fetch, push, pull or write" {
     "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \{log}\nexec \{real} \"$@\"\n",
   )
   let _ = sh(bin, "chmod +x git && ln -s \"$(command -v du)\" du")
-  let home = @fs.tmpdir(prefix="pstack-gitlog-home-")
+  let home = scratch.dir("pstack-gitlog-home-")
   let (code, _, _) = run_with_path(
     ["worktree", "inventory", "--repo", repo],
     home,
@@ -248,7 +256,7 @@ async test "the binary runs git only to read: no fetch, push, pull or write" {
     bin,
   )
   assert_eq(code, 0)
-  let target = benny_repo()
+  let target = benny_repo(scratch)
   let config = ".cursor/benny/configuration.yaml"
   for
     args in [
@@ -307,7 +315,9 @@ async test "the binary runs git only to read: no fetch, push, pull or write" {
 
 ///|
 async test "worktree inventory reads REMOTE, PR and LAST_CHAT offline: pushed, ahead, no-remote, detached, siblings apart" {
-  let dir = @fs.tmpdir(prefix="pstack-wt-state-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-wt-state-")
   let _ = sh(
     dir,
     (
@@ -325,8 +335,8 @@ async test "worktree inventory reads REMOTE, PR and LAST_CHAT offline: pushed, a
     ),
   )
   let repo = "\{dir}/repo"
-  let home = @fs.tmpdir(prefix="pstack-wt-state-home-")
-  let bin = bin_with(["git", "du"])
+  let home = scratch.dir("pstack-wt-state-home-")
+  let bin = bin_with(scratch, ["git", "du"])
   let rows_of = fn(out : String) raise {
     guard answer_of(out).get("worktrees") is Some(Array(rows)) else {
       fail(out)

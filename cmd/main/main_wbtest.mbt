@@ -45,14 +45,13 @@ async fn run(args : Array[String], exe? : String) -> (Int32, String, String) {
 
 ///|
 async test "doctor answers its findings, exit 0" {
+  let scratch = Scratch::new()
+  defer scratch.remove()
   let (code, out, err) = run(["doctor"])
   assert_eq((code, err), (0, ""))
   assert_eq(@json.parse(out), { "findings": [] })
   // with nothing on PATH, it names git and du, each with its fix
-  let (code, out, _) = run_isolated(
-    ["doctor"],
-    @fs.tmpdir(prefix="pstack-doc-"),
-  )
+  let (code, out, _) = run_isolated(["doctor"], scratch.dir("pstack-doc-"))
   assert_eq(code, 0)
   let answer : @core.Answer = @json.from_json(@json.parse(out))
   guard answer is Doctor(findings~) else { fail(out) }
@@ -99,7 +98,9 @@ test "the manual is whole" {
 
 ///|
 async test "every command refuses an option it does not take, exit 2" {
-  let home = @fs.tmpdir(prefix="pstack-usage-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-usage-")
   for
     words in [
       ["doctor"],

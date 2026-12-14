@@ -19,8 +19,9 @@ moon check --deny-warn --target native
 moon prove
 # The tests, the real binary's among them, run by slimfit in place of
 # `moon test`: it holds the change to its baseline (`slimfit help
-# factorium`).
-slimfit check
+# factorium`). scripts/tmp-leaks.sh fails it when the run leaves a scratch
+# directory in /tmp, naming each.
+scripts/tmp-leaks.sh slimfit check
 # What a cut releases, built into a temporary directory, its formula checked
 # (packaging/release.sh). First, as it renews a stale version stamp: the
 # build after it then reuses cmd/main's, one release build per gate.
