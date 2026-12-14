@@ -1,6 +1,8 @@
 ///|
 async test "bench compare answers a verdict from a runs file, and insufficient with its gaps" {
-  let dir = @fs.tmpdir(prefix="pstack-bench-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-bench-")
   let sample = fn(side : String, value : Double) {
     "{\"side\":\"\{side}\",\"value\":\{value},\"errors\":0,\"work\":100}"
   }
@@ -31,7 +33,9 @@ async test "bench compare answers a verdict from a runs file, and insufficient w
 
 ///|
 async test "bench compare refuses a missing file (not_found, 6) and a bad one (bad_input, 3)" {
-  let dir = @fs.tmpdir(prefix="pstack-bench-bad-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-bench-bad-")
   let (code, _, _) = run_isolated(
     ["bench", "compare", "--runs", "\{dir}/none.json"],
     dir,
@@ -53,11 +57,13 @@ async test "bench compare refuses a missing file (not_found, 6) and a bad one (b
 
 ///|
 async test "bench host reads the load and cores and names the busiest processes; without ps it says so" {
-  let home = @fs.tmpdir(prefix="pstack-host-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-host-")
   let (code, out, err) = run_with_path(
     ["bench", "host"],
     home,
-    bin_with(["sysctl", "ps"]),
+    bin_with(scratch, ["sysctl", "ps"]),
   )
   assert_eq((code, err), (0, ""))
   let a = answer_of(out)
@@ -72,7 +78,7 @@ async test "bench host reads the load and cores and names the busiest processes;
   let (code, out, _) = run_with_path(
     ["bench", "host"],
     home,
-    bin_with(["sysctl"]),
+    bin_with(scratch, ["sysctl"]),
   )
   assert_eq(code, 0)
   let a = answer_of(out)
@@ -88,7 +94,9 @@ async test "bench host reads the load and cores and names the busiest processes;
 
 ///|
 async test "bench bound answers Amdahl's ceiling and a rate's share of its limit, and refuses bad values" {
-  let home = @fs.tmpdir(prefix="pstack-bound-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-bound-")
   let (code, out, err) = run_isolated(
     [
       "bench", "bound", "--share", "0.5", "--speedup", "3", "--rate", "12", "--limit",
@@ -118,7 +126,9 @@ async test "bench bound answers Amdahl's ceiling and a rate's share of its limit
 
 ///|
 async test "bench compare --test rank-sum adds the Mann-Whitney U test, the rest unchanged; another test is bad_input" {
-  let dir = @fs.tmpdir(prefix="pstack-ranksum-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-ranksum-")
   let write = async fn(name : String, a : Array[Double], b : Array[Double]) {
     let samples = []
     for i, x in a {

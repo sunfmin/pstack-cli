@@ -69,6 +69,7 @@ async fn video_render(ask : @media.Ask) -> @core.Answer {
     let tmp = @fs.tmpdir(prefix="pstack-video-") catch {
       e => return write_failed("a temporary directory", e)
     }
+    defer @async.protect_from_cancel(() => remove_scratch(tmp))
     let files = deck.slides
       .iter()
       .mapi((i, _) => "\{tmp}/subtitle-\{i + 1}.txt")
@@ -82,9 +83,6 @@ async fn video_render(ask : @media.Ask) -> @core.Answer {
       "ffmpeg",
       @media.render_args(deck, holds, files, ask.out),
     )
-    @fs.remove(tmp, recursive=true, allow_missing=true) catch {
-      _ => ()
-    }
     if code != 0 {
       return @core.Answer::refuse(
         WriteFailed,

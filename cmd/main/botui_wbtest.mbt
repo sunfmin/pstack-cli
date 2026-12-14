@@ -16,7 +16,9 @@ let a_webhook : String = "https://api2.cursor.sh/automations/webhook/abc_123"
 
 ///|
 async test "botui slug and check-url answer the slug and the URL's faults, nothing fetched" {
-  let home = @fs.tmpdir(prefix="pstack-botui-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-botui-")
   let (code, out, err) = run_isolated(
     ["botui", "slug", "--name", "Kitchen Lights v2"],
     home,
@@ -49,7 +51,9 @@ async test "botui slug and check-url answer the slug and the URL's faults, nothi
 
 ///|
 async test "botui config previews, writes the key private once with --write, never echoing it, and its undo removes it" {
-  let home = @fs.tmpdir(prefix="pstack-botui-config-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-botui-config-")
   let ui = "\{home}/ui"
   @fs.mkdir(ui)
   let key_file = "\{home}/credential.json"
@@ -92,7 +96,9 @@ async test "botui config previews, writes the key private once with --write, nev
 
 ///|
 async test "botui config refuses a bad URL, a missing key file and another config: bad_input, not_found, conflict" {
-  let home = @fs.tmpdir(prefix="pstack-botui-refuse-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-botui-refuse-")
   let ui = "\{home}/ui"
   @fs.mkdir(ui)
   let key_file = "\{home}/key"
@@ -133,7 +139,9 @@ async test "botui config refuses a bad URL, a missing key file and another confi
 
 ///|
 async test "botui wake answers the body's fields from a webhook_event block, refusing a body that is not an object" {
-  let home = @fs.tmpdir(prefix="pstack-botui-wake-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-botui-wake-")
   let event = "\{home}/wake.txt"
   @fs.write_text(
     event,
@@ -167,7 +175,9 @@ let online_status : String =
 
 ///|
 async test "tailnet urls reads tailscale status --json, and says so without tailscale" {
-  let home = @fs.tmpdir(prefix="pstack-tailnet-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-tailnet-")
   let bin = "\{home}/bin"
   fake(bin, "tailscale", online_status)
   let (code, out, err) = run_with_path(
@@ -210,7 +220,9 @@ async test "tailnet urls reads tailscale status --json, and says so without tail
 
 ///|
 async test "tailnet urls --probe GETs the node's own address with curl, unchecked without it" {
-  let home = @fs.tmpdir(prefix="pstack-probe-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-probe-")
   let bin = "\{home}/bin"
   fake(bin, "tailscale", online_status)
   let args = ["tailnet", "urls", "--port", "8080", "--probe"]

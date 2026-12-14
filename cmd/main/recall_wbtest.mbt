@@ -53,8 +53,8 @@ fn said(role : String, text : String) -> String {
 /// A fixture home: the workspace `/w/proj`'s own transcripts, and others a
 /// search must never name: a sibling, a child, a malformed log, a subagent,
 /// an old session, and Claude Code's sibling slug and subagent directory.
-async fn recall_home() -> String {
-  let home = @fs.tmpdir(prefix="pstack-recall-")
+async fn recall_home(scratch : Scratch) -> String {
+  let home = scratch.dir("pstack-recall-")
   let day = "\{home}/.codex/sessions/2026/05/24"
   put(
     "\{day}/rollout-ours.jsonl",
@@ -118,7 +118,9 @@ async fn recall_home() -> String {
 
 ///|
 async test "recall search reads only the workspace's own transcripts, newest first" {
-  let home = recall_home()
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = recall_home(scratch)
   let (code, out, err) = run_isolated(
     ["recall", "search", "--workspace", "/w/proj", "--topic", "auth"],
     home,
@@ -175,7 +177,9 @@ async test "recall search reads only the workspace's own transcripts, newest fir
 
 ///|
 async test "recall search leaves out the current session, and says truncated past --limit" {
-  let home = recall_home()
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = recall_home(scratch)
   let (code, out, _) = run_isolated(
     [
       "recall", "search", "--workspace", "/w/proj", "--harness", "codex", "--exclude-session",
@@ -203,7 +207,9 @@ async test "recall search leaves out the current session, and says truncated pas
 
 ///|
 async test "recall search with no transcripts answers none, each source absent" {
-  let home = @fs.tmpdir(prefix="pstack-empty-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-empty-")
   let (code, out, err) = run_isolated(
     ["recall", "search", "--workspace", "/w/proj"],
     home,
@@ -223,7 +229,9 @@ async test "recall search with no transcripts answers none, each source absent" 
 
 ///|
 async test "recall search refuses bad values, every one at once: bad_input, exit 3" {
-  let home = @fs.tmpdir(prefix="pstack-bad-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-bad-")
   let (code, out, _) = run_isolated(
     [
       "recall", "search", "--workspace", "rel/dir", "--days", "0", "--harness", "vim",

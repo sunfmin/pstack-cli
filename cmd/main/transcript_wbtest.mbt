@@ -16,7 +16,9 @@ fn candidate_transcript(cwd : String, extra : String) -> String {
 
 ///|
 async test "transcript actions lists one workspace transcript's calls, errors and messages in order" {
-  let home = @fs.tmpdir(prefix="pstack-tx-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-tx-")
   let workspace = "/w/proj"
   let path = "\{home}/.claude/projects/-w-proj/s1.jsonl"
   put(path, candidate_transcript(workspace, ""))
@@ -61,7 +63,9 @@ async test "transcript actions lists one workspace transcript's calls, errors an
 
 ///|
 async test "transcript actions refuses another workspace's transcript unread: bad_input, exit 3" {
-  let home = @fs.tmpdir(prefix="pstack-tx-other-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-tx-other-")
   // Codex: a sibling workspace's session, by its first record
   let codex = "\{home}/.codex/sessions/2026/05/24/rollout-1.jsonl"
   put(
@@ -102,7 +106,9 @@ async test "transcript actions refuses another workspace's transcript unread: ba
 
 ///|
 async test "eval opens names the files each run opened and its leaks, and skips other workspaces" {
-  let home = @fs.tmpdir(prefix="pstack-opens-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-opens-")
   let dir = "\{home}/.claude/projects/-w-proj/s0/subagents"
   put("\{dir}/a1.jsonl", candidate_transcript("/tmp/c1", ""))
   put("\{dir}/a2.jsonl", candidate_transcript("/tmp/c2", "/tmp/c1/x.ts"))

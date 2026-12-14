@@ -1,7 +1,7 @@
 ///|
 /// A repository holding product code and a verify skill, one commit.
-async fn verify_repo() -> String {
-  let dir = @fs.tmpdir(prefix="pstack-verify-")
+async fn verify_repo(scratch : Scratch) -> String {
+  let dir = scratch.dir("pstack-verify-")
   let _ = sh(
     dir,
     (
@@ -18,9 +18,11 @@ async fn verify_repo() -> String {
 
 ///|
 async test "verify coverage records the block with --write, its undo takes it back, and a blocked check keeps its sync" {
-  let repo = verify_repo()
-  let home = @fs.tmpdir(prefix="pstack-verify-home-")
-  let bin = bin_with(["git"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = verify_repo(scratch)
+  let home = scratch.dir("pstack-verify-home-")
+  let bin = bin_with(scratch, ["git"])
   let skill = "\{repo}/.claude/skills/verify-lease"
   let original = @fs.read_text("\{skill}/SKILL.md")
   let cov = async fn(args : Array[String]) {
@@ -88,9 +90,11 @@ async test "verify coverage records the block with --write, its undo takes it ba
 
 ///|
 async test "verify sync-diff answers the covered code's commits and diff since the sync commit, falls back, and --follow finds moved code" {
-  let repo = verify_repo()
-  let home = @fs.tmpdir(prefix="pstack-verify-home-")
-  let bin = bin_with(["git"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = verify_repo(scratch)
+  let home = scratch.dir("pstack-verify-home-")
+  let bin = bin_with(scratch, ["git"])
   let skill = "\{repo}/.claude/skills/verify-lease"
   let base = sh(repo, "git rev-parse HEAD").trim(chars="\n").to_owned()
   // no sync commit recorded: the last commit that changed the skill
@@ -147,9 +151,11 @@ async test "verify sync-diff answers the covered code's commits and diff since t
 
 ///|
 async test "verify scope sorts a diff's paths inside and outside the verification's files; refusals" {
-  let repo = verify_repo()
-  let home = @fs.tmpdir(prefix="pstack-verify-home-")
-  let bin = bin_with(["git"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = verify_repo(scratch)
+  let home = scratch.dir("pstack-verify-home-")
+  let bin = bin_with(scratch, ["git"])
   let skill = "\{repo}/.claude/skills/verify-lease"
   let (code, out, _) = run_with_path(
     [

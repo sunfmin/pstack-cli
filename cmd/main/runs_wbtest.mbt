@@ -1,6 +1,8 @@
 ///|
 async test "commits check runs the check at each commit in a scratch copy and names the first red" {
-  let dir = @fs.tmpdir(prefix="pstack-commits-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-commits-")
   let _ = sh(
     dir,
     (
@@ -11,13 +13,13 @@ async test "commits check runs the check at each commit in a scratch copy and na
   )
   let repo = "\{dir}/repo"
   let head = sh(repo, "git rev-parse HEAD")
-  let home = @fs.tmpdir(prefix="pstack-commits-home-")
+  let home = scratch.dir("pstack-commits-home-")
   let (code, out, err) = run_with_path(
     [
       "commits", "check", "--repo", repo, "--base", "main~2", "--run", "read x < t; [ \"$x\" = green ] && [ ! -e untracked ] && [ -n \"$PSTACK_COMMIT\" ]",
     ],
     home,
-    bin_with(["git", "sh"]),
+    bin_with(scratch, ["git", "sh"]),
   )
   assert_eq((code, err), (0, ""))
   let a = answer_of(out)
@@ -39,11 +41,13 @@ async test "commits check runs the check at each commit in a scratch copy and na
 
 ///|
 async test "idempotence check names each file the second run changed, and never writes the state" {
-  let dir = @fs.tmpdir(prefix="pstack-idem-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-idem-")
   put("\{dir}/state/log", "start\n")
   put("\{dir}/state/.hidden/conf", "x\n")
-  let home = @fs.tmpdir(prefix="pstack-idem-home-")
-  let bin = bin_with(["sh"])
+  let home = scratch.dir("pstack-idem-home-")
+  let bin = bin_with(scratch, ["sh"])
   let (code, out, err) = run_with_path(
     [
       "idempotence",
@@ -88,7 +92,9 @@ async test "idempotence check names each file the second run changed, and never 
 
 ///|
 async test "findings rerun answers each finding's fresh output beside the reported one" {
-  let dir = @fs.tmpdir(prefix="pstack-findings-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-findings-")
   @fs.mkdir("\{dir}/wt")
   put("\{dir}/wt/input", "boom\n")
   put(
@@ -102,11 +108,11 @@ async test "findings rerun answers each finding's fresh output beside the report
       #|]}
     ).replace_all(old="WT", new="\{dir}/wt"),
   )
-  let home = @fs.tmpdir(prefix="pstack-findings-home-")
+  let home = scratch.dir("pstack-findings-home-")
   let (code, out, err) = run_with_path(
     ["findings", "rerun", "--file", "\{dir}/findings.json", "--timeout", "1"],
     home,
-    bin_with(["sh", "sleep"]),
+    bin_with(scratch, ["sh", "sleep"]),
   )
   assert_eq((code, err), (0, ""))
   guard answer_of(out).get("findings") is Some(Array(rows)) else { fail(out) }
@@ -127,7 +133,9 @@ async test "findings rerun answers each finding's fresh output beside the report
 
 ///|
 async test "the commands that run a check refuse: usage, bad_input, not_found, missing_tool" {
-  let dir = @fs.tmpdir(prefix="pstack-runs-bad-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-runs-bad-")
   let _ = sh(
     dir, "git init -q -b main repo && cd repo && git commit -q --allow-empty -m a && git commit -q --allow-empty -m b",
   )
@@ -135,7 +143,7 @@ async test "the commands that run a check refuse: usage, bad_input, not_found, m
   put("\{dir}/one.json", "[{\"worktree\": \"\{dir}\", \"command\": \"true\"}]")
   put("\{dir}/bad.json", "[{\"command\": \"true\"}]")
   let repo = "\{dir}/repo"
-  let git_sh = bin_with(["git", "sh"])
+  let git_sh = bin_with(scratch, ["git", "sh"])
   for
     case in [
       (["commits", "check", "--repo", repo, "--base", "main"], git_sh, 2),
@@ -162,22 +170,26 @@ async test "the commands that run a check refuse: usage, bad_input, not_found, m
         [
           "commits", "check", "--repo", repo, "--base", "main~1", "--run", "true",
         ],
-        bin_with([]),
+        bin_with(scratch, []),
         7,
       ),
       (
         [
           "commits", "check", "--repo", repo, "--base", "main~1", "--run", "true",
         ],
-        bin_with(["git"]),
+        bin_with(scratch, ["git"]),
         7,
       ),
       (
         ["idempotence", "check", "--run", "true", "--state", "\{dir}/state"],
-        bin_with([]),
+        bin_with(scratch, []),
         7,
       ),
-      (["findings", "rerun", "--file", "\{dir}/one.json"], bin_with([]), 7),
+      (
+        ["findings", "rerun", "--file", "\{dir}/one.json"],
+        bin_with(scratch, []),
+        7,
+      ),
     ] {
     let (args, bin, want) = case
     let (code, out, _) = run_with_path(args, dir, bin)

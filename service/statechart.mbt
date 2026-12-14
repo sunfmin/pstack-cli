@@ -442,14 +442,11 @@ async fn in_scratch(
   let scratch = @fs.tmpdir(prefix="pstack-cli-statechart-") catch {
     e => return write_failed("a temporary folder", e)
   }
-  let answer = body(scratch) catch {
+  defer @async.protect_from_cancel(() => remove_scratch(scratch))
+  body(scratch) catch {
     Missing(p) => missing(p)
     e => write_failed(failed_at.unwrap_or(scratch), e)
   }
-  @fs.remove(scratch, recursive=true, allow_missing=true) catch {
-    _ => ()
-  }
-  answer
 }
 
 ///|

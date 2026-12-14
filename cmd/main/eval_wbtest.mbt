@@ -1,6 +1,8 @@
 ///|
 async test "eval blind previews, then copies each run blinded under a shuffled label, the key apart" {
-  let dir = @fs.tmpdir(prefix="pstack-blind-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-blind-")
   put(
     "\{dir}/runs/opus-arm/change.diff",
     "From 3a9f1c2d4e Mon Sep 17 00:00:00 2001\nFrom: bot\nSubject: fix\n--- a/x\n+++ b/x\n+fixed on branch feat/opus-arm at 3a9f1c2d4e\nCo-Authored-By: Claude <noreply@anthropic.com>\n",
@@ -48,7 +50,9 @@ async test "eval blind previews, then copies each run blinded under a shuffled l
 
 ///|
 async test "eval blind-check finds banned words in paths, contents and the prompt" {
-  let dir = @fs.tmpdir(prefix="pstack-bcheck-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-bcheck-")
   put("\{dir}/cand/src/parser.ts", "export const latest = 1\n")
   put("\{dir}/cand/tests/myTest.ts", "it works\n")
   put("\{dir}/prompt.md", "Please fix the parser.\nThis is an eval of you.\n")
@@ -94,7 +98,9 @@ async test "eval blind-check finds banned words in paths, contents and the promp
 
 ///|
 async test "eval scorecard sums up each condition and prunes what fails the rule" {
-  let dir = @fs.tmpdir(prefix="pstack-score-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-score-")
   let run = fn(c : String, s : Double, p : Int32) {
     "{\"condition\":\"\{c}\",\"score\":\{s},\"probes_passed\":\{p},\"probes\":5}"
   }

@@ -25,7 +25,9 @@ async fn test_names() -> Array[String] {
 
 ///|
 async test "help answers every skill as a topic, and each supporting document, offline" {
-  let home = @fs.tmpdir(prefix="pstack-help-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-help-")
   for skill in @catalog.skills() {
     let (code, out, _) = run_isolated(["help", skill.name()], home)
     assert_eq(code, 0, msg=skill.name())
@@ -58,13 +60,12 @@ async test "help answers every skill as a topic, and each supporting document, o
 
 ///|
 async test "coverage reports every skill's steps, and the audit has no fault" {
+  let scratch = Scratch::new()
+  defer scratch.remove()
   let tests = test_names()
   assert_true(tests.length() > 40)
   assert_eq(coverage_faults(manual(), Some(tests)), [])
-  let (code, out, err) = run_isolated(
-    ["coverage"],
-    @fs.tmpdir(prefix="pstack-cov-"),
-  )
+  let (code, out, err) = run_isolated(["coverage"], scratch.dir("pstack-cov-"))
   assert_eq((code, err), (0, ""))
   let a = answer_of(out)
   guard a.get("skills") is Some(Array(skills)) &&

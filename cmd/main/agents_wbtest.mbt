@@ -3,8 +3,8 @@
 /// `<root>/w`: Claude Code's settings in the legacy place, Cursor's rule
 /// malformed, skills in project and user folders, a pstack skill in Claude
 /// Code's plugin cache. Answers the root; HOME is `<root>/h`.
-async fn agent_fixture() -> String {
-  let root = @fs.tmpdir(prefix="pstack-agents-")
+async fn agent_fixture(scratch : Scratch) -> String {
+  let root = scratch.dir("pstack-agents-")
   let home = "\{root}/h"
   let ws = "\{root}/w"
   put(
@@ -63,7 +63,9 @@ fn field(out : String, name : String) -> String raise {
 
 ///|
 async test "settings show reads each harness's file, Claude Code's legacy one, and the defaults when there is none" {
-  let root = agent_fixture()
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let root = agent_fixture(scratch)
   let home = "\{root}/h"
   let (code, out, err) = run_isolated(["settings", "show"], home)
   assert_eq((code, err), (0, ""))
@@ -103,7 +105,9 @@ async test "settings show reads each harness's file, Claude Code's legacy one, a
 
 ///|
 async test "settings apply previews, writes once with --write, and its undo puts the file back" {
-  let root = agent_fixture()
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let root = agent_fixture(scratch)
   let home = "\{root}/h"
   let args = [
     "settings",
@@ -172,7 +176,9 @@ async test "settings apply previews, writes once with --write, and its undo puts
 
 ///|
 async test "settings apply refuses a malformed file, an undetected --set and a missing slugs file, writing nothing" {
-  let root = agent_fixture()
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let root = agent_fixture(scratch)
   let home = "\{root}/h"
   let rule = "\{home}/.cursor/rules/pstack-models.mdc"
   let before = @fs.read_text(rule)
@@ -225,7 +231,9 @@ async test "settings apply refuses a malformed file, an undetected --set and a m
 
 ///|
 async test "skills find searches every project and user skill folder, with git's date or without git" {
-  let root = agent_fixture()
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let root = agent_fixture(scratch)
   let home = "\{root}/h"
   let ws = "\{root}/w"
   let (code, out, err) = run_isolated(
@@ -246,7 +254,7 @@ async test "skills find searches every project and user skill folder, with git's
   let (code, out, _) = run_with_path(
     ["skills", "find", "--name", "jay-*", "--workspace", ws],
     home,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq(code, 0)
   assert_true(out.contains("\"last_commit\":\"2026-05-24T09:02:00"), msg=out)
@@ -257,7 +265,9 @@ async test "skills find searches every project and user skill folder, with git's
 
 ///|
 async test "skill check and lint find what a generated skill leaves wrong" {
-  let root = agent_fixture()
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let root = agent_fixture(scratch)
   let ws = "\{root}/w"
   let (code, out, err) = run_isolated(
     ["skill", "check", "--dir", "\{ws}/.claude/skills/jay-mode"],
@@ -293,7 +303,7 @@ async test "skill check and lint find what a generated skill leaves wrong" {
   let (code, out, _) = run_with_path(
     ["skill", "lint", "--dir", formal, "--kind", "formal", "--repo", ws],
     root,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq(code, 0)
   assert_eq(field(out, "findings"), "[]")
@@ -304,7 +314,7 @@ async test "skill check and lint find what a generated skill leaves wrong" {
   let (_, out, _) = run_with_path(
     ["skill", "lint", "--dir", formal, "--kind", "formal", "--repo", ws],
     root,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_true(field(out, "findings").contains("no commit"), msg=out)
   let (_, out, _) = run_isolated(
@@ -323,7 +333,9 @@ async test "skill check and lint find what a generated skill leaves wrong" {
 
 ///|
 async test "skill locate picks the folder the repo keeps skills in, and finds verify and formal skills" {
-  let root = agent_fixture()
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let root = agent_fixture(scratch)
   let ws = "\{root}/w"
   let (code, out, err) = run_isolated(
     ["skill", "locate", "--workspace", ws, "--harness", "cursor"],
@@ -368,7 +380,9 @@ async test "skill locate picks the folder the repo keeps skills in, and finds ve
 
 ///|
 async test "skill fork never edits a cached skill in place, copies it with --write and never overwrites" {
-  let root = agent_fixture()
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let root = agent_fixture(scratch)
   let home = "\{root}/h"
   let ws = "\{root}/w"
   let args = ["skill", "fork", "--name", "recall", "--workspace", ws]
@@ -413,7 +427,9 @@ async test "skill fork never edits a cached skill in place, copies it with --wri
 
 ///|
 async test "harness detect names each harness whose paths exist for the workspace" {
-  let root = agent_fixture()
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let root = agent_fixture(scratch)
   let (code, out, err) = run_isolated(
     ["harness", "detect", "--workspace", "\{root}/w"],
     "\{root}/h",
@@ -440,7 +456,9 @@ async test "harness detect names each harness whose paths exist for the workspac
 
 ///|
 async test "featuremap check finds a dead entry and a broken feature file; a missing map is not_found" {
-  let root = @fs.tmpdir(prefix="pstack-map-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let root = scratch.dir("pstack-map-")
   let example = "skills/create-verification-skill/references/feature-map-example/"
   for name in ["README.md", "create-note.md", "search.md"] {
     put(
@@ -488,7 +506,9 @@ async test "featuremap check finds a dead entry and a broken feature file; a mis
 
 ///|
 async test "evidence check finds missing and empty evidence and arena's dropouts; a gone location is not_found" {
-  let root = @fs.tmpdir(prefix="pstack-ev-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let root = scratch.dir("pstack-ev-")
   put("\{root}/ev/search/results.png", "png")
   put("\{root}/ev/search/results.aria.txt", "")
   let (code, out, err) = run_isolated(

@@ -7,7 +7,9 @@ fn answer_of(out : String) -> Map[String, Json] raise {
 
 ///|
 async test "decision log previews, writes once with --write, and its undo takes it back" {
-  let dir = @fs.tmpdir(prefix="pstack-decision-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-decision-")
   let log = "\{dir}/audit/run.tsv"
   let args = [
     "decision", "log", "--log", log, "--ts", "2026-05-24T09:02:00Z", "--phase", "frame",
@@ -57,7 +59,9 @@ async test "decision log previews, writes once with --write, and its undo takes 
 
 ///|
 async test "decision unlog refuses a log grown past the append: conflict, exit 4" {
-  let dir = @fs.tmpdir(prefix="pstack-unlog-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-unlog-")
   let log = "\{dir}/d.tsv"
   let row = fn(ts : String) {
     [
@@ -83,7 +87,9 @@ async test "decision unlog refuses a log grown past the append: conflict, exit 4
 
 ///|
 async test "decision refuses a missing --log (usage) and a bad --ts (bad_input)" {
-  let dir = @fs.tmpdir(prefix="pstack-dbad-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-dbad-")
   let (code, _, _) = run_isolated(
     ["decision", "log", "--phase", "p", "--decision", "d"],
     dir,
@@ -122,7 +128,9 @@ fn two_runs_log() -> String {
 
 ///|
 async test "decision runs splits a log into runs, and answers this run's rows and the rows since" {
-  let dir = @fs.tmpdir(prefix="pstack-runs-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-runs-")
   let log = "\{dir}/decisions.tsv"
   @fs.write_text(log, two_runs_log())
   let (code, out, err) = run_isolated(
@@ -163,14 +171,16 @@ async test "decision runs splits a log into runs, and answers this run's rows an
 
 ///|
 async test "decision evidence resolves commits, paths and file:line, and names the rest" {
-  let dir = @fs.tmpdir(prefix="pstack-evidence-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-evidence-")
   let _ = sh(
     dir, "git init -q -b main . && printf 'a\\nb\\n' > notes.md && git add notes.md && git commit -qm a",
   )
   let head = sh(dir, "git rev-parse HEAD").trim(chars="\n").to_owned()
   let log = "\{dir}/decisions.tsv"
   @fs.write_text(log, two_runs_log().replace(old="HEADSHA", new=head))
-  let bin = bin_with(["git"])
+  let bin = bin_with(scratch, ["git"])
   let (code, out, err) = run_with_path(
     ["decision", "evidence", "--log", log, "--repo", dir],
     dir,

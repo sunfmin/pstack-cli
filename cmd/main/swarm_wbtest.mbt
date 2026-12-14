@@ -1,6 +1,8 @@
 ///|
 async test "models resolve reads the role's line or its default, and picks a cross-judge from another vendor" {
-  let home = @fs.tmpdir(prefix="pstack-models-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-models-")
   let resolve = async fn(args : Array[String]) {
     run_isolated(["models", "resolve"] + args, home)
   }
@@ -43,7 +45,9 @@ async test "models resolve reads the role's line or its default, and picks a cro
 
 ///|
 async test "swarm check counts a result only with its brief's SHAs, method and one status; a missing result is a gap" {
-  let dir = @fs.tmpdir(prefix="pstack-swarm-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-swarm-")
   let brief = "Measure 3a9f1c2 against b4e5d6f7.\n- sample count: 5\n- order: alternate A B\n"
   put("\{dir}/briefs/parser.md", brief)
   put("\{dir}/briefs/lexer.md", brief)

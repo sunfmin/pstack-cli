@@ -2,8 +2,8 @@
 /// A repository whose branch `feature` changes `main` in four commits (a
 /// branch arm, a note and its revert, a fixup), then in the working tree:
 /// a comment removed, a suppression added, an untracked script.
-async fn change_repo() -> String {
-  let dir = @fs.tmpdir(prefix="pstack-change-")
+async fn change_repo(scratch : Scratch) -> String {
+  let dir = scratch.dir("pstack-change-")
   let _ = sh(
     dir,
     (
@@ -27,12 +27,14 @@ async fn change_repo() -> String {
 
 ///|
 async test "diff stat counts a branch's lines, files and branches, per commit, through the working tree" {
-  let repo = change_repo()
-  let home = @fs.tmpdir(prefix="pstack-change-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = change_repo(scratch)
+  let home = scratch.dir("pstack-change-home-")
   let (code, out, err) = run_with_path(
     ["diff", "stat", "--repo", repo, "--base", "main"],
     home,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq((code, err), (0, ""))
   let a = answer_of(out)
@@ -61,9 +63,11 @@ async test "diff stat counts a branch's lines, files and branches, per commit, t
 
 ///|
 async test "scope diff lists files, hunks and symbols, and writes the uncommitted patch only with --write" {
-  let repo = change_repo()
-  let home = @fs.tmpdir(prefix="pstack-change-home-")
-  let bin = bin_with(["git"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = change_repo(scratch)
+  let home = scratch.dir("pstack-change-home-")
+  let bin = bin_with(scratch, ["git"])
   let (code, out, err) = run_with_path(
     ["scope", "diff", "--repo", repo, "--base", "main", "--symbols"],
     home,
@@ -108,12 +112,14 @@ async test "scope diff lists files, hunks and symbols, and writes the uncommitte
 
 ///|
 async test "comments scan tags the comments a change adds and counts those removed since a ref" {
-  let repo = change_repo()
-  let home = @fs.tmpdir(prefix="pstack-change-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = change_repo(scratch)
+  let home = scratch.dir("pstack-change-home-")
   let (code, out, err) = run_with_path(
     ["comments", "scan", "--repo", repo, "--base", "main", "--since", "main"],
     home,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq((code, err), (0, ""))
   let a = answer_of(out)
@@ -146,12 +152,14 @@ async test "comments scan tags the comments a change adds and counts those remov
 
 ///|
 async test "refs count lists a symbol's whole-word occurrences by kind" {
-  let repo = change_repo()
-  let home = @fs.tmpdir(prefix="pstack-change-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = change_repo(scratch)
+  let home = scratch.dir("pstack-change-home-")
   let (code, out, err) = run_with_path(
     ["refs", "count", "--repo", repo, "--symbol", "fetchUser"],
     home,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq((code, err), (0, ""))
   let a = answer_of(out)
@@ -170,16 +178,18 @@ async test "refs count lists a symbol's whole-word occurrences by kind" {
   let (_, out, _) = run_with_path(
     ["refs", "count", "--repo", repo, "--symbol", "fetch"],
     home,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq(answer_of(out).get("count"), Some(Json::number(0.0)))
 }
 
 ///|
 async test "history log pairs reverts and fixups, and follows a path's symbol oldest first" {
-  let repo = change_repo()
-  let home = @fs.tmpdir(prefix="pstack-change-home-")
-  let bin = bin_with(["git"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = change_repo(scratch)
+  let home = scratch.dir("pstack-change-home-")
+  let bin = bin_with(scratch, ["git"])
   let (code, out, err) = run_with_path(
     ["history", "log", "--repo", repo, "--since", "2000-01-01", "--reverts"],
     home,
@@ -217,10 +227,12 @@ async test "history log pairs reverts and fixups, and follows a path's symbol ol
 
 ///|
 async test "the commands that read a change refuse: usage, not_found, missing_tool" {
-  let repo = change_repo()
-  let home = @fs.tmpdir(prefix="pstack-change-home-")
-  let git = bin_with(["git"])
-  let none = bin_with([])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = change_repo(scratch)
+  let home = scratch.dir("pstack-change-home-")
+  let git = bin_with(scratch, ["git"])
+  let none = bin_with(scratch, [])
   for
     case in [
       (["diff", "stat", "--repo", repo], git, 2),

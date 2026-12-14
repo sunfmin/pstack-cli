@@ -1,6 +1,8 @@
 ///|
 async test "ts scan lists the tells and the switches without a never default" {
-  let dir = @fs.tmpdir(prefix="pstack-ts-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-ts-")
   put(
     "\{dir}/src/a.ts",
     "const u = user as User\nconst s = \"x as any\"\nswitch (k) {\n  case \"a\": break\n  default: break\n}\n",
@@ -34,8 +36,8 @@ async test "ts scan lists the tells and the switches without a never default" {
 ///|
 /// A repository whose AGENTS.md pairs four rules with their enforcers: a
 /// script there, a script gone, a lint rule named in a config, and none.
-async fn rules_repo() -> String {
-  let dir = @fs.tmpdir(prefix="pstack-rules-")
+async fn rules_repo(scratch : Scratch) -> String {
+  let dir = scratch.dir("pstack-rules-")
   let _ = sh(
     dir,
     (
@@ -52,10 +54,12 @@ async fn rules_repo() -> String {
 
 ///|
 async test "rules check finds unenforced and missing enforcers, by path and by git grep" {
-  let repo = rules_repo()
-  let home = @fs.tmpdir(prefix="pstack-rules-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = rules_repo(scratch)
+  let home = scratch.dir("pstack-rules-home-")
   let args = ["rules", "check", "--file", "\{repo}/AGENTS.md", "--root", repo]
-  let (code, out, err) = run_with_path(args, home, bin_with(["git"]))
+  let (code, out, err) = run_with_path(args, home, bin_with(scratch, ["git"]))
   assert_eq((code, err), (0, ""))
   let a = answer_of(out)
   guard a.get("rows") is Some(Array(rows)) else { fail(out) }
@@ -68,7 +72,7 @@ async test "rules check finds unenforced and missing enforcers, by path and by g
   assert_eq(status, ["enforced", "missing", "enforced", "unenforced"])
   assert_true(out.contains("\"missing\":[\"scripts/gone.sh\"]"), msg=out)
   // without git, a name that is no path is unchecked, and it says so
-  let (code, out, _) = run_with_path(args, home, bin_with([]))
+  let (code, out, _) = run_with_path(args, home, bin_with(scratch, []))
   assert_eq(code, 0)
   guard answer_of(out).get("rows") is Some(Array(rows)) else { fail(out) }
   assert_true(rows[2].stringify().contains("\"status\":\"unchecked\""), msg=out)
@@ -77,12 +81,14 @@ async test "rules check finds unenforced and missing enforcers, by path and by g
 
 ///|
 async test "rules check --exceptions names what each inline exception lacks" {
-  let repo = rules_repo()
-  let home = @fs.tmpdir(prefix="pstack-rules-home-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = rules_repo(scratch)
+  let home = scratch.dir("pstack-rules-home-")
   let (code, out, err) = run_with_path(
     ["rules", "check", "--exceptions", "--root", repo],
     home,
-    bin_with(["git"]),
+    bin_with(scratch, ["git"]),
   )
   assert_eq((code, err), (0, ""))
   let a = answer_of(out)
@@ -103,7 +109,9 @@ async test "rules check --exceptions names what each inline exception lacks" {
 
 ///|
 async test "deps pin reads each lockfile's pin and the patches that touch the package" {
-  let dir = @fs.tmpdir(prefix="pstack-deps-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-deps-")
   put(
     "\{dir}/package-lock.json",
     "{\"packages\":{\"node_modules/left-pad\":{\"version\":\"1.3.0\"},\"node_modules/x/node_modules/left-pad\":{\"version\":\"1.1.0\"}}}",
@@ -141,9 +149,11 @@ async test "deps pin reads each lockfile's pin and the patches that touch the pa
 
 ///|
 async test "the code scans refuse: usage, not_found, missing_tool" {
-  let repo = rules_repo()
-  let home = @fs.tmpdir(prefix="pstack-code-bad-")
-  let git = bin_with(["git"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = rules_repo(scratch)
+  let home = scratch.dir("pstack-code-bad-")
+  let git = bin_with(scratch, ["git"])
   for
     case in [
       (["rules", "check"], git, 2),
@@ -152,7 +162,11 @@ async test "the code scans refuse: usage, not_found, missing_tool" {
       (["rules", "check", "--file", "\{home}/none.md"], git, 6),
       (["rules", "check", "--exceptions", "--root", home], git, 6),
       (["deps", "pin", "--root", "\{home}/none", "--package", "x"], git, 6),
-      (["rules", "check", "--exceptions", "--root", repo], bin_with([]), 7),
+      (
+        ["rules", "check", "--exceptions", "--root", repo],
+        bin_with(scratch, []),
+        7,
+      ),
     ] {
     let (args, bin, want) = case
     let (code, out, _) = run_with_path(args, home, bin)

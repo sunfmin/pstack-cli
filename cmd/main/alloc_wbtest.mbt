@@ -1,8 +1,10 @@
 ///|
 async test "worktree alloc previews, makes one worktree per writer with --write, and its undo takes them back" {
-  let repo = worktree_repo()
-  let home = @fs.tmpdir(prefix="pstack-alloc-home-")
-  let bin = bin_with(["git"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let repo = worktree_repo(scratch)
+  let home = scratch.dir("pstack-alloc-home-")
+  let bin = bin_with(scratch, ["git"])
   let args = [
     "worktree", "alloc", "--repo", repo, "--name", "arena-x", "--count", "2",
   ]
@@ -32,8 +34,10 @@ async test "worktree alloc previews, makes one worktree per writer with --write,
 
 ///|
 async test "worktree alloc outside a repository or without git makes directories, and refuses a bad name" {
-  let home = @fs.tmpdir(prefix="pstack-alloc-dir-")
-  let tmp = @fs.tmpdir(prefix="pstack-alloc-tmp-")
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let home = scratch.dir("pstack-alloc-dir-")
+  let tmp = scratch.dir("pstack-alloc-tmp-")
   let ran = @process.run(
     binary(),
     [
@@ -61,8 +65,10 @@ async test "worktree alloc outside a repository or without git makes directories
 
 ///|
 async test "disk snapshot reads the volume, saves it with --write, and answers the space reclaimed" {
-  let dir = @fs.tmpdir(prefix="pstack-disk-")
-  let bin = bin_with(["df"])
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-disk-")
+  let bin = bin_with(scratch, ["df"])
   let save = "\{dir}/before.json"
   let (code, out, err) = run_with_path(
     ["disk", "snapshot", "--path", dir, "--save", save],
