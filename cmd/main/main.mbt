@@ -134,7 +134,7 @@ fn manual() -> @help.Help[Command] {
   @help.Help::new(
     @core.binary,
     text=(
-      #|An unofficial CLI for agents using pstack to recall project decisions, compare benchmarks and verify changes.
+      #|An unofficial port of the pstack agent skills: each skill's text is a help topic under its own name, and each of its fixed steps a command.
       #|
       #|Every command answers one JSON object on stdout. A refusal is `{"error": "…", "faults": [{"code": "…", "message": "…", "fix": "…"}]}`, its exit code the first fault's; each code is one of:
       #|

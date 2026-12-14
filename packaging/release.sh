@@ -138,20 +138,61 @@ binary() {
     }
 }
 
+# check_desc <desc>: moon.mod's description, the formula's desc, refused
+# naming the rule it breaks: English, one phrase of what the tool does for
+# an agent, within Homebrew's 80 characters, not starting with the tool's
+# name, no implementation words, no trailing period.
+check_desc() {
+    why=
+    case $1 in
+    "") why="is empty" ;;
+    "$NAME"*) why="starts with the tool's name" ;;
+    *binary* | *"parses a command"*) why="says 'binary' or 'parses a command', how the tool is made, not what it does" ;;
+    *.) why="ends with a period" ;;
+    esac
+    [ -n "$why" ] || [ "$(printf '%s' "$1" | wc -m)" -le 80 ] || why="is longer than 80 characters"
+    [ -z "$why" ] || {
+        echo "release: moon.mod's description '$1' $why: write what the tool does for an agent, in English, within 80 characters, no trailing period" >&2
+        exit 1
+    }
+}
+
+# agent_lines: the formula's first lines when the repository holds the
+# tool's agent skill, skills/<name>/SKILL.md, nothing otherwise:
+# `# audience: agent`, and `# agent-when: <the skill's description>`, its
+# copy (the skill's frontmatter is its one home), which must start
+# `Use when`.
+agent_lines() {
+    skill=skills/$NAME/SKILL.md
+    [ -f "$skill" ] || return 0
+    when=$(sed -n '2,/^---$/s/^description: *//p' "$skill" | head -n1)
+    case $when in
+    "Use when"*) ;;
+    *)
+        echo "release: $skill's description '$when' does not start 'Use when': say when an agent should run the tool" >&2
+        exit 1
+        ;;
+    esac
+    printf '  # audience: agent\n  # agent-when: %s\n' "$when"
+}
+
 # build <release or empty> <outdir>: the macOS arm64 binary and the formula
 # in <outdir>; answers (in $version) the version the binary says. An empty
 # release builds the development form.
 build() {
+    desc=$(sed -n 's/^description = "\(.*\)"$/\1/p' moon.mod)
+    check_desc "$desc"
+    agent_lines >/dev/null
     binary "$1" "$2"
     archs=$(lipo -archs "$bin")
     [ "$archs" = "$ARCHS" ] || {
         echo "release: $bin holds '$archs', not '$ARCHS'" >&2
         exit 1
     }
-    desc=$(sed -n 's/^description = "\(.*\)"$/\1/p' moon.mod)
-    [ -n "$desc" ] || desc=$NAME
-    cat >"$2/$NAME.rb" <<FORMULA
-class $CLASS < Formula
+    {
+        echo "class $CLASS < Formula"
+        agent_lines
+        cat <<FORMULA
   desc "$desc"
   homepage "$REPO"
   url "@URL@"
@@ -170,6 +211,7 @@ class $CLASS < Formula
   end
 end
 FORMULA
+    } >"$2/$NAME.rb"
     ruby -c "$2/$NAME.rb" >/dev/null
 }
 

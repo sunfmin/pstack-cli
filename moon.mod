@@ -6,4 +6,4 @@ readme = "README.md"
 
 preferred_target = "native"
 
-description = "An unofficial CLI for agents using pstack to recall project decisions, compare benchmarks and verify changes."
+description = "Runs pstack's skills as steps: transcript recall, decision logs, eval scoring"
