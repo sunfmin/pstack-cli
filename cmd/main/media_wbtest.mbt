@@ -143,7 +143,10 @@ async test "video render holds each slide for its words, and video check measure
   let scratch = Scratch::new()
   defer scratch.remove()
   let dir = scratch.dir("pstack-video-")
-  let bin = bin_with(scratch, ["ffmpeg", "ffprobe"])
+  // the host's own PATH: the render needs an ffmpeg that draws text, found
+  // there (Homebrew's ffmpeg-full beside Homebrew's bin, or ffmpeg on PATH);
+  // a host without one is refused `missing_tool`, naming how to get one
+  let bin = @env.get_env_var("PATH").unwrap_or("")
   let _ = sh(
     dir, "ffmpeg -v error -f lavfi -i color=c=red:s=320x180 -vf drawbox=x=20:y=20:w=100:h=60:color=white:t=fill -frames:v 1 1.png && ffmpeg -v error -f lavfi -i color=c=blue:s=320x180 -vf drawbox=x=150:y=90:w=100:h=60:color=yellow:t=fill -frames:v 1 2.png",
   )
@@ -224,4 +227,64 @@ async test "video render holds each slide for its words, and video check measure
     dir,
   )
   assert_eq(code, 6)
+}
+
+///|
+/// A stand-in `ffmpeg` at `path`: it lists its filters, `drawtext` among
+/// them when `draws`, and for any other call writes an empty file at its
+/// last argument.
+async fn fake_ffmpeg(path : String, draws : Bool) -> Unit {
+  let filters = if draws {
+    " T.C drawtext          V->V       Draw text on top of video frames using libfreetype library."
+  } else {
+    " T.C drawbox           V->V       Draw a colored box on the input video."
+  }
+  put(
+    path,
+    "#!/bin/sh\ncase \"$*\" in *-filters*) echo \"\{filters}\" ;; *) for a; do last=$a; done; : > \"$last\" ;; esac\n",
+  )
+  let _ = sh(".", "chmod +x '\{path}'")
+}
+
+///|
+async test "video render --write refuses missing_tool when no ffmpeg draws text, and renders with Homebrew's ffmpeg-full beside its bin" {
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let dir = scratch.dir("pstack-drawtext-")
+  let brew = scratch.dir("pstack-brew-")
+  let _ = sh(dir, "printf x > 1.png")
+  put(
+    "\{dir}/slides.json",
+    "{\"slides\":[{\"image\":\"1.png\",\"subtitle\":\"hi\"}]}",
+  )
+  let render = [
+    "video",
+    "render",
+    "--slides",
+    "\{dir}/slides.json",
+    "--out",
+    "\{dir}/out.mp4",
+    "--write",
+  ]
+  // Homebrew's ffmpeg: no drawtext, so nothing is run and nothing written
+  fake_ffmpeg("\{brew}/bin/ffmpeg", false)
+  let (code, out, _) = run_with_path(render, dir, "\{brew}/bin")
+  assert_eq(code, 7, msg=out)
+  assert_true(out.contains("drawtext"), msg=out)
+  assert_true(out.contains("brew install ffmpeg-full"), msg=out)
+  assert_false(@fs.exists("\{dir}/out.mp4"))
+  // its ffmpeg-full keg draws text: the render runs it
+  fake_ffmpeg("\{brew}/opt/ffmpeg-full/bin/ffmpeg", true)
+  let (code, out, _) = run_with_path(render, dir, "\{brew}/bin")
+  assert_eq(code, 0, msg=out)
+  assert_true(@fs.exists("\{dir}/out.mp4"))
+  assert_eq(
+    answer_of(out)
+    .get("command")
+    .map(c => {
+      c is Array([String(p), ..]) && p == "\{brew}/opt/ffmpeg-full/bin/ffmpeg"
+    }),
+    Some(true),
+    msg=out,
+  )
 }

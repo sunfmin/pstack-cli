@@ -65,7 +65,17 @@ async fn video_render(ask : @media.Ask) -> @core.Answer {
     deck.fade * (deck.slides.length() - 1).to_double()
   let texts = deck.slides.iter().mapi((i, _) => "<subtitle \{i + 1}>").collect()
   let preview = @media.render_args(deck, holds, texts, ask.out)
+  let mut ffmpeg = "ffmpeg"
   if ask.write {
+    ffmpeg = match drawtext_ffmpeg() {
+      Some(f) => f
+      None =>
+        return @core.Answer::refuse(
+          MissingTool,
+          "no `ffmpeg` that draws text: `video render --write` needs its `drawtext` filter (libfreetype), and Homebrew's `ffmpeg` has none",
+          "\{no_drawtext_fix}, then run the command again: nothing was written",
+        )
+    }
     let tmp = @fs.tmpdir(prefix="pstack-video-") catch {
       e => return write_failed("a temporary directory", e)
     }
@@ -80,13 +90,13 @@ async fn video_render(ask : @media.Ask) -> @core.Answer {
       }
     }
     let (code, _) = tool(
-      "ffmpeg",
+      ffmpeg,
       @media.render_args(deck, holds, files, ask.out),
     )
     if code != 0 {
       return @core.Answer::refuse(
         WriteFailed,
-        "`ffmpeg` could not render `\{ask.out}` (exit \{code})",
+        "`\{ffmpeg}` could not render `\{ask.out}` (exit \{code})",
         "run the `command` this answers without `--write` to see why: a font (`font` in the slides file), a codec, or a directory not there",
       )
     }
@@ -103,7 +113,7 @@ async fn video_render(ask : @media.Ask) -> @core.Answer {
     },
     "holds": holds_json(planned),
     "duration": js(duration),
-    "command": js(["ffmpeg"] + preview),
+    "command": js([ffmpeg] + preview),
     "written": js(ask.write),
     "undo": Json::array([js("rm -- \{@decisions.shell_quote(ask.out)}")]),
   })
