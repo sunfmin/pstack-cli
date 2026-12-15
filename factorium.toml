@@ -4,6 +4,11 @@
 fast = "./gate.sh"
 # First native gate took 5174 ms at 18% to 17% of host cores. The 600 s floor applies.
 fast_limit = 600
+# What the gate needs of the host, besides moon (scripts/moon-path) and the
+# fits: an ffmpeg that draws text (its `drawtext` filter), for the test of
+# `video render --write`. Homebrew's `ffmpeg` has none: `brew install
+# ffmpeg-full`. `pstack-cli doctor` names it when missing. factorium.toml has
+# no key to declare it yet (an unknown key is an error), so it is said here.
 # Records a command rewrites whole: on a merge conflict take either side and
 # run it again.
 regenerated = [".slimfit/baseline.json", ".docfit/baseline.json", ".truefit/models/*.json"]
