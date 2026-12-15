@@ -1,0 +1,29 @@
+{
+  "tip": "329e6fa4ef3a46108adb21a9bcddae38fe79ff40",
+  "from": "1d9df0f0881c074fec69aef619cf930cc7510ba8",
+  "pool": 5,
+  "drawn": {
+    "moonbit": [
+      {
+        "name": "service/tools.mbt:124:8: replace (Some(tool(c, [\"-hide_banner\", \"-filters\"])) catch { _ => None }) is Some((0, out)) && out.contains(\" drawtext \") with false in drawtext_ffmpeg [m-1427a195f575c891]",
+        "outcome": "killed"
+      },
+      {
+        "name": "service/tools.mbt:125:25: replace && with || in drawtext_ffmpeg [m-ca49be295fb2cd49]",
+        "outcome": "unviable"
+      },
+      {
+        "name": "service/tools.mbt:123:27: replace + with - in drawtext_ffmpeg [m-4874757a77be93ce]",
+        "outcome": "unviable"
+      },
+      {
+        "name": "service/tools.mbt:124:8: replace (Some(tool(c, [\"-hide_banner\", \"-filters\"])) catch { _ => None }) is Some((0, out)) && out.contains(\" drawtext \") with true in drawtext_ffmpeg [m-671736257787e294]",
+        "outcome": "killed"
+      },
+      {
+        "name": "service/video.mbt:116:28: replace + with - in video_render [m-ebffa7752bafd3ca]",
+        "outcome": "unviable"
+      }
+    ]
+  }
+}
