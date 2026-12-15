@@ -188,6 +188,12 @@ async fn doctor() -> @core.Answer {
       )
     }
   }
+  if drawtext_ffmpeg() is None {
+    findings.push({
+      finding: "no `ffmpeg` draws text (its `drawtext` filter, which Homebrew's `ffmpeg` lacks): `video render --write` refuses `missing_tool`",
+      fix: no_drawtext_fix,
+    })
+  }
   let has_sh = (Some(tool("sh", ["-c", "true"])) catch { _ => None })
     is Some((0, _))
   if !has_sh {

@@ -108,3 +108,28 @@ fn missing(program : String) -> @core.Answer {
     "install `\{program}` or put it on PATH, then run the command again: nothing was read or changed",
   )
 }
+
+///|
+/// The ffmpeg that draws text (its `drawtext` filter, which Homebrew's
+/// `ffmpeg` lacks): Homebrew's `ffmpeg-full` keg beside each `<prefix>/bin`
+/// on `PATH`, then `ffmpeg` on `PATH`, the first whose filters list it.
+async fn drawtext_ffmpeg() -> String? {
+  let kegs = @env.get_env_var("PATH")
+    .unwrap_or("")
+    .split(":")
+    .filter_map(d => {
+      d.strip_suffix("/bin").map(p => "\{p}/opt/ffmpeg-full/bin/ffmpeg")
+    })
+  for c in kegs.collect() + ["ffmpeg"] {
+    if (Some(tool(c, ["-hide_banner", "-filters"])) catch { _ => None })
+      is Some((0, out)) &&
+      out.contains(" drawtext ") {
+      return Some(c)
+    }
+  }
+  None
+}
+
+///|
+/// How to get an ffmpeg that draws text.
+let no_drawtext_fix = "`brew install ffmpeg-full` (keg-only: it is found beside Homebrew's `bin` on PATH), or put an ffmpeg built with libfreetype on PATH"
