@@ -91,6 +91,27 @@ async test "idempotence check names each file the second run changed, and never 
 }
 
 ///|
+async test "help temporary-files names the directory a command works in, gone when it ends" {
+  let scratch = Scratch::new()
+  defer scratch.remove()
+  let state = scratch.dir("pstack-state-")
+  let (_, out, _) = run([
+    "idempotence", "check", "--run", "pwd", "--state", state,
+  ])
+  guard answer_of(out).get("runs") is Some(Array([Object(first), ..])) &&
+    first.get("output") is Some(String(copy)) else {
+    fail(out)
+  }
+  let parts = copy.split("/").filter(part => part.has_prefix("pstack-"))
+  guard parts.next() is Some(name) else { fail(copy) }
+  assert_false(@fs.exists("/tmp/\{name}"), msg=copy)
+  guard name.split(".").to_array() is [prefix, _, _] else { fail(copy) }
+  let (code, page, _) = run(["help", "temporary-files"])
+  assert_eq(code, 0)
+  assert_true(page.contains("`/tmp/\{prefix}.<pid>.<hex>`"), msg=page)
+}
+
+///|
 async test "findings rerun answers each finding's fresh output beside the reported one" {
   let scratch = Scratch::new()
   defer scratch.remove()

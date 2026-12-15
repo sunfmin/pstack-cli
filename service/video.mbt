@@ -49,6 +49,10 @@ fn holds_json(planned : Array[(Int32, Double, Double)]) -> Json {
 }
 
 ///|
+/// How the name of the directory `video render` writes its subtitles in starts.
+pub let subtitles_prefix : String = "pstack-video-"
+
+///|
 /// `video render`: the slides' holds planned from their words, and with
 /// `--write` the video rendered by ffmpeg, never over a file.
 async fn video_render(ask : @media.Ask) -> @core.Answer {
@@ -76,7 +80,7 @@ async fn video_render(ask : @media.Ask) -> @core.Answer {
           "\{no_drawtext_fix}, then run the command again: nothing was written",
         )
     }
-    let tmp = @fs.tmpdir(prefix="pstack-video-") catch {
+    let tmp = @fs.tmpdir(prefix=subtitles_prefix) catch {
       e => return write_failed("a temporary directory", e)
     }
     defer @async.protect_from_cancel(() => remove_scratch(tmp))

@@ -11,10 +11,34 @@ fn skill_topics(manual : @help.Help[Command]) -> @help.Help[Command] {
       "Upstream pstack's licence, under which every skill's text here is carried: `pstack-cli` is an unofficial port of \{@catalog.repository} at `\{@catalog.revision}`.\n\n```\n\{licence}```\n",
     ),
   )
+  manual = manual.topic(@help.Topic::new("temporary-files", temporary_files()))
   for skill in @catalog.skills() {
     manual = manual.topic(@help.Topic::new(skill.name(), skill_page(skill)))
   }
   manual
+}
+
+///|
+/// The topic that says whose a `/tmp/pstack-*` entry is.
+fn temporary_files() -> String {
+  let name = prefix => "`/tmp/\{prefix}.<pid>.<hex>`"
+  (
+    $|Says what made a `/tmp/pstack-*` entry (`/private/tmp` on macOS), and when one left behind may be removed.
+    $|
+    $|Four commands work in a temporary directory, made in `/tmp` whatever `TMPDIR` says; `<pid>` is the process that made it:
+    $|
+    $|- \{name(@service.commit_prefix)}: `commits check`, one for each commit
+    $|- \{name(@service.state_prefix)}: `idempotence check`
+    $|- \{name(@service.engine_prefix)}: `statechart`
+    $|- \{name(@service.subtitles_prefix)}: `video render --write`
+    $|
+    $|The command removes its directory when it ends, refused or interrupted (SIGINT, SIGTERM, SIGHUP) too. Only a kill (SIGKILL) or a crash leaves one.
+    $|
+    $|Any other `pstack-*` name there (`pstack-bin-`, `pstack-benny-home-`, `pstack-agents-`) is from the tests of `pstack-cli`'s own repository, which use some of the four names too. Since 0.1.4 each test removes its directories and the repository's gate fails on one left behind, so an old pile of them is from before.
+    $|
+    $|One whose `<pid>` no longer runs (`ps -p <pid>`) is a leftover: nothing reads it again, so remove it.
+    $|
+  )
 }
 
 ///|
