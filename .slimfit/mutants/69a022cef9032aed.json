@@ -1,0 +1,7 @@
+{
+  "tree": "37571c2d8ec01a4cb4ac9a44ff177f4d03603233+d1fba762150c532c",
+  "picker": "grok:01a27b3f-58fd-7df1-ad9a-f590b1d9df4b:grok-4.7-build",
+  "author": "claude-code:ef604eb6-7c93-5d4b-b996-d9eee890b78e:opus",
+  "none": "The change only lifts four temp-dir prefixes into constants and documents them; it adds no comparison, guard, or return a mutant could flip, and slimfit lists no candidates.",
+  "added_lines": 29
+}
