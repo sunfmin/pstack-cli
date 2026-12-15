@@ -432,6 +432,10 @@ fn no_run(out : String) -> @core.Answer {
 }
 
 ///|
+/// How the name of the directory `statechart` writes its engine in starts.
+pub let engine_prefix : String = "pstack-cli-statechart-"
+
+///|
 /// Runs `body` in a temporary folder it removes after, whatever `body`
 /// answers. A missing program is `missing_tool`; any other failure is a
 /// write that failed at `failed_at` (the folder itself when `None`).
@@ -439,7 +443,7 @@ async fn in_scratch(
   failed_at : String?,
   body : async (String) -> @core.Answer,
 ) -> @core.Answer {
-  let scratch = @fs.tmpdir(prefix="pstack-cli-statechart-") catch {
+  let scratch = @fs.tmpdir(prefix=engine_prefix) catch {
     e => return write_failed("a temporary folder", e)
   }
   defer @async.protect_from_cancel(() => remove_scratch(scratch))

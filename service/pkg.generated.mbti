@@ -8,7 +8,15 @@ import {
 // Values
 pub let check_fps : Int32
 
+pub let commit_prefix : String
+
+pub let engine_prefix : String
+
 pub async fn handle(@core.Request) -> @core.Answer
+
+pub let state_prefix : String
+
+pub let subtitles_prefix : String
 
 // Errors
 

@@ -69,6 +69,10 @@ async fn shell(
 }
 
 ///|
+/// How the name of the directory `commits check` writes a commit in starts.
+pub let commit_prefix : String = "pstack-commit-"
+
+///|
 /// `commits check`: each commit of `base..HEAD`, oldest first, written
 /// whole into a scratch directory from git's objects (a scratch index, never
 /// the repository's), the check run there, the directory removed.
@@ -101,7 +105,7 @@ async fn commits_check(
   let mut head_passed : Bool? = None
   for c in @changes.commits(log) {
     let sha = c.sha
-    let scratch = @fs.tmpdir(prefix="pstack-commit-") catch {
+    let scratch = @fs.tmpdir(prefix=commit_prefix) catch {
       e => return write_failed("a scratch directory", e)
     }
     defer @async.protect_from_cancel(() => remove_scratch(scratch))
@@ -209,6 +213,10 @@ async fn copy_tree(
 }
 
 ///|
+/// How the name of the directory `idempotence check` copies the state into starts.
+pub let state_prefix : String = "pstack-idem-"
+
+///|
 /// `idempotence check`: copies `state`, runs the command on the copy twice,
 /// and compares the copy's files after each run; `state` itself is never
 /// written.
@@ -220,7 +228,7 @@ async fn idempotence_check(
   if not_a_dir(state, "state") is Some(refused) {
     return refused
   }
-  let scratch = @fs.tmpdir(prefix="pstack-idem-") catch {
+  let scratch = @fs.tmpdir(prefix=state_prefix) catch {
     e => return write_failed("a scratch directory", e)
   }
   defer @async.protect_from_cancel(() => remove_scratch(scratch))
