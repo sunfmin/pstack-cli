@@ -1,0 +1,22 @@
+{
+  "tree": "329e6fa4ef3a46108adb21a9bcddae38fe79ff40+49114fef44ab4ae1",
+  "picker": "codex:01a277ae-6699-70d3-9b54-3bb3cc62248a:default",
+  "author": "claude-code:5b19131b-18fe-517b-b4d9-1b2d2417dff4:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "service/service.mbt:191:6: replace drawtext_ffmpeg() is None with false in doctor [m-21193e3865a7acd2]",
+        "why": "The new missing-tool test checks video render, so doctor could omit the drawtext finding and still pass.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "service/service.mbt:191:6: replace drawtext_ffmpeg() is None with true in doctor [m-00a5de2781e7cab5]",
+        "why": "The successful keg test checks video render, leaving room for doctor to report a false warning when a usable ffmpeg exists.",
+        "outcome": "killed",
+        "first_outcome": "killed"
+      }
+    ]
+  },
+  "added_lines": 39
+}

@@ -59,6 +59,7 @@ async test "doctor answers its findings, exit 0" {
   assert_true(named.length() >= 8, msg=named.join("; "))
   assert_true(named[0].contains("`git`"))
   assert_true(named.iter().any(f => f.contains("`ffmpeg`")))
+  assert_true(named.iter().any(f => f.contains("`drawtext`")))
   assert_true(named.iter().any(f => f.contains("`sh`")))
 }
 
