@@ -123,15 +123,15 @@
   "kept_levels": [
     {
       "suite": "moonbit",
-      "metric": "uncovered_lines",
-      "level": 4476.0,
-      "reason": "the rise is the product landing on a 9-test skeleton (pstack-cli#1-#8, #10: every skill's commands); the uncovered lines are service's effect layer, run only by the built binary that cmd/main's tests spawn and assert"
-    },
-    {
-      "suite": "moonbit",
       "metric": "test_seconds",
       "level": 234.274,
       "reason": "the rise is the product landing on a 9-test skeleton (9 to 237 tests, pstack-cli#1-#8, #10); most of the time is cmd/main's tests running the real binary, the statechart ones the real TLC and Lean engine: cheaper would test less"
+    },
+    {
+      "suite": "moonbit",
+      "metric": "uncovered_lines",
+      "level": 4488.0,
+      "reason": "the 14 lines' rise is service's effect layer, run only by the built binary the tests spawn: video render finds an ffmpeg that draws text or refuses missing_tool, doctor names it, held by cmd/main/media_wbtest.mbt and main_wbtest.mbt; and scratch directories removed by defer"
     }
   ],
   "measured": {
