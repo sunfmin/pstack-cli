@@ -1,0 +1,10 @@
+{
+  "tree": "015f08efe67b9d3cfe04a2ec72095ff131162be2+d1fba762150c532c",
+  "lines": 472,
+  "serves": "pstack-cli#23",
+  "considered": "the tests' Scratch helper and scripts/tmp-leaks.sh against the skeleton's scratch package; every other added line is a file tide-cli upgrade writes",
+  "reviewer": "codex:01a27fe3-78ff-7060-a2ad-4e84ff07b970:default",
+  "author": "claude-code:d45a3b09-8a61-51d6-ae4f-9c9cfb483ded:opus",
+  "cut": "In help/help.mbt, reuse Arg::flag’s initialization in Arg::option and Arg::positional through record updates, overriding the fields specific to each kind. In help/request.mbt, have Fields::take record the requested key unconditionally, since Fields::end only checks keys present in the object. In scripts/scratch-left.sh, fold ended into an optional filter in list and reuse the PID already extracted for validation, keeping the ownership, liveness, existence and sorting checks.",
+  "answer": "Not made: help/help.mbt, help/request.mbt and scripts/scratch-left.sh are tide-cli's files, written whole by tide-cli upgrade; an edit here makes each an edited skeleton file, the drift this change removes, and the next upgrade would leave it behind. Such a cut belongs in tide-cli."
+}
