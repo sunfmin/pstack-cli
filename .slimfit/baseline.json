@@ -52,6 +52,14 @@
       "commits_90d": 29,
       "commits_total": 29,
       "reason": "deep enough: the composition root has no interface but argv; Command's help and main's dispatch are exhaustive matches, one arm per command, each delegating to the file that holds that command's help and request, so a missing arm does not compile; its churn is one arm per command landed"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/service.mbt",
+      "prod_lines": 187,
+      "commits_90d": 28,
+      "commits_total": 28,
+      "reason": "deep already: one function, handle, over every command's effects; its dispatch is an exhaustive match, one arm per command, and programs is doctor's one table of what each program is for; the one rule written twice (sh, a row and a probe beside it) is gone"
     }
   ],
   "kept_spans": [
