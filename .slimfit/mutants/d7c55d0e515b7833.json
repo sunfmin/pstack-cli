@@ -1,0 +1,40 @@
+{
+  "tree": "21843b0ad039216c59b10ba08a27eea739d648e0+1b801d08561d5fd9",
+  "picker": "codex:01a28007-864d-7612-9c66-f41aa76d66ba:default",
+  "author": "claude-code:4b5907fb-5bdd-58ac-9a34-0441b3535b5d:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "help/help.mbt:440:48: replace != with == in Help::arguments [m-963529eb5f03adfa]",
+        "why": "A help test can check that an option is listed while missing that the empty default is displayed and the nonempty default is suppressed.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/request.mbt:75:39: replace || with && in fields_of [m-2178fd00718f52f1]",
+        "why": "This drops both common and verb-specific fields from verb requests, a regression that exercises the shared selection used by argv parsing and source generation.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/request.mbt:211:22: replace common == \"\" with true in Case::variant [m-a4b48dde4505eed6]",
+        "why": "Generated codec arms lose their common bindings and arguments when a command has both a verb and shared fields.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/request.mbt:534:34: replace || with && in field_faults [m-c6bc5000d842b49d]",
+        "why": "A verb-specific field declared after a common field can reuse its key, so testing only identical verb scopes would miss the collision.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "scratch/scratch.mbt:36:6: replace @env.get_env_var(\"OS\") is Some(\"Windows_NT\") with false in dir [m-6ee46fe070790c2c]",
+        "why": "Unix runs leave this branch untested, while Windows would try to launch /bin/sh instead of using its temporary-directory API.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "added_lines": 484
+}
