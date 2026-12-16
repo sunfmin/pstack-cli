@@ -110,6 +110,14 @@
       "end": 251,
       "hash": "64722fcfb6d46f3c",
       "reason": "run through the built program by cmd/main/eval_wbtest.mbt (eval blind and its undo, blind-check, scorecard and their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/video.mbt",
+      "start": 4,
+      "end": 275,
+      "hash": "7bbe1dba11b553d9",
+      "reason": "run through the built program by cmd/main/media_wbtest.mbt (video render's holds and file, video check's measured holds and frames, the ffmpeg that draws text, missing_tool): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
