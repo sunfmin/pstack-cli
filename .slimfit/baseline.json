@@ -60,6 +60,14 @@
       "commits_90d": 28,
       "commits_total": 28,
       "reason": "deep already: one function, handle, over every command's effects; its dispatch is an exhaustive match, one arm per command, and programs is doctor's one table of what each program is for; the one rule written twice (sh, a row and a probe beside it) is gone"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/core.mbt",
+      "prod_lines": 214,
+      "commits_90d": 21,
+      "commits_total": 21,
+      "reason": "deep enough: the vocabulary every package shares, the Request, Answer and Refusal types; what it decides (the bounded ExitCode, a refusal's code and help, the first fault's exit) sits behind constructors moon prove checks; its churn is one documented Request variant per command landed"
     }
   ],
   "kept_spans": [
