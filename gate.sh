@@ -1,6 +1,8 @@
 #!/bin/sh
 # The definition of "may land": the same wherever it runs
-# (`tide-cli help gate`).
+# (`tide-cli help gate`). It is the skeleton's but for scripts/tmp-leaks.sh,
+# which holds the binary's own directories in /tmp, so this file is the
+# tool's own: take over by hand what a later skeleton changes in it.
 set -eu
 cd "$(dirname "$0")"
 start=$(date +%s)
@@ -16,11 +18,25 @@ moon fmt --check
 moon check --deny-warn --target native
 # The pure packages' contracts, alone, before the tests.
 moon prove
+# Every scratch directory a test makes is gone after: one the tests leave
+# (its maker ended) fails here, named (scripts/scratch-left.sh). They make
+# them in a directory of this gate's own, so what a run beside it leaves,
+# killed, is not counted.
+# Those an earlier run left, ended by a signal (its limit) before its tests'
+# defers ran, are removed first, and this run's as it ends, however it ends.
+scripts/scratch-left.sh sweep
+TIDE_CLI_SCRATCH=$(scripts/scratch-left.sh run)
+export TIDE_CLI_SCRATCH
+trap 'scripts/scratch-left.sh sweep "$TIDE_CLI_SCRATCH"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 # The tests, the real binary's among them, run by slimfit in place of
 # `moon test`: it holds the change to its baseline (`slimfit help
-# factorium`). scripts/tmp-leaks.sh fails it when the run leaves a scratch
-# directory in /tmp, naming each.
+# factorium`). scripts/tmp-leaks.sh fails it when the binary leaves a
+# directory of its own in /tmp, naming each.
 scripts/tmp-leaks.sh slimfit check
+scripts/scratch-left.sh check
 # What a cut releases, built into a temporary directory, its formula checked
 # (packaging/release.sh). First, as it renews a stale version stamp: the
 # build after it then reuses cmd/main's, one release build per gate.

@@ -19,9 +19,11 @@ regenerated = [".slimfit/baseline.json", ".docfit/baseline.json", ".truefit/mode
 # What finds debt, not regressions: each fit, and tide-cli for the tool's
 # drift from its rules, files its tasks as issues here. The daemon's PATH has
 # no moon: slimfit's moonbit suite builds and tests with the one
-# scripts/moon-path names.
+# scripts/moon-path names. As the line ends, red or by its limit too, it
+# removes the scratch directories its killed tests left (slimfit's
+# mutants are such runs), naming them on stderr alone.
 [idle]
-tasks = ". scripts/moon-path && tide-cli --version && slimfit --version && truefit --version && docfit --version && slimfit next --all --sample 5 && truefit next --all && docfit next --all && tide-cli next --all"
+tasks = "trap 'scripts/scratch-left.sh sweep' EXIT; trap 'exit 143' TERM; . scripts/moon-path && tide-cli --version && slimfit --version && truefit --version && docfit --version && slimfit next --all --sample 5 && truefit next --all && docfit next --all && tide-cli next --all"
 every = 86400
 limit = 600
 

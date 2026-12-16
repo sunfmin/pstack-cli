@@ -1,9 +1,9 @@
 #!/bin/sh
 # Runs the command it is given, then fails when the run left entries in /tmp
-# named pstack-* and owned by this user, naming each. Every scratch directory
-# a test or the tool makes is made there (MoonBit's @fs.tmpdir writes to /tmp/
-# on Unix, whatever TMPDIR says) and is removed when its test or command ends:
-# a test through its Scratch (cmd/main/scratch_wbtest.mbt).
+# named pstack-* and owned by this user, naming each: the directories the
+# binary's commands work in are made there (MoonBit's @fs.tmpdir writes to
+# /tmp/ on Unix, whatever TMPDIR says), each removed when its command ends.
+# The tests' own are elsewhere, held by scripts/scratch-left.sh.
 #
 # @fs.tmpdir names an entry <prefix>.<pid>.<hex>, the pid its maker's: one
 # whose maker still runs is another run's (a gate beside this one), not
@@ -25,7 +25,7 @@ leaks=$(list | BEFORE="$before" awk '
     printf '%s\n' "$entry"
 done)
 if [ -n "$leaks" ]; then
-    echo "tmp-leaks: \`$*\` left $(printf '%s\n' "$leaks" | wc -l | tr -d ' ') entries in /tmp; remove each where it is made (a test: Scratch::dir, then defer scratch.remove()):" >&2
+    echo "tmp-leaks: \`$*\` left $(printf '%s\n' "$leaks" | wc -l | tr -d ' ') entries in /tmp; remove each where the command that made it ends (defer remove_scratch):" >&2
     printf '%s\n' "$leaks" >&2
     [ "$status" -ne 0 ] || status=1
 fi

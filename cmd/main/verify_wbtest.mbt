@@ -54,10 +54,8 @@ async test "verify coverage records the block with --write, its undo takes it ba
   }
   let _ = sh(
     repo,
-    "env -u GIT_CEILING_DIRECTORIES PATH='\{bin}' \{undo}".replace(
-      old="pstack-cli",
-      new=binary(),
-    ),
+    "env -u GIT_CEILING_DIRECTORIES PATH='\{bin}' " +
+    undo.replace(old="pstack-cli", new=binary()),
   )
   assert_eq(@fs.read_text("\{skill}/SKILL.md"), original)
   // blocked: the sync commit stays until the check runs
@@ -80,10 +78,8 @@ async test "verify coverage records the block with --write, its undo takes it ba
   }
   let _ = sh(
     repo,
-    "env -u GIT_CEILING_DIRECTORIES PATH='\{bin}' \{undo}".replace(
-      old="pstack-cli",
-      new=binary(),
-    ),
+    "env -u GIT_CEILING_DIRECTORIES PATH='\{bin}' " +
+    undo.replace(old="pstack-cli", new=binary()),
   )
   assert_eq(@fs.read_text("\{skill}/SKILL.md"), blocked)
 }

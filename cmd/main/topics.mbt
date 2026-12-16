@@ -34,7 +34,7 @@ fn temporary_files() -> String {
     $|
     $|The command removes its directory when it ends, refused or interrupted (SIGINT, SIGTERM, SIGHUP) too. Only a kill (SIGKILL) or a crash leaves one.
     $|
-    $|Any other `pstack-*` name there (`pstack-bin-`, `pstack-benny-home-`, `pstack-agents-`) is from the tests of `pstack-cli`'s own repository, which use some of the four names too. Since 0.1.4 each test removes its directories and the repository's gate fails on one left behind, so an old pile of them is from before.
+    $|Any other `pstack-*` name there (`pstack-bin-`, `pstack-benny-home-`, `pstack-agents-`) was left by older tests of `pstack-cli`'s own repository, which used some of the four names too: none is made there now. Its tests work in `~/.cache/pstack-cli-scratch` (under `$XDG_CACHE_HOME` where set), and its gate removes what a killed run leaves in it.
     $|
     $|One whose `<pid>` no longer runs (`ps -p <pid>`) is a leftover: nothing reads it again, so remove it.
     $|

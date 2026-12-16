@@ -1,6 +1,6 @@
 ///|
-/// A test's scratch directories: each made in the system's temporary
-/// directory by `dir`, all removed by `remove`. A test makes one, and defers
+/// A test's scratch directories: each made by `@scratch.dir`, where the gate
+/// looks for one left, all removed by `remove`. A test makes one, and defers
 /// its removal on the next line, so its directories go when it ends, passed
 /// or failed:
 ///
@@ -18,9 +18,9 @@ fn Scratch::new() -> Scratch {
 }
 
 ///|
-/// A new, empty directory named from `prefix`, removed with the others.
-async fn Scratch::dir(self : Scratch, prefix : String) -> String {
-  let dir = @fs.tmpdir(prefix~)
+/// A new, empty directory with `name` in its name, removed with the others.
+async fn Scratch::dir(self : Scratch, name : String) -> String {
+  let dir = @scratch.dir(name)
   self.dirs.push(dir)
   dir
 }
@@ -31,7 +31,7 @@ async fn Scratch::dir(self : Scratch, prefix : String) -> String {
 async fn Scratch::remove(self : Scratch) -> Unit nocancel {
   @async.protect_from_cancel(() => {
     for dir in self.dirs {
-      @fs.remove(dir, recursive=true, allow_missing=true) catch {
+      @scratch.remove(dir) catch {
         _ => ()
       }
     }
