@@ -78,6 +78,14 @@
       "end": 324,
       "hash": "c39cb2328423e981",
       "reason": "run through the built program by cmd/main/media_wbtest.mbt (trace load and diff, image diff, video render and check): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/statechart.mbt",
+      "start": 25,
+      "end": 746,
+      "hash": "de0b0268efbfee78",
+      "reason": "run through the built program by cmd/main/statechart_wbtest.mbt (statechart doctor, run and its refusals, TLA+ and Lean fixtures, SIGTERM, handoff, view-check, render): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
