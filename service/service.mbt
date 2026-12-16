@@ -194,14 +194,6 @@ async fn doctor() -> @core.Answer {
       fix: no_drawtext_fix,
     })
   }
-  let has_sh = (Some(tool("sh", ["-c", "true"])) catch { _ => None })
-    is Some((0, _))
-  if !has_sh {
-    findings.push({
-      finding: "`sh` is not on PATH: `commits check`, `idempotence check` and `findings rerun`, which run your command with it, refuse `missing_tool`",
-      fix: "put the system's `/bin/sh` on PATH",
-    })
-  }
   Doctor(findings=FixedArray::from_array(findings))
 }
 

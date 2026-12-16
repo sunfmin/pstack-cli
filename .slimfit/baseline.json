@@ -44,6 +44,30 @@
       "commits_90d": 22,
       "commits_total": 22,
       "reason": "deep already: the Request wire codec behind ToJson and FromJson only; each new command adds its arm, one place per command, and the flat command/verb JSON is the binary's contract, which derived codecs would not keep"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/main.mbt",
+      "prod_lines": 342,
+      "commits_90d": 29,
+      "commits_total": 29,
+      "reason": "deep enough: the composition root has no interface but argv; Command's help and main's dispatch are exhaustive matches, one arm per command, each delegating to the file that holds that command's help and request, so a missing arm does not compile; its churn is one arm per command landed"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/service.mbt",
+      "prod_lines": 187,
+      "commits_90d": 28,
+      "commits_total": 28,
+      "reason": "deep already: one function, handle, over every command's effects; its dispatch is an exhaustive match, one arm per command, and programs is doctor's one table of what each program is for; the one rule written twice (sh, a row and a probe beside it) is gone"
+    },
+    {
+      "suite": "moonbit",
+      "file": "core/core.mbt",
+      "prod_lines": 214,
+      "commits_90d": 21,
+      "commits_total": 21,
+      "reason": "deep enough: the vocabulary every package shares, the Request, Answer and Refusal types; what it decides (the bounded ExitCode, a refusal's code and help, the first fault's exit) sits behind constructors moon prove checks; its churn is one documented Request variant per command landed"
     }
   ],
   "kept_spans": [
@@ -78,20 +102,60 @@
       "end": 324,
       "hash": "c39cb2328423e981",
       "reason": "run through the built program by cmd/main/media_wbtest.mbt (trace load and diff, image diff, video render and check): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/statechart.mbt",
+      "start": 25,
+      "end": 746,
+      "hash": "de0b0268efbfee78",
+      "reason": "run through the built program by cmd/main/statechart_wbtest.mbt (statechart doctor, run and its refusals, TLA+ and Lean fixtures, SIGTERM, handoff, view-check, render): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/runs.mbt",
+      "start": 15,
+      "end": 310,
+      "hash": "bfff9dac8d35f7dd",
+      "reason": "run through the built program by cmd/main/runs_wbtest.mbt (commits check, idempotence check, findings rerun, their scratch directory gone, and their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/decisions.mbt",
+      "start": 5,
+      "end": 243,
+      "hash": "6217ad4e963d0e9e",
+      "reason": "run through the built program by cmd/main/decision_wbtest.mbt (decision log and its undo, check, unlog's conflict, runs, evidence and their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/evals.mbt",
+      "start": 7,
+      "end": 251,
+      "hash": "64722fcfb6d46f3c",
+      "reason": "run through the built program by cmd/main/eval_wbtest.mbt (eval blind and its undo, blind-check, scorecard and their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/video.mbt",
+      "start": 4,
+      "end": 275,
+      "hash": "7bbe1dba11b553d9",
+      "reason": "run through the built program by cmd/main/media_wbtest.mbt (video render's holds and file, video check's measured holds and frames, the ffmpeg that draws text, missing_tool): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
     {
       "suite": "moonbit",
-      "metric": "uncovered_lines",
-      "level": 4476.0,
-      "reason": "the rise is the product landing on a 9-test skeleton (pstack-cli#1-#8, #10: every skill's commands); the uncovered lines are service's effect layer, run only by the built binary that cmd/main's tests spawn and assert"
-    },
-    {
-      "suite": "moonbit",
       "metric": "test_seconds",
       "level": 234.274,
       "reason": "the rise is the product landing on a 9-test skeleton (9 to 237 tests, pstack-cli#1-#8, #10); most of the time is cmd/main's tests running the real binary, the statechart ones the real TLC and Lean engine: cheaper would test less"
+    },
+    {
+      "suite": "moonbit",
+      "metric": "uncovered_lines",
+      "level": 4488.0,
+      "reason": "the 14 lines' rise is service's effect layer, run only by the built binary the tests spawn: video render finds an ffmpeg that draws text or refuses missing_tool, doctor names it, held by cmd/main/media_wbtest.mbt and main_wbtest.mbt; and scratch directories removed by defer"
     }
   ],
   "measured": {

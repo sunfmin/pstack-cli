@@ -29,6 +29,7 @@ import {
 
 import {
   "pstack-cli/digest",
+  "pstack-cli/scratch",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/async/process",

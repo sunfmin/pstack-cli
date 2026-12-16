@@ -60,7 +60,11 @@ async test "doctor answers its findings, exit 0" {
   assert_true(named[0].contains("`git`"))
   assert_true(named.iter().any(f => f.contains("`ffmpeg`")))
   assert_true(named.iter().any(f => f.contains("`drawtext`")))
-  assert_true(named.iter().any(f => f.contains("`sh`")))
+  // each missing program is one finding, however many commands lose by it
+  assert_eq(
+    named.iter().filter(f => f.has_prefix("`sh` is not on PATH")).count(),
+    1,
+  )
 }
 
 ///|
