@@ -94,6 +94,14 @@
       "end": 310,
       "hash": "bfff9dac8d35f7dd",
       "reason": "run through the built program by cmd/main/runs_wbtest.mbt (commits check, idempotence check, findings rerun, their scratch directory gone, and their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/decisions.mbt",
+      "start": 5,
+      "end": 243,
+      "hash": "6217ad4e963d0e9e",
+      "reason": "run through the built program by cmd/main/decision_wbtest.mbt (decision log and its undo, check, unlog's conflict, runs, evidence and their refusals): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
