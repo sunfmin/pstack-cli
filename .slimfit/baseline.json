@@ -86,6 +86,14 @@
       "end": 746,
       "hash": "de0b0268efbfee78",
       "reason": "run through the built program by cmd/main/statechart_wbtest.mbt (statechart doctor, run and its refusals, TLA+ and Lean fixtures, SIGTERM, handoff, view-check, render): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/runs.mbt",
+      "start": 15,
+      "end": 310,
+      "hash": "bfff9dac8d35f7dd",
+      "reason": "run through the built program by cmd/main/runs_wbtest.mbt (commits check, idempotence check, findings rerun, their scratch directory gone, and their refusals): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
