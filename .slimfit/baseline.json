@@ -102,6 +102,14 @@
       "end": 243,
       "hash": "6217ad4e963d0e9e",
       "reason": "run through the built program by cmd/main/decision_wbtest.mbt (decision log and its undo, check, unlog's conflict, runs, evidence and their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/evals.mbt",
+      "start": 7,
+      "end": 251,
+      "hash": "64722fcfb6d46f3c",
+      "reason": "run through the built program by cmd/main/eval_wbtest.mbt (eval blind and its undo, blind-check, scorecard and their refusals): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
