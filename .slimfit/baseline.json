@@ -44,6 +44,14 @@
       "commits_90d": 22,
       "commits_total": 22,
       "reason": "deep already: the Request wire codec behind ToJson and FromJson only; each new command adds its arm, one place per command, and the flat command/verb JSON is the binary's contract, which derived codecs would not keep"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/main.mbt",
+      "prod_lines": 342,
+      "commits_90d": 29,
+      "commits_total": 29,
+      "reason": "deep enough: the composition root has no interface but argv; Command's help and main's dispatch are exhaustive matches, one arm per command, each delegating to the file that holds that command's help and request, so a missing arm does not compile; its churn is one arm per command landed"
     }
   ],
   "kept_spans": [
