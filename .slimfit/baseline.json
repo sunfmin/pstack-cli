@@ -84,6 +84,14 @@
       "commits_90d": 5,
       "commits_total": 5,
       "reason": "deep already: the decision log's rules behind row, append, check, may_cut and the undo commands, all pure and under decisions_test.mbt; the service only reads and writes the file; churn was log, check and unlog, then runs and evidence, each a command landed"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/decisions.mbt",
+      "prod_lines": 222,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep enough: decision's effects only, reading the log, asking @decisions what to change and writing it whole with --write; no rule of its own to move; churn was the verbs landing and two growth-review cuts"
     }
   ],
   "kept_spans": [
