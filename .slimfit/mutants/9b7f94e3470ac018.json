@@ -1,0 +1,16 @@
+{
+  "tree": "b4a05c9fb715f106432e186d812527da8642908b+d1fba762150c532c",
+  "picker": "codex:01a28a38-6d88-7682-9ab8-e26d0dc55b76:default",
+  "author": "claude-code:fe80c251-a038-5fee-8349-391f0aca2a9d:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "help/parse.mbt:166:62: replace == with != in Help::command_named [m-a0333c12c93fdc62]",
+        "why": "The inverted comparison can use a flag or an unknown word as the command in the help hint, which tests that only assert the refusal could miss.",
+        "outcome": "killed",
+        "first_outcome": "killed"
+      }
+    ]
+  },
+  "added_lines": 19
+}
