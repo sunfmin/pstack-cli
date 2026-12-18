@@ -194,8 +194,8 @@
     {
       "suite": "moonbit",
       "metric": "uncovered_lines",
-      "level": 4488.0,
-      "reason": "the 14 lines' rise is service's effect layer, run only by the built binary the tests spawn: video render finds an ffmpeg that draws text or refuses missing_tool, doctor names it, held by cmd/main/media_wbtest.mbt and main_wbtest.mbt; and scratch directories removed by defer"
+      "level": 4541.0,
+      "reason": "pstack-cli#23 bought tide-cli skeleton 32: help/request.mbt's request generator (543 lines, 59 uncovered, the rise of 53 at #24's first measurement) and the scratch package; they are the skeleton's files, which tide-cli upgrade rewrites, and the rest of the level is the effect layer (service/) the binary's tests run unseen, each span kept"
     }
   ],
   "measured": {
