@@ -166,6 +166,14 @@
       "end": 217,
       "hash": "419809869a5347c9",
       "reason": "run through the built program by cmd/main/code_wbtest.mbt (ts scan, rules check and its exceptions, deps pin, their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/verify.mbt",
+      "start": 7,
+      "end": 224,
+      "hash": "c38c815eb00071ce",
+      "reason": "run through the built program by cmd/main/verify_wbtest.mbt (verify coverage and its undo, sync-diff, scope and their refusals): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
