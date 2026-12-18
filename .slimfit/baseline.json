@@ -142,6 +142,14 @@
       "end": 275,
       "hash": "7bbe1dba11b553d9",
       "reason": "run through the built program by cmd/main/media_wbtest.mbt (video render's holds and file, video check's measured holds and frames, the ffmpeg that draws text, missing_tool): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/branch.mbt",
+      "start": 4,
+      "end": 271,
+      "hash": "bb880c1c8ae11e39",
+      "reason": "run through the built program by cmd/main pr_wbtest.mbt's forge resolve, branch state and patch compare tests"
     }
   ],
   "kept_levels": [
