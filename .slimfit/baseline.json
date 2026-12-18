@@ -158,6 +158,14 @@
       "end": 272,
       "hash": "219911596aae7bc5",
       "reason": "run through the built program by cmd/main/pr_wbtest.mbt (pr snapshot, pr watch and its stack, pr lint): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/code.mbt",
+      "start": 13,
+      "end": 217,
+      "hash": "419809869a5347c9",
+      "reason": "run through the built program by cmd/main/code_wbtest.mbt (ts scan, rules check and its exceptions, deps pin, their refusals): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
