@@ -76,6 +76,14 @@
       "commits_90d": 7,
       "commits_total": 7,
       "reason": "deep enough: the effect layer of statechart, one function per verb behind service's one dispatch; the rules it applies (runtime and Java floors, TLC and Lean pins, verdicts, reports, view-check) already live in the pure @statechart package under its tests; its doctor findings are @core.Finding, which @statechart cannot name (core imports statechart), so moving them would add a pass-through pair type; churn is one verb per commit"
+    },
+    {
+      "suite": "moonbit",
+      "file": "decisions/decisions.mbt",
+      "prod_lines": 238,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: the decision log's rules behind row, append, check, may_cut and the undo commands, all pure and under decisions_test.mbt; the service only reads and writes the file; churn was log, check and unlog, then runs and evidence, each a command landed"
     }
   ],
   "kept_spans": [
