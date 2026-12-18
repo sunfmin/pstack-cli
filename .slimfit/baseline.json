@@ -68,6 +68,30 @@
       "commits_90d": 21,
       "commits_total": 21,
       "reason": "deep enough: the vocabulary every package shares, the Request, Answer and Refusal types; what it decides (the bounded ExitCode, a refusal's code and help, the first fault's exit) sits behind constructors moon prove checks; its churn is one documented Request variant per command landed"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/statechart.mbt",
+      "prod_lines": 642,
+      "commits_90d": 7,
+      "commits_total": 7,
+      "reason": "deep enough: the effect layer of statechart, one function per verb behind service's one dispatch; the rules it applies (runtime and Java floors, TLC and Lean pins, verdicts, reports, view-check) already live in the pure @statechart package under its tests; its doctor findings are @core.Finding, which @statechart cannot name (core imports statechart), so moving them would add a pass-through pair type; churn is one verb per commit"
+    },
+    {
+      "suite": "moonbit",
+      "file": "decisions/decisions.mbt",
+      "prod_lines": 238,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep already: the decision log's rules behind row, append, check, may_cut and the undo commands, all pure and under decisions_test.mbt; the service only reads and writes the file; churn was log, check and unlog, then runs and evidence, each a command landed"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/decisions.mbt",
+      "prod_lines": 222,
+      "commits_90d": 5,
+      "commits_total": 5,
+      "reason": "deep enough: decision's effects only, reading the log, asking @decisions what to change and writing it whole with --write; no rule of its own to move; churn was the verbs landing and two growth-review cuts"
     }
   ],
   "kept_spans": [
@@ -142,6 +166,46 @@
       "end": 275,
       "hash": "7bbe1dba11b553d9",
       "reason": "run through the built program by cmd/main/media_wbtest.mbt (video render's holds and file, video check's measured holds and frames, the ffmpeg that draws text, missing_tool): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/branch.mbt",
+      "start": 4,
+      "end": 271,
+      "hash": "bb880c1c8ae11e39",
+      "reason": "run through the built program by cmd/main pr_wbtest.mbt's forge resolve, branch state and patch compare tests"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/prs.mbt",
+      "start": 10,
+      "end": 272,
+      "hash": "219911596aae7bc5",
+      "reason": "run through the built program by cmd/main/pr_wbtest.mbt (pr snapshot, pr watch and its stack, pr lint): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/code.mbt",
+      "start": 13,
+      "end": 217,
+      "hash": "419809869a5347c9",
+      "reason": "run through the built program by cmd/main/code_wbtest.mbt (ts scan, rules check and its exceptions, deps pin, their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/verify.mbt",
+      "start": 7,
+      "end": 224,
+      "hash": "c38c815eb00071ce",
+      "reason": "run through the built program by cmd/main/verify_wbtest.mbt (verify coverage and its undo, sync-diff, scope and their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/models.mbt",
+      "start": 9,
+      "end": 168,
+      "hash": "096898b6a7ad47c9",
+      "reason": "run through the built program by cmd/main/swarm_wbtest.mbt (models resolve, swarm check and its gaps): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
@@ -154,8 +218,8 @@
     {
       "suite": "moonbit",
       "metric": "uncovered_lines",
-      "level": 4488.0,
-      "reason": "the 14 lines' rise is service's effect layer, run only by the built binary the tests spawn: video render finds an ffmpeg that draws text or refuses missing_tool, doctor names it, held by cmd/main/media_wbtest.mbt and main_wbtest.mbt; and scratch directories removed by defer"
+      "level": 4541.0,
+      "reason": "pstack-cli#23 bought tide-cli skeleton 32: help/request.mbt's request generator (543 lines, 59 uncovered, the rise of 53 at #24's first measurement) and the scratch package; they are the skeleton's files, which tide-cli upgrade rewrites, and the rest of the level is the effect layer (service/) the binary's tests run unseen, each span kept"
     }
   ],
   "measured": {

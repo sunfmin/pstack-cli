@@ -27,10 +27,14 @@ tasks = "trap 'scripts/scratch-left.sh sweep' EXIT; trap 'exit 143' TERM; . scri
 every = 86400
 limit = 600
 
-# A release: packaging/release.sh builds pstack-cli for macOS arm64 and runs the
-# tap's release workflow, which signs, notarizes and publishes the formula
-# (`tide-cli help gate`). factorium cuts one when the checkout is idle.
+# A release, as `tide-cli help release` says: the step builds pstack-cli for
+# macOS arm64 here; the wait, off the heavy queue, pushes the tag and runs
+# the tap's release workflow, which signs, notarizes and publishes the
+# formula, and waits for it (packaging/release.sh, at most 2400s). `limit`
+# bounds each from its own start. factorium cuts one when the checkout is
+# idle.
 [cut]
-steps = ["packaging/release.sh cut $FACTORIUM_VERSION"]
+steps = ["packaging/release.sh prepare $FACTORIUM_VERSION"]
+wait = "packaging/release.sh wait $FACTORIUM_VERSION"
 formula = "sunfmin/tap/pstack-cli"
 limit = 2700
