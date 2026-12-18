@@ -150,6 +150,14 @@
       "end": 271,
       "hash": "bb880c1c8ae11e39",
       "reason": "run through the built program by cmd/main pr_wbtest.mbt's forge resolve, branch state and patch compare tests"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/prs.mbt",
+      "start": 10,
+      "end": 272,
+      "hash": "219911596aae7bc5",
+      "reason": "run through the built program by cmd/main/pr_wbtest.mbt (pr snapshot, pr watch and its stack, pr lint): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
