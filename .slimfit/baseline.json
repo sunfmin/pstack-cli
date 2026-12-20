@@ -222,6 +222,22 @@
       "end": 208,
       "hash": "ddaa8a541db0ebd5",
       "reason": "run through the built program by cmd/main/main_wbtest.mbt (doctor with every program there and with none) and, for handle's dispatch, by each command's own cmd/main tests: service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "recall/search.mbt",
+      "start": 58,
+      "end": 112,
+      "hash": "6f6049d43077f820",
+      "reason": "run through the built program by cmd/main/recall_wbtest.mbt, which asserts the plan: each skipped count, the excluded session, in_scope and truncated past --limit"
+    },
+    {
+      "suite": "moonbit",
+      "file": "recall/search.mbt",
+      "start": 151,
+      "end": 194,
+      "hash": "2fb410718dd1d39a",
+      "reason": "run through the built program by cmd/main/recall_wbtest.mbt, which asserts the answer: sessions, their matches, malformed records and snippets, sources absent, no_match"
     }
   ],
   "kept_levels": [
