@@ -79,3 +79,32 @@ test "scan: case-insensitive, bounded snippets, malformed lines counted" {
   assert_eq(@recall.scan(many, "auth").snippets.length(), @recall.max_snippets)
   assert_eq(@recall.scan(many, "").matches, 0)
 }
+
+///|
+test "a query reads back as written, and refuses a field, harness or session it does not know" {
+  let query : @recall.Query = {
+    workspace: "/w/proj",
+    harnesses: [Codex, ClaudeCode],
+    days: 7,
+    topic: "auth",
+    exclude: ["s1"],
+    limit: 20,
+  }
+  let written = ToJson::to_json(query)
+  assert_eq((@json.from_json(written) : @recall.Query), query)
+  guard written is Object(fields) else { fail(written.stringify()) }
+  let refused = fn(key : String, value : Json) -> String {
+    let changed = fields.copy()
+    changed[key] = value
+    try {
+      let read : @recall.Query = @json.from_json(Json::object(changed))
+      "read: \{ToJson::to_json(read).stringify()}"
+    } catch {
+      JsonDecodeError((_, why)) => why
+    }
+  }
+  assert_eq(refused("since", "x"), "no field `since` in a recall query")
+  assert_eq(refused("harnesses", ["vim"]), "no harness \"vim\"")
+  assert_eq(refused("exclude", [1]), "an excluded session is a string")
+  assert_true(refused("days", "7").has_prefix("a recall query is `{"))
+}

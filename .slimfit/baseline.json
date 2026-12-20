@@ -206,6 +206,54 @@
       "end": 168,
       "hash": "096898b6a7ad47c9",
       "reason": "run through the built program by cmd/main/swarm_wbtest.mbt (models resolve, swarm check and its gaps): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/botui.mbt",
+      "start": 12,
+      "end": 204,
+      "hash": "f652992ada5b80f2",
+      "reason": "run through the built program by cmd/main/botui_wbtest.mbt (botui slug, check-url, config and its undo, wake, tailnet urls and its probe, and their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/service.mbt",
+      "start": 6,
+      "end": 208,
+      "hash": "ddaa8a541db0ebd5",
+      "reason": "run through the built program by cmd/main/main_wbtest.mbt (doctor with every program there and with none) and, for handle's dispatch, by each command's own cmd/main tests: service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "recall/search.mbt",
+      "start": 58,
+      "end": 112,
+      "hash": "6f6049d43077f820",
+      "reason": "run through the built program by cmd/main/recall_wbtest.mbt, which asserts the plan: each skipped count, the excluded session, in_scope and truncated past --limit"
+    },
+    {
+      "suite": "moonbit",
+      "file": "recall/search.mbt",
+      "start": 151,
+      "end": 194,
+      "hash": "2fb410718dd1d39a",
+      "reason": "run through the built program by cmd/main/recall_wbtest.mbt, which asserts the answer: sessions, their matches, malformed records and snippets, sources absent, no_match"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/main.mbt",
+      "start": 232,
+      "end": 375,
+      "hash": "5616d209503743a2",
+      "reason": "run through the built program by every cmd/main test: main_wbtest.mbt holds --version, --help, a command there is not, and the exit codes; coverage_wbtest.mbt the help topics; main only carries argv to handle"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/checks.mbt",
+      "start": 5,
+      "end": 151,
+      "hash": "7532fdea3d9c6557",
+      "reason": "run through the built program by cmd/main/agents_wbtest.mbt (harness detect, featuremap check, evidence check with and without --each, and their refusals): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
