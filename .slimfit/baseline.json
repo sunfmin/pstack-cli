@@ -246,6 +246,14 @@
       "end": 375,
       "hash": "5616d209503743a2",
       "reason": "run through the built program by every cmd/main test: main_wbtest.mbt holds --version, --help, a command there is not, and the exit codes; coverage_wbtest.mbt the help topics; main only carries argv to handle"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/checks.mbt",
+      "start": 5,
+      "end": 151,
+      "hash": "7532fdea3d9c6557",
+      "reason": "run through the built program by cmd/main/agents_wbtest.mbt (harness detect, featuremap check, evidence check with and without --each, and their refusals): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
