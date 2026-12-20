@@ -238,6 +238,14 @@
       "end": 194,
       "hash": "2fb410718dd1d39a",
       "reason": "run through the built program by cmd/main/recall_wbtest.mbt, which asserts the answer: sessions, their matches, malformed records and snippets, sources absent, no_match"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/main.mbt",
+      "start": 232,
+      "end": 375,
+      "hash": "5616d209503743a2",
+      "reason": "run through the built program by every cmd/main test: main_wbtest.mbt holds --version, --help, a command there is not, and the exit codes; coverage_wbtest.mbt the help topics; main only carries argv to handle"
     }
   ],
   "kept_levels": [
