@@ -120,3 +120,57 @@ test "make-bot-ui's requests read back as written" {
     assert_eq(round_trip(request), request)
   }
 }
+
+///|
+test "the change, prose, code and run requests are written under their command and verb, and read back" {
+  let requests : Array[(@core.Request, String, String)] = [
+    (DiffStat(repo="/r", base="main"), "diff", "stat"),
+    (
+      ScopeDiff(repo="/r", base="main", symbols=true, patch="p", write=false),
+      "scope",
+      "diff",
+    ),
+    (
+      ScopeDiff(repo="/r", base="main", symbols=false, patch="p", write=true),
+      "scope",
+      "diff",
+    ),
+    (CommentsScan(repo="/r", base="main", since="v1"), "comments", "scan"),
+    (RefsCount(repo="/r", symbol="f"), "refs", "count"),
+    (
+      HistoryLog(repo="/r", since="v1", reverts=true, path="p", symbol="f"),
+      "history",
+      "log",
+    ),
+    (ProseLint(file="a.md", rules=["slop", "len"], root="/r"), "prose", "lint"),
+    (
+      ProseInventory(root="/r", against="b.json", paths=["*.md"]),
+      "prose",
+      "inventory",
+    ),
+    (TextRepeats(root="/r", files=["a", "b"]), "text", "repeats"),
+    (TsScan(root="/r", paths=["*.ts"], exhaustive=true), "ts", "scan"),
+    (RulesCheck(file="a.md", root="/r", exceptions=true), "rules", "check"),
+    (DepsPin(root="/r", name="left-pad"), "deps", "pin"),
+    (
+      CommitsCheck(repo="/r", base="main", run="make", timeout=5),
+      "commits",
+      "check",
+    ),
+    (
+      IdempotenceCheck(run="make", state="/s", timeout=6),
+      "idempotence",
+      "check",
+    ),
+    (FindingsRerun(file="f.json", timeout=7), "findings", "rerun"),
+  ]
+  for r in requests {
+    let (request, command, verb) = r
+    guard ToJson::to_json(request) is Object(written) else { fail(command) }
+    assert_eq(
+      (written.get("command"), written.get("verb")),
+      (Some(Json::string(command)), Some(Json::string(verb))),
+    )
+    assert_eq(round_trip(request), request)
+  }
+}

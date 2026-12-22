@@ -18,6 +18,11 @@ moon fmt --check
 moon check --deny-warn --target native
 # The pure packages' contracts, alone, before the tests.
 moon prove
+# Each C stub as Windows' build of the release reads it, which no host
+# here builds before a cut: a POSIX-only header or call outside an
+# `#ifndef _WIN32` block fails here, named by file and line
+# (scripts/posix-only.sh).
+scripts/posix-only.sh
 # Every scratch directory a test makes is gone after: one the tests leave
 # (its maker ended) fails here, named (scripts/scratch-left.sh). They make
 # them in a directory of this gate's own, so what a run beside it leaves,
