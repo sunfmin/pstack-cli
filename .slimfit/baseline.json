@@ -278,6 +278,14 @@
       "end": 138,
       "hash": "2116f9233a143a19",
       "reason": "run through the built program by cmd/main/agents_wbtest.mbt (settings show, get, apply and its undo, and their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/transcripts.mbt",
+      "start": 5,
+      "end": 135,
+      "hash": "cd3dc97eea42634b",
+      "reason": "run through the built program by cmd/main/transcript_wbtest.mbt (transcript actions and another workspace's refused, eval opens, its leaks, skips and refusals): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
