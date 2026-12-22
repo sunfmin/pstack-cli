@@ -1,0 +1,7 @@
+{
+  "tree": "54ab2a71d71ed65864ddf6aa2b3992a6a5faf64d+d1fba762150c532c",
+  "picker": "codex:01a29ec1-6011-7c92-8b12-91a30ff57725:default",
+  "author": "claude-code:84ca699f-4900-5260-afc9-e88f0bf76dd9:opus",
+  "none": "The new white-box test directly checks both OS branches, skips empty and missing entries, selects the first existing executable, and verifies the fallback, catching all six mutants.",
+  "added_lines": 14
+}
