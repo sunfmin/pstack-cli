@@ -262,6 +262,14 @@
       "end": 175,
       "hash": "c35fdee744e6cd75",
       "reason": "run through the built program by cmd/main/alloc_wbtest.mbt (worktree alloc in a repository and outside one, its undo and conflict; disk snapshot saved, compared, its conflict and missing_tool): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/worktree.mbt",
+      "start": 10,
+      "end": 173,
+      "hash": "e9c8b6be8790becc",
+      "reason": "run through the built program by cmd/main/git_wbtest.mbt (worktree inventory's buckets, dirty, remote, pr and last_chat, no du, no git, and its refusals): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
