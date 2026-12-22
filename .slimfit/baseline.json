@@ -254,6 +254,14 @@
       "end": 151,
       "hash": "7532fdea3d9c6557",
       "reason": "run through the built program by cmd/main/agents_wbtest.mbt (harness detect, featuremap check, evidence check with and without --each, and their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/alloc.mbt",
+      "start": 11,
+      "end": 175,
+      "hash": "c35fdee744e6cd75",
+      "reason": "run through the built program by cmd/main/alloc_wbtest.mbt (worktree alloc in a repository and outside one, its undo and conflict; disk snapshot saved, compared, its conflict and missing_tool): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
