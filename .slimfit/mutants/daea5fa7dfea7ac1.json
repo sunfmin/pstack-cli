@@ -1,0 +1,7 @@
+{
+  "tree": "1011e96ae9c5c79b692a236da491f2f458a10147+d1fba762150c532c",
+  "picker": "codex:01a2a196-0b15-7633-a8f3-6f9426006dcd:default",
+  "author": "claude-code:f7407d69-3f3a-50b9-bfb4-3bdc30b4c42f:opus",
+  "none": "Slimfit lists no candidates or removed tests, and the diff changes only type visibility, generated interfaces and skeleton metadata without altering executable logic.",
+  "added_lines": 37
+}
