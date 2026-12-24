@@ -100,6 +100,14 @@
       "commits_90d": 7,
       "commits_total": 7,
       "reason": "tide-cli's own file, copied by tide-cli upgrade, so its design is changed there and an edit here would end its upgrades; deep enough: index, manual, command and topic pages, their links and faults, all rendered behind Help's few public functions from one declaration of each command; its churn here is skeleton upgrades"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/request.mbt",
+      "prod_lines": 410,
+      "commits_90d": 6,
+      "commits_total": 6,
+      "reason": "tide-cli's own file, copied by tide-cli upgrade, so its design is changed there and an edit here would end its upgrades; deep enough: the Request generator, its argv reader and the Fields decoder share one mapping of a declared field to MoonBit and JSON, their many helpers private; its churn here is skeleton upgrades"
     }
   ],
   "kept_spans": [
