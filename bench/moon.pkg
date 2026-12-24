@@ -9,6 +9,7 @@ import {
 
 import {
   "moonbitlang/core/double",
+  "moonbitlang/core/json",
 } for "test"
 
 proof_enabled = true

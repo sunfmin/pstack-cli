@@ -144,3 +144,70 @@ test "rank_sum: all values equal is p 1, a side with no finite value is none" {
   assert_eq((ab.u_a, ab.u_b), (ba.u_b, ba.u_a))
   assert_eq(ab.p, ba.p)
 }
+
+///|
+test "a runs file reads back its samples, errors and work left out; one it does not know is refused by name" {
+  let read = text => @bench.Runs::from_json(@json.parse(text))
+  assert_eq(
+    read(
+      "{\"metric\":\"p50\",\"unit\":\"ms\",\"better\":\"higher\",\"samples\":[{\"side\":\"A\",\"value\":1.5,\"errors\":2,\"work\":10},{\"side\":\"B\",\"value\":3}]}",
+    ),
+    Ok({
+      metric: "p50",
+      unit: "ms",
+      better: "higher",
+      samples: [
+        { side: "A", value: 1.5, errors: 2, work: Some(10.0), },
+        { side: "B", value: 3.0, errors: 0, work: None, },
+      ],
+    }),
+  )
+  // lower is better unless the file says otherwise
+  guard read("{\"metric\":\"m\",\"unit\":\"u\",\"samples\":[]}") is Ok(plain) else {
+    fail("not read")
+  }
+  assert_eq(plain.better, "lower")
+  for
+    c in [
+      ("[]", "one JSON object"),
+      (
+        "{\"metric\":\"m\",\"unit\":\"u\",\"samples\":[],\"extra\":1}", "`extra`",
+      ),
+      ("{\"metric\":\"m\",\"samples\":[]}", "a runs file is"),
+      (
+        "{\"metric\":\"m\",\"unit\":\"u\",\"samples\":[{\"side\":\"A\"}]}", "sample 0 is",
+      ),
+      (
+        "{\"metric\":\"m\",\"unit\":\"u\",\"samples\":[{\"side\":\"A\",\"value\":1,\"note\":1}]}",
+        "`note` in sample 0",
+      ),
+    ] {
+    guard read(c.0) is Err(why) else { fail(c.0) }
+    assert_true(why.contains(c.1), msg=why)
+  }
+}
+
+///|
+test "a comparison is answered with both sides, the difference and no limiter named" {
+  let runs = alternating([41.0, 40.0, 42.0, 41.0, 43.0], [
+    33.0, 32.0, 35.0, 33.0, 34.0,
+  ])
+  guard @bench.compare(runs).to_json(runs) is Object(a) else {
+    fail("no object")
+  }
+  let percent = a.get("percent")
+  a.remove("percent")
+  assert_eq(Json::object(a), {
+    "metric": "p50",
+    "unit": "ms",
+    "better": "lower",
+    "verdict": "b_better",
+    "a": { "runs": 5, "errors": 0, "median": 41, "min": 40, "max": 43 },
+    "b": { "runs": 5, "errors": 0, "median": 33, "min": 32, "max": 35 },
+    "difference": -8,
+    "gaps": [],
+    "limiter": null,
+  })
+  guard percent is Some(Number(p, ..)) else { fail("no percent") }
+  assert_true((p + 800.0 / 41.0).abs() < 1.0e-9)
+}
