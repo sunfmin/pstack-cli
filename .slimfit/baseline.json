@@ -92,6 +92,30 @@
       "commits_90d": 5,
       "commits_total": 5,
       "reason": "deep enough: decision's effects only, reading the log, asking @decisions what to change and writing it whole with --write; no rule of its own to move; churn was the verbs landing and two growth-review cuts"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/help.mbt",
+      "prod_lines": 580,
+      "commits_90d": 7,
+      "commits_total": 7,
+      "reason": "tide-cli's own file, copied by tide-cli upgrade, so its design is changed there and an edit here would end its upgrades; deep enough: index, manual, command and topic pages, their links and faults, all rendered behind Help's few public functions from one declaration of each command; its churn here is skeleton upgrades"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/request.mbt",
+      "prod_lines": 410,
+      "commits_90d": 6,
+      "commits_total": 6,
+      "reason": "tide-cli's own file, copied by tide-cli upgrade, so its design is changed there and an edit here would end its upgrades; deep enough: the Request generator, its argv reader and the Fields decoder share one mapping of a declared field to MoonBit and JSON, their many helpers private; its churn here is skeleton upgrades"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/parse.mbt",
+      "prod_lines": 151,
+      "commits_90d": 7,
+      "commits_total": 7,
+      "reason": "tide-cli's own file, copied by tide-cli upgrade, so its design is changed there and an edit here would end its upgrades; deep already: argparse's setup, value checks and help routing behind Help::parse and command_named, answering a three-way Parsed; its churn here is skeleton upgrades"
     }
   ],
   "kept_spans": [
@@ -286,6 +310,22 @@
       "end": 135,
       "hash": "cd3dc97eea42634b",
       "reason": "run through the built program by cmd/main/transcript_wbtest.mbt (transcript actions and another workspace's refused, eval opens, its leaks, skips and refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/prose.mbt",
+      "start": 9,
+      "end": 107,
+      "hash": "cc27f47956506ec0",
+      "reason": "run through the built program by cmd/main/prose_wbtest.mbt (prose lint and its paths under --root, prose inventory and --against, text repeats, their refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/recall.mbt",
+      "start": 6,
+      "end": 113,
+      "hash": "a9c69cd6492d8a29",
+      "reason": "run through the built program by cmd/main/recall_wbtest.mbt (recall search over each harness's transcripts: scope, window, skipped counts, matches, absent sources): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [

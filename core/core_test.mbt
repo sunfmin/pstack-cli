@@ -174,3 +174,125 @@ test "the change, prose, code and run requests are written under their command a
     assert_eq(round_trip(request), request)
   }
 }
+
+///|
+test "the recall, decision, machine, swarm, pull request and media requests are written under their command and verb, and read back" {
+  let requests : Array[(@core.Request, String, String)] = [
+    (
+      RecallSearch({
+        workspace: "/w",
+        harnesses: [Codex, Cursor],
+        days: 7,
+        topic: "auth",
+        exclude: ["s1"],
+        limit: 3,
+      }),
+      "recall",
+      "search",
+    ),
+    (
+      Decision({
+        verb: "log",
+        log: "l.tsv",
+        ts: "t",
+        phase: "p",
+        decision: "d",
+        why: "w",
+        evidence: "e",
+        result: "r",
+        size: 4,
+        tail: "x",
+        write: true,
+        run: "r1",
+        last: 2,
+        repo: "/r",
+      }),
+      "decision",
+      "log",
+    ),
+    (
+      Transcript({ verb: "actions", path: "t.jsonl", workspace: "/w", last: 5, }),
+      "transcript",
+      "actions",
+    ),
+    (BenchHost, "bench", "host"),
+    (
+      BenchBound({
+        share: Some(0.5),
+        speedup: None,
+        rate: Some(12.0),
+        limit: None,
+      }),
+      "bench",
+      "bound",
+    ),
+    (BenchCompare(runs="r.json", rank_sum=true), "bench", "compare"),
+    (
+      ModelsResolve(role="judge", harness="codex", parent="m"),
+      "models",
+      "resolve",
+    ),
+    (
+      WorktreeAlloc(repo="/r", name="n", count=3, write=true),
+      "worktree",
+      "alloc",
+    ),
+    (
+      WorktreeInventory(repo="/r", base="main", prs="p.json"),
+      "worktree",
+      "inventory",
+    ),
+    (
+      DiskSnapshot(path="/d", save="s", against="a", write=false),
+      "disk",
+      "snapshot",
+    ),
+    (
+      Trace({ verb: "load", artifact: "c", db: "d", a: "", b: "", write: true, }),
+      "trace",
+      "load",
+    ),
+    (
+      Video({
+        verb: "render",
+        slides: "s",
+        out: "o",
+        video: "",
+        frames: "",
+        write: true,
+      }),
+      "video",
+      "render",
+    ),
+    (
+      ImageDiff(a="a.png", b="b.png", out="o.png", tolerance=2, write=true),
+      "image",
+      "diff",
+    ),
+    (SwarmCheck(brief="b.md", result="r.md"), "swarm", "check"),
+    (UpstreamDiff(checkout="/u", rev="v2"), "upstream", "diff"),
+    (
+      FixRevisions(repo="/r", commit="c", base="b", head="h"),
+      "fix",
+      "revisions",
+    ),
+    (PrSnapshot(view="v.json", pr=12, trunk="main"), "pr", "snapshot"),
+    (PrLint(title="t", body="b"), "pr", "lint"),
+    (ForgeResolve(repo="/r"), "forge", "resolve"),
+    (BranchState(repo="/r", base="main"), "branch", "state"),
+    (
+      PatchCompare(repo="/r", a="a", b="b", a_base="ab", b_base="bb"),
+      "patch",
+      "compare",
+    ),
+  ]
+  for r in requests {
+    let (request, command, verb) = r
+    guard ToJson::to_json(request) is Object(written) else { fail(command) }
+    assert_eq(
+      (written.get("command"), written.get("verb")),
+      (Some(Json::string(command)), Some(Json::string(verb))),
+    )
+    assert_eq(round_trip(request), request)
+  }
+}
