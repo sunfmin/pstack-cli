@@ -92,6 +92,14 @@
       "commits_90d": 5,
       "commits_total": 5,
       "reason": "deep enough: decision's effects only, reading the log, asking @decisions what to change and writing it whole with --write; no rule of its own to move; churn was the verbs landing and two growth-review cuts"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/help.mbt",
+      "prod_lines": 580,
+      "commits_90d": 7,
+      "commits_total": 7,
+      "reason": "tide-cli's own file, copied by tide-cli upgrade, so its design is changed there and an edit here would end its upgrades; deep enough: index, manual, command and topic pages, their links and faults, all rendered behind Help's few public functions from one declaration of each command; its churn here is skeleton upgrades"
     }
   ],
   "kept_spans": [
