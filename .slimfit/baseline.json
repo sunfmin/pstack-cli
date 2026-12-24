@@ -286,6 +286,14 @@
       "end": 135,
       "hash": "cd3dc97eea42634b",
       "reason": "run through the built program by cmd/main/transcript_wbtest.mbt (transcript actions and another workspace's refused, eval opens, its leaks, skips and refusals): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/prose.mbt",
+      "start": 9,
+      "end": 107,
+      "hash": "cc27f47956506ec0",
+      "reason": "run through the built program by cmd/main/prose_wbtest.mbt (prose lint and its paths under --root, prose inventory and --against, text repeats, their refusals): service is the effect layer only the binary runs"
     }
   ],
   "kept_levels": [
