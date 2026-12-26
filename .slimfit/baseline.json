@@ -116,6 +116,14 @@
       "commits_90d": 7,
       "commits_total": 7,
       "reason": "tide-cli's own file, copied by tide-cli upgrade, so its design is changed there and an edit here would end its upgrades; deep already: argparse's setup, value checks and help routing behind Help::parse and command_named, answering a three-way Parsed; its churn here is skeleton upgrades"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/markdown.mbt",
+      "prod_lines": 128,
+      "commits_90d": 8,
+      "commits_total": 8,
+      "reason": "tide-cli's own file, copied by tide-cli upgrade, so its design is changed there and an edit here would end its upgrades; deep enough: the few Markdown rules help's pages share (headings nested with their faults, links, a topic's first sentence, list items), every one private to the package; its churn here is skeleton upgrades"
     }
   ],
   "kept_spans": [
