@@ -100,17 +100,12 @@ test "the generated Request has an enum of verbs only for a command with verbs, 
 }
 
 ///|
-/// A command whose arguments are the test's.
-priv struct Taking(Array[@help.Arg])
+/// A command that is its help alone, for a tool made of any.
+priv struct Page(@help.CommandHelp)
 
 ///|
-impl @help.Command for Taking with fn help(self) {
-  @help.CommandHelp::new(
-    "note",
-    group="Run by the agent",
-    text="Keeps notes.",
-    args=self.0,
-  )
+impl @help.Command for Page with fn help(self) {
+  self.0
 }
 
 ///|
@@ -133,7 +128,16 @@ fn key_faults(first : Array[String], second : Array[String]) -> Array[String] {
   ]
   try
     @help.check(
-      @help.Help::new("tool", text="A tool.", commands=[Taking(args)]),
+      @help.Help::new("tool", text="A tool.", commands=[
+        Page(
+          @help.CommandHelp::new(
+            "note",
+            group="Run by the agent",
+            text="Keeps notes.",
+            args~,
+          ),
+        ),
+      ]),
     )
   catch {
     Faults(faults) => faults
@@ -149,4 +153,63 @@ test "two fields of one key are a fault where one verb takes both" {
   assert_eq(key_faults(["add"], []), fault)
   assert_eq(key_faults(["add"], ["list", "add"]), fault)
   assert_eq(key_faults(["add"], ["list"]), [])
+}
+
+///|
+/// A tool whose own arguments are `args`, of one command that answers in
+/// words, declaring `own`, and two that answer JSON whatever they are given.
+fn mixed(args : Array[@help.Arg], own : Array[@help.Arg]) -> @help.Help[Page] {
+  let group = "Run by the agent"
+  @help.Help::new("tool", text="A tool.", args~, commands=[
+    Page(@help.CommandHelp::new("show", group~, text="Shows one.", args=own)),
+    Page(@help.CommandHelp::new("watch", group~, text="Watches.", stream=true)),
+    Page(@help.CommandHelp::new("export", group~, text="Exports.", json=true)),
+  ])
+}
+
+///|
+test "an answer is JSON where `--json` asks or the command always gives it, and no other command's" {
+  let help = mixed([], [])
+  assert_false(help.json(["show"]))
+  assert_true(help.json(["show", "--json"]))
+  assert_true(help.json(["watch"]))
+  assert_true(help.json(["export"]))
+}
+
+///|
+test "the manual lists `--json` once, naming the commands that answer JSON without it" {
+  let manual = mixed([], []).manual()
+  let listed = manual
+    .split("\n")
+    .filter(l => l.has_prefix("- `--json`"))
+    .collect()
+  assert_eq(listed.length(), 1, msg=manual)
+  assert_true(
+    listed[0].contains(
+      "These answer JSON with or without it: `watch`, `export`.",
+    ),
+    msg=manual,
+  )
+  assert_true(manual.contains("Each command takes the arguments of `tool`"))
+}
+
+///|
+test "`--json` declared by hand is a fault, by the tool or by one command alone" {
+  let json = @help.Arg::flag("json", help="By hand.")
+  for help in [mixed([json], []), mixed([], [json])] {
+    let faults = try @help.check(help) catch {
+      Faults(faults) => faults.join("\n")
+    } noraise {
+      _ => "none"
+    }
+    assert_true(faults.contains("is declared by hand"), msg=faults)
+  }
+  // The tool is then left with no argument its commands share.
+  let manual = mixed([], [json]).manual()
+  assert_false(manual.contains("Each command takes"), msg=manual)
+}
+
+///|
+test "a text's empty line stays empty under what holds it" {
+  assert_eq(@help.words({ "text": "a\n\nb" }), "text:\n  a\n\n  b")
 }

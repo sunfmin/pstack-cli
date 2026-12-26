@@ -1,0 +1,40 @@
+{
+  "tree": "ab7129e9879fd09da98bd28a0f99c7c286a0ab75+e8603546bc795bf8",
+  "picker": "codex:01a2b3ab-c18f-7903-b225-e7e3131e5818:default",
+  "author": "claude-code:df94c230-8665-533a-86e2-231c930c7ca4:opus",
+  "picks": {
+    "moonbit": [
+      {
+        "name": "help/help.mbt:339:13: replace || with && in by_hand [m-e1f5cf0ed9f03ce5]",
+        "why": "A hand-declared --json at only one scope would escape detection, and the tool's own valid manual never exercises that conflict.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/help.mbt:657:74: replace false with true in Help::whole [m-a997681abfc45041]",
+        "why": "The full manual would repeat shared arguments under every command, which checks for their presence alone would miss.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/parse.mbt:175:9: replace || with && in Help::json [m-b8cdda1489f6a3c9]",
+        "why": "Either an explicit --json or an always-JSON command should suffice independently, but this binary always emits JSON and may never exercise that choice.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/parse.mbt:178:36: replace && with || in Help::json [m-3a256ae32d5e921f]",
+        "why": "An unrelated streaming command could force JSON for an ordinary command, a distinction requiring a mixed command set to test.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      },
+      {
+        "name": "help/words.mbt:63:6: replace line == \"\" with false in indented [m-41b5773f507d0bfe]",
+        "why": "Nested multiline text would gain spaces on blank lines, while the new two-line formatting example has no blank line.",
+        "outcome": "killed",
+        "first_outcome": "survived"
+      }
+    ]
+  },
+  "added_lines": 145
+}
