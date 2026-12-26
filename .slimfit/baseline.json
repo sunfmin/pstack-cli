@@ -116,6 +116,14 @@
       "commits_90d": 7,
       "commits_total": 7,
       "reason": "tide-cli's own file, copied by tide-cli upgrade, so its design is changed there and an edit here would end its upgrades; deep already: argparse's setup, value checks and help routing behind Help::parse and command_named, answering a three-way Parsed; its churn here is skeleton upgrades"
+    },
+    {
+      "suite": "moonbit",
+      "file": "help/markdown.mbt",
+      "prod_lines": 128,
+      "commits_90d": 8,
+      "commits_total": 8,
+      "reason": "tide-cli's own file, copied by tide-cli upgrade, so its design is changed there and an edit here would end its upgrades; deep enough: the few Markdown rules help's pages share (headings nested with their faults, links, a topic's first sentence, list items), every one private to the package; its churn here is skeleton upgrades"
     }
   ],
   "kept_spans": [
@@ -326,6 +334,30 @@
       "end": 113,
       "hash": "a9c69cd6492d8a29",
       "reason": "run through the built program by cmd/main/recall_wbtest.mbt (recall search over each harness's transcripts: scope, window, skipped counts, matches, absent sources): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "service/bench.mbt",
+      "start": 5,
+      "end": 97,
+      "hash": "7ff2006ff594ffa1",
+      "reason": "run through the built program by cmd/main/bench_wbtest.mbt (bench compare's verdict, --test rank-sum, its missing and bad files; bench host's load, cores and busiest processes, without ps and without sysctl): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/benny.mbt",
+      "start": 104,
+      "end": 165,
+      "hash": "0bf0164a59b68647",
+      "reason": "run through the built program by cmd/main/benny_wbtest.mbt (each verb with its options, an action a verb does not take, a missing option, config check with nothing to check, a kind there is not, and their exit codes): it only carries argv into the request the service answers"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/recall.mbt",
+      "start": 63,
+      "end": 156,
+      "hash": "bc39570435611605",
+      "reason": "run through the built program by cmd/main/recall_wbtest.mbt (recall search's workspace, harness, topic, excluded session and limit; every bad value refused at once, bad_input): it only carries argv into the request the service answers"
     }
   ],
   "kept_levels": [
