@@ -1,0 +1,10 @@
+{
+  "tree": "fa7fdb67a0329926a2b5a6aaa3348253d5f62924+d1fba762150c532c",
+  "lines": 132,
+  "serves": "pstack-cli#35",
+  "considered": "every added source line is tide-cli's skeleton 55 (help/words.mbt, core/words.mbt, help's --json), written by tide-cli upgrade; the tool's own code grew by none",
+  "reviewer": "codex:01a2b3a3-0d82-7803-8a1f-d97d911a44f7:default",
+  "author": "claude-code:e42a3def-6235-5726-a85e-b5b770958dfa:opus",
+  "cut": "In help/words.mbt, let refusal accept Json and guard for Object(fields) alongside its existing error check, so words can use a single refusal(answer).unwrap_or_else(() => block(answer)).join(\"\\n\") without repeating the block fallback. In packaging/release.sh, inline the single-use none_failed predicate at its call site.",
+  "answer": "Not made: both files are tide-cli's, held to its skeleton by the hash in their first line. An edit here would be drift tide-cli doctor finds, or end their upgrades; such a cut belongs in tide-cli"
+}
