@@ -334,6 +334,14 @@
       "end": 97,
       "hash": "7ff2006ff594ffa1",
       "reason": "run through the built program by cmd/main/bench_wbtest.mbt (bench compare's verdict, --test rank-sum, its missing and bad files; bench host's load, cores and busiest processes, without ps and without sysctl): service is the effect layer only the binary runs"
+    },
+    {
+      "suite": "moonbit",
+      "file": "cmd/main/benny.mbt",
+      "start": 104,
+      "end": 165,
+      "hash": "0bf0164a59b68647",
+      "reason": "run through the built program by cmd/main/benny_wbtest.mbt (each verb with its options, an action a verb does not take, a missing option, config check with nothing to check, a kind there is not, and their exit codes): it only carries argv into the request the service answers"
     }
   ],
   "kept_levels": [
