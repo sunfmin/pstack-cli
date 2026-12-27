@@ -42,6 +42,8 @@ scripts/tmp-leaks.sh slimfit check
 scripts/scratch-left.sh check
 # Check the release build and formula in a temporary directory first.
 # This refreshes the version stamp so moon can reuse the build of cmd/main.
+scripts/require-version.sh sendoff 0.1.0
+sendoff check
 packaging/release.sh dry
 moon build --target native --release
 # The documents, each under its kind and within its budget.

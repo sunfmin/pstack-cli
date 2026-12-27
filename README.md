@@ -18,6 +18,6 @@ Run `pstack-cli --help` for the manual: every command, and each of the 63 upstre
 
 The director uses `ringmaster` to coordinate work in one directory on `main`, runs `./gate.sh` once on the combined changes and pushes `main` when the gate passes. File follow-up work as GitHub issues.
 
-Release only when the owner asks. Run `packaging/release.sh cut <vX.Y.Z>` to start the release workflow in `sunfmin/homebrew-tap`.
+Only when the owner asks for a release, run `sendoff plan pstack-cli`. Review the commits, versions, order and any refusals, then run `sendoff run <plan id>`.
 
 To move the upstream pin, run `scripts/vendor-upstream.sh <pstack clone> <rev>` after reviewing `pstack-cli upstream diff`.
