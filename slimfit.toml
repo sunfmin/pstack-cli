@@ -1,5 +1,5 @@
-# The tests slimfit runs in place of moon's (`slimfit help factorium`), by
-# its MoonBit preset; `slimfit init` measures them into .slimfit/baseline.json.
+# slimfit runs the MoonBit tests in gate.sh. `slimfit init` measures
+# them into .slimfit/baseline.json.
 [[suite]]
 name = "moonbit"
 preset = "moonbit"
@@ -15,13 +15,10 @@ excludes = [
 # cmd/main/coverage_wbtest.mbt lists the tests through git (tide-cli's
 # scripts/test-names.sh): the mutants copy needs a git checkout.
 mutants_copy_vcs = true
-# Each command slimfit runs for this suite (the build, the tests, every
-# mutant's run) first sources scripts/moon-path, as gate.sh does: started
-# anywhere else (by hand, a promotion's mutants), it builds on the toolchain
-# the gate names, not the first moon on PATH (`tide-cli help gate`).
+# Use the gate's toolchain for builds, tests and mutants run by hand too.
 setup = ". scripts/moon-path"
 
 [check]
-# The mutants of everything since the base run at promotion, picked by a
-# second agent, none at a landing (`slimfit help factorium`).
-mutants_target = "origin/main"
+# Check growth and mutant records for everything since the last push.
+# Use `ringmaster start` for a second agent to pick from `slimfit check --mutants`.
+target = "origin/main"

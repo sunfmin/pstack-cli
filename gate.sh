@@ -1,8 +1,6 @@
 #!/bin/sh
-# The definition of "may land": the same wherever it runs
-# (`tide-cli help gate`). It is the skeleton's but for scripts/tmp-leaks.sh,
-# which holds the binary's own directories in /tmp, so this file is the
-# tool's own: take over by hand what a later skeleton changes in it.
+# This tool owns its gate, including scripts/tmp-leaks.sh. Bring over
+# changes to tide-cli's skeleton by hand.
 set -eu
 cd "$(dirname "$0")"
 start=$(date +%s)
@@ -18,10 +16,8 @@ moon fmt --check
 moon check --deny-warn --target native
 # The pure packages' contracts, alone, before the tests.
 moon prove
-# Each C stub as Windows' build of the release reads it, which no host
-# here builds before a cut: a POSIX-only header or call outside an
-# `#ifndef _WIN32` block fails here, named by file and line
-# (scripts/posix-only.sh).
+# Check each C stub as the Windows release build reads it. A POSIX-only
+# header or call outside an `#ifndef _WIN32` block fails here.
 scripts/posix-only.sh
 # Every scratch directory a test makes is gone after: one the tests leave
 # (its maker ended) fails here, named (scripts/scratch-left.sh). They make
@@ -32,27 +28,20 @@ scripts/posix-only.sh
 scripts/scratch-left.sh sweep
 TIDE_CLI_SCRATCH=$(scripts/scratch-left.sh run)
 export TIDE_CLI_SCRATCH
-# Every process this run starts, each inheriting that directory, is ended
-# before it returns, however it ends: a test's helper that leaves the
-# session factorium ends with the gate (setsid), or a build tool that puts
-# its compilers in groups of their own, would write into the checkout after
-# it is gone (scripts/procs-left.sh). By the trap, and by a watcher in a
-# session of its own, which a gate ended by a signal leaves running 5 s: a
-# SIGKILL runs no trap, and a limit's misses what starts meanwhile.
+# Stop helpers and compilers that could keep writing to the checkout
+# after the gate ends, even those in another session or process group.
+# The watcher keeps checking for 5 s after a signal. SIGKILL runs no trap.
 watcher=$(scripts/procs-left.sh watch "$TIDE_CLI_SCRATCH" $$)
 trap 'ended=$?; [ "$ended" -ge 128 ] || kill "$watcher" 2>/dev/null; scripts/procs-left.sh end "$TIDE_CLI_SCRATCH" $$ "$watcher"; scripts/scratch-left.sh sweep "$TIDE_CLI_SCRATCH"' EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
-# The tests, the real binary's among them, run by slimfit in place of
-# `moon test`: it holds the change to its baseline (`slimfit help
-# factorium`). scripts/tmp-leaks.sh fails it when the binary leaves a
-# directory of its own in /tmp, naming each.
+# slimfit runs the tests, including the real binary's, and checks the
+# change against its baseline. Fail if the binary leaves directories in /tmp.
 scripts/tmp-leaks.sh slimfit check
 scripts/scratch-left.sh check
-# What a cut releases, built into a temporary directory, its formula checked
-# (packaging/release.sh). First, as it renews a stale version stamp: the
-# build after it then reuses cmd/main's, one release build per gate.
+# Check the release build and formula in a temporary directory first.
+# This refreshes the version stamp so moon can reuse the build of cmd/main.
 packaging/release.sh dry
 moon build --target native --release
 # The documents, each under its kind and within its budget.
@@ -61,10 +50,7 @@ docfit check
 # check --help`): each stand-in found, under tests/standins/ or a directory
 # truefit.toml's `[contract] standins` adds, declared and answering its
 # cases; each promise an ADR makes checked by its test. A tool with neither
-# passes. The real programs, the models and the simulations are none of it:
-# `truefit next --all` names what they owe, at idle. A truefit older than
-# 0.1.44, the first with `check`, is refused here naming the upgrade,
-# never run in an older step's place.
+# passes. Version 0.1.44 introduced `check`.
 truefit_said=$(truefit --version 2>&1) || truefit_said="no truefit: $truefit_said"
 truefit_has=$(printf '%s\n' "$truefit_said" | sed -n 's/^truefit \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p')
 if [ "$(printf '%s\n' 0.1.44 "$truefit_has" | sort -t. -k1,1n -k2,2n -k3,3n | sed -n 1p)" != 0.1.44 ]; then
@@ -72,12 +58,8 @@ if [ "$(printf '%s\n' 0.1.44 "$truefit_has" | sort -t. -k1,1n -k2,2n -k3,3n | se
     exit 1
 fi
 truefit check
-# Each model truefit.toml declares, and the traces that back it, checked
-# here where no promotion stage checks them: no factorium.toml, or one whose
-# `[gate] slow` names no script (`tide-cli help gate`). Both are read as it
-# runs; the record it rewrites is regenerated.
-if grep -q '^[[:space:]]*\[\[model\]\]' truefit.toml &&
-    ! grep -q '^[[:space:]]*slow[[:space:]]*=.*\.sh' factorium.toml 2>/dev/null; then
+# Check every declared model and its traces in this gate.
+if grep -q '^[[:space:]]*\[\[model\]\]' truefit.toml; then
     truefit model >/dev/null
 fi
 echo "gate: green in $(( $(date +%s) - start ))s" >&2
